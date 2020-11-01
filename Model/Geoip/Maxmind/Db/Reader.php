@@ -1,4 +1,13 @@
 <?php
+/**
+ * Reader
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
+ */
 namespace Magepow\OnestepCheckout\Model\Geoip\Maxmind\Db;
 
 use Magepow\OnestepCheckout\Model\Geoip\Maxmind\Db\Reader\Decoder;
@@ -6,10 +15,6 @@ use Magepow\OnestepCheckout\Model\Geoip\Maxmind\Db\Reader\InvalidDatabaseExcepti
 use Magepow\OnestepCheckout\Model\Geoip\Maxmind\Db\Reader\Metadata;
 use Magepow\OnestepCheckout\Model\Geoip\Maxmind\Db\Reader\Util;
 
-/**
- * Instances of this class provide a reader for the MaxMind DB format. IP
- * addresses can be looked up using the <code>get</code> method.
- */
 class Reader
 {
 	private static $DATA_SECTION_SEPARATOR_SIZE = 16;

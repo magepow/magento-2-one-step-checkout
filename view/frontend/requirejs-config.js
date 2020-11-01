@@ -6,11 +6,11 @@ if (window.location.href.indexOf('onestepcheckout') !== -1) {
         map: {
             '*':
                 {
-                'Magento_Checkout/js/model/shipping-rate-service': 'Magepow_OnestepCheckout/js/model/shipping-rate-service',
-                'Magento_Checkout/js/model/shipping-rates-validator': 'Magepow_OnestepCheckout/js/model/shipping-rates-validator',
-                'Magento_CheckoutAgreements/js/model/agreements-assigner': 'Magepow_OnestepCheckout/js/model/agreements-assigner'
+                'Magento_Checkout/js/model/shipping-rate-service': 'Magepow_OnestepCheckout/js/model/shipping/shipping-rate-service',
+                'Magento_Checkout/js/model/shipping-rates-validator': 'Magepow_OnestepCheckout/js/model/shipping/shipping-rates-validator',
+                'Magento_CheckoutAgreements/js/model/agreements-assigner': 'Magepow_OnestepCheckout/js/model/agreement/agreements-assigner'
             },
-            'Magepow_OnestepCheckout/js/model/shipping-rates-validator': {
+            'Magepow_OnestepCheckout/js/model/shipping/shipping-rates-validator': {
                 'Magento_Checkout/js/model/shipping-rates-validator': 'Magento_Checkout/js/model/shipping-rates-validator'
             },
             'Magento_Checkout/js/model/shipping-save-processor/default': {

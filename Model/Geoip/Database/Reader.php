@@ -1,4 +1,13 @@
 <?php
+/**
+ * Reader
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
+ */
 namespace Magepow\OnestepCheckout\Model\Geoip\Database;
 
 use Magepow\OnestepCheckout\Model\Geoip\Maxmind\Db\Reader as DbReader;
@@ -88,13 +97,7 @@ class Reader implements ProviderInterface
             );
         }
         if (!is_array($record)) {
-            // This can happen on corrupt databases. Generally,
-            // MaxMind\Db\Reader will throw a
-            // MaxMind\Db\Reader\InvalidDatabaseException, but occasionally
-            // the lookup may result in a record that looks valid but is not
-            // an array. This mostly happens when the user is ignoring all
-            // exceptions and the more frequent InvalidDatabaseException
-            // exceptions go unnoticed.
+
             throw new \Exception(
                 "Expected an array when looking up $ipAddress but received: "
                 . gettype($record)
@@ -114,9 +117,7 @@ class Reader implements ProviderInterface
         return $this->_dbReader->metadata();
     }
 
-    /**
-     * Closes the GeoIP2 database and returns the resources to the system.
-     */
+
     public function close()
     {
         $this->_dbReader->close();

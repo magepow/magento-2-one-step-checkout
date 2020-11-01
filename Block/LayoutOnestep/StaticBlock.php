@@ -1,4 +1,13 @@
 <?php
+/**
+ * StaticBlock
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
+ */
 namespace Magepow\OnestepCheckout\Block\LayoutOnestep;
 
 use Magento\Checkout\Model\Session as CheckoutSession;
@@ -6,7 +15,6 @@ use Magento\Cms\Api\BlockRepositoryInterface;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Element\Template\Context;
 use Magepow\OnestepCheckout\Helper\Data;
-use Magepow\OnestepCheckout\Model\System\Config\Source\StaticBlockPosition;
 
 class StaticBlock extends Template
 {
@@ -60,9 +68,9 @@ class StaticBlock extends Template
         foreach ($config as $key => $row) {
             /** @var \Magento\Cms\Block\Block $block */
             $block = $this->getLayout()->createBlock('Magento\Cms\Block\Block')->setBlockId($row['block'])->toHtml();
-            if (($row['position'] == StaticBlockPosition::SHOW_IN_SUCCESS_PAGE && $this->getNameInLayout() == 'onestepcheckout.static-block.success')
-                || ($row['position'] == StaticBlockPosition::SHOW_AT_TOP_CHECKOUT_PAGE && $this->getNameInLayout() == 'onestepcheckout.static-block.top')
-                || ($row['position'] == StaticBlockPosition::SHOW_AT_BOTTOM_CHECKOUT_PAGE && $this->getNameInLayout() == 'onestepcheckout.static-block.bottom')) {
+            if (($row['position'] == 1  && $this->getNameInLayout() == 'onestepcheckout.static-block.success')
+                || ($row['position'] == 2 && $this->getNameInLayout() == 'onestepcheckout.static-block.top')
+                || ($row['position'] == 3 && $this->getNameInLayout() == 'onestepcheckout.static-block.bottom')) {
                 $result[] = [
                     'content'   => $block,
                     'sortOrder' => $row['sort_order']

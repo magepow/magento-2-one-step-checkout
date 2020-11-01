@@ -1,5 +1,13 @@
 <?php
-
+/**
+ * Totals
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
+ */
 namespace Magepow\OnestepCheckout\Block\LayoutOnestep\Order;
 
 use Magento\Framework\DataObject;
@@ -7,9 +15,7 @@ use Magento\Framework\View\Element\Template;
 
 class Totals extends Template
 {
-    /**
-     * Init Totals
-     */
+
     public function initTotals()
     {
         $totalsBlock = $this->getParentBlock();

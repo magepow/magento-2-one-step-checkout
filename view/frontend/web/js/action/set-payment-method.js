@@ -1,4 +1,10 @@
-
+/**
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
+ */
 define([
     'underscore',
     'jquery',
@@ -8,7 +14,7 @@ define([
     'Magento_Checkout/js/model/error-processor',
     'Magento_Customer/js/model/customer',
     'Magento_Checkout/js/model/full-screen-loader',
-    'Magento_CheckoutAgreements/js/model/agreements-assigner'
+    'Magento_CheckoutAgreements/js/model/agreement/agreements-assigner'
 ], function ($, _, quote, urlBuilder, storage, errorProcessor, customer, fullScreenLoader, agreementsAssigner) {
     'use strict';
 
