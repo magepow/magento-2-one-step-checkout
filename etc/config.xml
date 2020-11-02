@@ -14,9 +14,6 @@
     <default>
         <magepow_onestepcheckout>
             <general>
-                <notice_enable>1</notice_enable>
-                <notice_type>announcement,new_update,marketing</notice_type>
-                <menu>0</menu>
                 <enabled>1</enabled>
                 <title>One Step Checkout</title>
                 <description> </description>
@@ -35,12 +32,7 @@
                 <show_coupon>1</show_coupon>
                 <enabled_comments>1</enabled_comments>
                 <show_toc>1</show_toc>
-                <review_cart_section>
-                    <enabled_review_cart_section>1</enabled_review_cart_section>
-                </review_cart_section>
-
             </display_configuration>
-
             <design_configuration>
                 <page_layout>3columns</page_layout>
                 <page_design>default</page_design>
