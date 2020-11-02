@@ -154,7 +154,6 @@ class DefaultConfigProvider implements ConfigProviderInterface
             ],
             'allowGuestCheckout'      => $this->dataHelper->getAllowGuestCheckout($this->checkoutSession->getQuote()),
             'showBillingAddress'      => $this->dataHelper->getShowBillingAddress(),
-            'newsletterDefault'       => $this->dataHelper->isSubscribedByDefault(),
             'giftMessageOptions'      => array_merge_recursive($this->giftMessageConfigProvider->getConfig(), [
                 'isEnableGiftMessageItems' => $this->dataHelper->isEnableGiftMessageItems()
             ]),

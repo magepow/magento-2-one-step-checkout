@@ -658,33 +658,6 @@ class Data extends AbstractHelper
         return (bool)$this->getDisplayConfig('enabled_gift_message_items', $store);
     }
 
-
-
-
-
-
-    /**
-     * Newsleter block will be hided if this function return 'true'
-     *
-     * @param null $store
-     * @return mixed
-     */
-    public function isDisabledNewsletter($store = null)
-    {
-        return !$this->getDisplayConfig('enabled_newsletter', $store);
-    }
-
-    /**
-     * Is newsleter subcribed default
-     *
-     * @param null $store
-     * @return mixed
-     */
-    public function isSubscribedByDefault($store = null)
-    {
-        return (bool)$this->getDisplayConfig('checked_newsletter', $store);
-    }
-
     /**
      * Social Login On Checkout Page
      * @param null $store
@@ -738,40 +711,6 @@ class Data extends AbstractHelper
     {
         return $this->getDisplayConfig('delivery_time_off', $store);
     }
-
-    /**
-     * Survey
-     * @param null $store
-     * @return bool
-     */
-    public function isDisableSurvey($store = null)
-    {
-        return !$this->getDisplayConfig('enabled_survey', $store);
-    }
-
-    /**
-     * Survey Question
-     * @param null $store
-     * @return mixed
-     */
-    public function getSurveyQuestion($store = null)
-    {
-        return $this->getDisplayConfig('survey_question', $store);
-    }
-
-
-    public function getSurveyAnswers($stores = null)
-    {
-        return $this->unserialize($this->getDisplayConfig('survey_answers', $stores));
-    }
-
-    public function isAllowCustomerAddOtherOption($stores = null)
-    {
-        return $this->getDisplayConfig('allow_customer_add_other_option', $stores);
-    }
-
-
-
     /**
      * Get layout tempate: 1 or 2 or 3 columns
      *
@@ -796,38 +735,9 @@ class Data extends AbstractHelper
         return $this->getModuleConfig($code, $store);
     }
 
-
     public function isUsedMaterialDesign()
     {
         return $this->getDesignConfig('page_design') == 'material' ? true : false;
-    }
-
-    /***************************** CMS Static Block Configuration *****************************
-     *
-     * @param string $code
-     * @param null $store
-     * @return mixed
-     */
-    public function getStaticBlockConfig($code = '', $store = null)
-    {
-        $code = $code ? self::CONFIG_PATH_BLOCK . '/' . $code : self::CONFIG_PATH_BLOCK;
-
-        return $this->getModuleConfig($code, $store);
-    }
-
-    /**
-     * @param null $store
-     * @return bool
-     */
-    public function isEnableStaticBlock($store = null)
-    {
-        return !!$this->getStaticBlockConfig('enabled_block', $store);
-    }
-
-
-    public function getStaticBlockList($stores = null)
-    {
-        return $this->unserialize($this->getStaticBlockConfig('list', $stores));
     }
 
     /***************************** GeoIP Configuration *****************************
@@ -840,15 +750,6 @@ class Data extends AbstractHelper
         return boolval($this->getModuleConfig(self::CONFIG_PATH_GEOIP . '/enable_geoip', $store));
     }
 
-    /**
-     * @param null $store
-     * @return mixed
-     */
-    public function getDownloadPath($store = null)
-    {
-        return $this->getModuleConfig(self::CONFIG_PATH_GEOIP . '/download_path', $store);
-    }
-
     /***************************** Compatible Modules *****************************
      *
      * @return bool
@@ -858,14 +759,10 @@ class Data extends AbstractHelper
         return $this->_moduleManager->isOutputEnabled('MultiSafepay_Connect');
     }
 
-
     public function isEnableModulePostNL()
     {
         return $this->isModuleOutputEnabled('TIG_PostNL');
     }
-
-
-
     /**
      * Get current theme id
      * @return mixed

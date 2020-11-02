@@ -20,10 +20,6 @@
         <css src="Magepow_OnestepCheckout::css/font-awesome.min.css"/>
     </head>
     <body>
-        <referenceBlock name="content">
-            <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\StaticBlock" name="onestepcheckout.static-block.top" template="onepage/static-block.phtml" before="checkout.root"/>
-            <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\StaticBlock" name="onestepcheckout.static-block.bottom" template="onepage/static-block.phtml" after="checkout.root"/>
-        </referenceBlock>
         <referenceBlock name="checkout.root">
             <arguments>
                 <argument name="jsLayout" xsi:type="array">
@@ -324,14 +320,7 @@
                                                     <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/function/addition</item>
                                                     <item name="sortOrder" xsi:type="string">20</item>
                                                     <item name="children" xsi:type="array">
-                                                        <!-- Add more component here -->
-                                                        <item name="newsletter" xsi:type="array">
-                                                            <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/function/newsletter</item>
-                                                            <item name="sortOrder" xsi:type="string">20</item>
-                                                            <item name="config" xsi:type="array">
-                                                                <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::isDisabledNewsletter"/>
-                                                            </item>
-                                                        </item>
+
                                                         <item name="gift-message" xsi:type="array">
                                                             <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/function/gift-message</item>
                                                             <item name="sortOrder" xsi:type="string">40</item>
