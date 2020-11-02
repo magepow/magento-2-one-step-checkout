@@ -37,7 +37,6 @@ class Data extends AbstractHelper
     const SORTED_FIELD_POSITION = 'magepow_onestepcheckout/field/position';
     const GEO_IP_ENABLED = 'magepow_onestepcheckout/geoip_configuration/enable_geoip';
     protected $configModule;
-
     /**
      * @var bool onestepcheckout Method Register
      */
@@ -75,8 +74,6 @@ class Data extends AbstractHelper
     protected $isArea = [];
 
     /**
-     * Data constructor.
-     *
      * @param Context $context
      * @param ObjectManagerInterface $objectManager
      * @param StoreManagerInterface $storeManager
@@ -94,7 +91,6 @@ class Data extends AbstractHelper
 
     /**
      * @param null $storeId
-     *
      * @return bool
      */
     public function isEnabled($storeId = null)
@@ -125,13 +121,11 @@ class Data extends AbstractHelper
     /**
      * @param string $code
      * @param null $storeId
-     *
      * @return mixed
      */
     public function getConfigGeneral($code = '', $storeId = null)
     {
         $code = ($code !== '') ? '/' . $code : '';
-
         return $this->getConfigValue(static::CONFIG_MODULE_PATH . '/general' . $code, $storeId);
     }
 
@@ -139,7 +133,6 @@ class Data extends AbstractHelper
      * @param $field
      * @param null $scopeValue
      * @param string $scopeType
-     *
      * @return array|mixed
      */
     public function getConfigValue($field, $scopeValue = null, $scopeType = ScopeInterface::SCOPE_STORE)
@@ -149,16 +142,13 @@ class Data extends AbstractHelper
             if (!$this->backendConfig) {
                 $this->backendConfig = $this->objectManager->get(\Magento\Backend\App\ConfigInterface::class);
             }
-
             return $this->backendConfig->getValue($field);
         }
-
         return $this->scopeConfig->getValue($field, $scopeType, $scopeValue);
     }
 
     /**
      * @param $name
-     *
      * @return null
      */
     public function getData($name)
@@ -173,7 +163,6 @@ class Data extends AbstractHelper
     /**
      * @param $name
      * @param $value
-     *
      * @return $this
      */
     public function setData($name, $value)
@@ -182,8 +171,6 @@ class Data extends AbstractHelper
 
         return $this;
     }
-
-
     /**
      * @return mixed
      */
@@ -197,7 +184,6 @@ class Data extends AbstractHelper
     /**
      * @param $ver
      * @param string $operator
-     *
      * @return mixed
      */
     public function versionCompare($ver, $operator = '>=')
@@ -210,7 +196,6 @@ class Data extends AbstractHelper
 
     /**
      * @param $data
-     *
      * @return string
      */
     public function serialize($data)
@@ -224,7 +209,6 @@ class Data extends AbstractHelper
 
     /**
      * @param $string
-     *
      * @return mixed
      */
     public function unserialize($string)
@@ -237,10 +221,7 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Encode the mixed $valueToEncode into the JSON format
-     *
      * @param mixed $valueToEncode
-     *
      * @return string
      */
     public static function jsonEncode($valueToEncode)
@@ -255,11 +236,7 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Decodes the given $encodedValue string which is
-     * encoded in the JSON format
-     *
      * @param string $encodedValue
-     *
      * @return mixed
      */
     public static function jsonDecode($encodedValue)
@@ -274,18 +251,14 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Is Admin Store
-     *
      * @return bool
      */
     public function isAdmin()
     {
         return $this->isArea(Area::AREA_ADMINHTML);
     }
-
     /**
      * @param string $area
-     *
      * @return mixed
      */
     public function isArea($area = Area::AREA_FRONTEND)
@@ -342,8 +315,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Check the current page is onestepcheckout
-     *
      * @param null $store
      * @return bool
      */
@@ -354,7 +325,6 @@ class Data extends AbstractHelper
 
         return $moduleEnable && $isModule;
     }
-
 
     public function isFlagMethodRegister()
     {
@@ -370,8 +340,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * One step checkout page title
-     *
      * @param null $store
      * @return mixed
      */
@@ -382,8 +350,6 @@ class Data extends AbstractHelper
 
     /************************ General Configuration *************************/
     /**
-     * One step checkout page description
-     *
      * @param null $store
      * @return mixed
      */
@@ -393,8 +359,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Get magento default country
-     *
      * @param null $store
      * @return mixed
      */
@@ -404,8 +368,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Default shipping method
-     *
      * @param null $store
      * @return mixed
      */
@@ -415,8 +377,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Default payment method
-     *
      * @param null $store
      * @return mixed
      */
@@ -426,8 +386,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Allow guest checkout
-     *
      * @param $quote
      * @param null $store
      * @return bool
@@ -455,7 +413,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Redirect To OneStepCheckout
      * @param null $store
      * @return bool
      */
@@ -465,8 +422,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Show billing address
-     *
      * @param null $store
      * @return mixed
      */
@@ -476,8 +431,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Google api key
-     *
      * @param null $store
      * @return mixed
      */
@@ -508,8 +461,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Login link will be hide if this function return true
-     *
      * @param null $store
      * @return bool
      */
@@ -532,8 +483,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Item detail will be hided if this function return 'true'
-     *
      * @param null $store
      * @return bool
      */
@@ -543,8 +492,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Item list toggle will be shown if this function return 'true'
-     *
      * @param null $store
      * @return bool
      */
@@ -554,8 +501,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Product image will be hided if this function return 'true'
-     *
      * @param null $store
      * @return bool
      */
@@ -565,8 +510,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Coupon will be hided if this function return 'true'
-     *
      * @param null $store
      * @return mixed
      */
@@ -576,8 +519,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Coupon will be hided if this function return 'true'
-     *
      * @param null $store
      * @return mixed
      */
@@ -587,8 +528,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Comment will be hided if this function return 'true'
-     *
      * @param null $store
      * @return mixed
      */
@@ -616,8 +555,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Term and condition checkbox in payment block will be hided if this function return 'true'
-     *
      * @param null $store
      * @return mixed
      */
@@ -627,8 +564,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Term and condition checkbox in review will be hided if this function return 'true'
-     *
      * @param null $store
      * @return mixed
      */
@@ -638,8 +573,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * GiftMessage will be hided if this function return 'true'
-     *
      * @param null $store
      * @return mixed
      */
@@ -649,7 +582,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Gift message items
      * @param null $store
      * @return bool
      */
@@ -659,7 +591,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Social Login On Checkout Page
      * @param null $store
      * @return bool
      */
@@ -669,7 +600,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Delivery Time
      * @param null $store
      * @return bool
      */
@@ -679,7 +609,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * House Security Code
      * @param null $store
      * @return bool
      */
@@ -689,10 +618,7 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Delivery Time Format
-     *
      * @param null $store
-     *
      * @return string 'dd/mm/yy'|'mm/dd/yy'|'yy/mm/dd'
      */
     public function getDeliveryTimeFormat($store = null)
@@ -703,7 +629,6 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Delivery Time Off
      * @param null $store
      * @return bool|mixed
      */
@@ -712,8 +637,6 @@ class Data extends AbstractHelper
         return $this->getDisplayConfig('delivery_time_off', $store);
     }
     /**
-     * Get layout tempate: 1 or 2 or 3 columns
-     *
      * @param null $store
      * @return string
      */
@@ -758,20 +681,13 @@ class Data extends AbstractHelper
     {
         return $this->_moduleManager->isOutputEnabled('MultiSafepay_Connect');
     }
-
-    public function isEnableModulePostNL()
-    {
-        return $this->isModuleOutputEnabled('TIG_PostNL');
-    }
     /**
-     * Get current theme id
      * @return mixed
      */
     public function getCurrentThemeId()
     {
         return $this->getConfigValue(\Magento\Framework\View\DesignInterface::XML_PATH_THEME_ID);
     }
-
 
     public function isShowHeaderFooter($store = null)
     {

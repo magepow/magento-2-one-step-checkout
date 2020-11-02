@@ -51,8 +51,6 @@ class Index extends Onepage
     }
 
     /**
-     * Default shipping/payment method
-     *
      * @param $quote
      * @return bool
      */
@@ -62,7 +60,6 @@ class Index extends Onepage
 
         $defaultCountryId = $this->getDefaultCountryFromLocale();
         if (!$shippingAddress->getCountryId()) {
-            /** Get default country id from Geo Ip or Locale */
             $geoIpData = $this->_checkoutHelper->getAddressHelper()->getGeoIpData();
             if (!empty($geoIpData)) {
                 $defaultCountryId = $geoIpData['country_id'];
@@ -112,11 +109,6 @@ class Index extends Onepage
 
         return false;
     }
-
-    /**
-     * Get  default country id from locale
-     * @return string
-     */
     public function getDefaultCountryFromLocale()
     {
         $locale = $this->_objectManager->get(\Magento\Framework\Locale\Resolver::class)

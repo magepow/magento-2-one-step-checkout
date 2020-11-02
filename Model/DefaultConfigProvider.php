@@ -168,9 +168,6 @@ class DefaultConfigProvider implements ConfigProviderInterface
                 'isEnableGeoIp' => $this->dataHelper->isEnableGeoIP(),
                 'geoIpData'     => $this->dataHelper->getAddressHelper()->getGeoIpData()
             ],
-            'compatible'              => [
-                'isEnableModulePostNL' => $this->dataHelper->isEnableModulePostNL(),
-            ],
             'show_toc'                => $this->dataHelper->getShowTOC(),
             'qtyIncrements'           => $this->getItemQtyIncrement(),
             'isShowItemListToggle'    => $this->dataHelper->isShowItemListToggle(),
