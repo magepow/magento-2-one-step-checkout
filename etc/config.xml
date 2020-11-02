@@ -33,6 +33,7 @@
                 <enabled_comments>1</enabled_comments>
                 <show_toc>1</show_toc>
             </display_configuration>
+
             <design_configuration>
                 <page_layout>3columns</page_layout>
                 <page_design>default</page_design>

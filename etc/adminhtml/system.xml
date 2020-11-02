@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 /**
- * menu
+ * system
  *
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
@@ -129,34 +129,32 @@
                     <if_module_enabled>Magepow_SocialLogin</if_module_enabled>
                     <comment><![CDATA[Select <strong>Yes</strong> to allow customers to login via their social network accounts. Supports magepow <a href="https://www.magepow.com/magento-2-social-login-extension" target="_blank">Social Login</a>]]></comment>
                 </field>
-                <group id="review_cart_section" translate="label" showInDefault="1" sortOrder="105" showInWebsite="1" showInStore="1">
-                    <label>Review Cart Section</label>
-                    <field id="enabled_review_cart_section" translate="label comment" sortOrder="10" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                        <label>Show Order Review Section</label>
-                        <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                        <comment><![CDATA[Select <strong>No</strong> to remove the Order Review section. The section is displayed by default.]]></comment>
-                        <config_path>magepow_onestepcheckout/display_configuration/enabled_review_cart_section</config_path>
-                    </field>
-                    <field id="show_item_list_toggle" translate="label comment" sortOrder="20" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                        <label>Show Product List Toggle</label>
-                        <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                        <depends>
-                            <field id="enabled_review_cart_section">1</field>
-                        </depends>
-                        <comment><![CDATA[Select <strong>Yes</strong> to show product list toggle.]]></comment>
-                        <config_path>magepow_onestepcheckout/display_configuration/show_item_list_toggle</config_path>
-                    </field>
-                    <field id="show_product_image" translate="label comment" sortOrder="30" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                        <label>Show Product Thumbnail Image</label>
-                        <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                        <depends>
-                            <field id="enabled_review_cart_section">1</field>
-                        </depends>
-                        <comment><![CDATA[Select <strong>Yes</strong> to show product thumbnail image.]]></comment>
-                        <config_path>magepow_onestepcheckout/display_configuration/show_product_image</config_path>
-                    </field>
-                </group>
+                <field id="enabled_review_cart_section" translate="label comment" sortOrder="10" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Order Review Section</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Select <strong>No</strong> to remove the Order Review section. The section is displayed by default.]]></comment>
+                    <config_path>magepow_onestepcheckout/display_configuration/enabled_review_cart_section</config_path>
+                </field>
+                <field id="show_item_list_toggle" translate="label comment" sortOrder="20" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Product List Toggle</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <depends>
+                        <field id="enabled_review_cart_section">1</field>
+                    </depends>
+                    <comment><![CDATA[Select <strong>Yes</strong> to show product list toggle.]]></comment>
+                    <config_path>magepow_onestepcheckout/display_configuration/show_item_list_toggle</config_path>
+                </field>
+                <field id="show_product_image" translate="label comment" sortOrder="30" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Product Thumbnail Image</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <depends>
+                        <field id="enabled_review_cart_section">1</field>
+                    </depends>
+                    <comment><![CDATA[Select <strong>Yes</strong> to show product thumbnail image.]]></comment>
+                    <config_path>magepow_onestepcheckout/display_configuration/show_product_image</config_path>
+                </field>
             </group>
+
             <group id="design_configuration" translate="label comment" sortOrder="30" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Home Page Configuration</label>
                 <field id="page_layout" translate="label comment" sortOrder="1" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">

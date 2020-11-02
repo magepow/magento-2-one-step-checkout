@@ -39,8 +39,6 @@ class Comment extends Template
     }
 
     /**
-     * Get onestepcheckout order comment
-     *
      * @return string
      */
     public function getOrderComment()
@@ -53,8 +51,6 @@ class Comment extends Template
     }
 
     /**
-     * Get current order
-     *
      * @return mixed
      */
     public function getOrder()
