@@ -80,8 +80,6 @@ class Address extends Data
     }
 
     /**
-     * Address Fields
-     *
      * @return array
      */
     public function getAddressFields()
@@ -92,17 +90,13 @@ class Address extends Data
         if (!in_array('country_id', $fields)) {
             array_unshift($fields, 'country_id');
         }
-
         if (in_array('region_id', $fields)) {
             $fields[] = 'region_id_input';
         }
-
         return $fields;
     }
 
     /**
-     * Get position to display on one step checkout
-     *
      * @return array
      */
     public function getAddressFieldPosition()
@@ -121,8 +115,6 @@ class Address extends Data
     }
 
     /**
-     * Get attribute collection to show on onestepcheckout and manage field
-     *
      * @param bool|true $onlySorted
      * @return array
      */
@@ -172,13 +164,10 @@ class Address extends Data
                 }
             }
         }
-
         return $onlySorted ? $sortedFields : [$sortedFields, $availableFields];
     }
 
     /**
-     * Check if address attribute can be visible on frontend
-     *
      * @param $attribute
      * @return bool|null|string
      */
@@ -194,13 +183,10 @@ class Address extends Data
                 $result = false;
                 break;
         }
-
         return $result;
     }
 
     /**
-     * Check if customer attribute can be visible on frontend
-     *
      * @param \Magento\Eav\Api\Data\AttributeInterface $attribute
      * @return bool|null|string
      */
@@ -212,7 +198,6 @@ class Address extends Data
         } else if (!$attribute->getIsUserDefined()) {
             return false;
         }
-
         return true;
     }
 
@@ -238,7 +223,6 @@ class Address extends Data
         } else if ($colSpan == 12 || ($colSpan == 6 && !$isNewRow)) {
             $isNewRow = true;
         }
-
         return $this;
     }
 
@@ -273,7 +257,6 @@ class Address extends Data
             try {
                 $geoIp  = new \GeoIp2\Database\Reader($libPath, $this->getLocales());
                 $record = $geoIp->city($this->_request->getParam('fakeIp', null) ?: $this->_remoteAddress->getRemoteAddress());
-
                 $geoIpData = [
                     'city'       => $record->city->name,
                     'country_id' => $record->country->isoCode,
@@ -295,10 +278,8 @@ class Address extends Data
             } catch (\Exception $e) {
                 $geoIpData = [];
             }
-
             return $geoIpData;
         }
-
         return [];
     }
 
@@ -314,7 +295,6 @@ class Address extends Data
         if ($language != 'en') {
             $locales[] = 'en';
         }
-
         return $locales;
     }
 }
