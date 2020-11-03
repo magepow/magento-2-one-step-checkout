@@ -800,4 +800,7 @@ form#co-shipping-method-form div#shipping-method-buttons-container {
 #billing-save-in-address-book-shared{
     opacity: 0;
 }
-.opc-shipping_method
+.step-title span{
+    padding-left: 10px;
+    padding-right: 10px;
+}

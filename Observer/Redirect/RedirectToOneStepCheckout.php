@@ -48,7 +48,7 @@ class RedirectToOneStepCheckout implements ObserverInterface
      */
     public function execute(Observer $observer)
     {
-        if ($this->dataHelper->isEnabled() && $this->dataHelper->isRedirectToOneStepCheckout()) {
+        if ($this->dataHelper->isEnabled() && boolval(!$this->dataHelper->isEnabled())) {
             $observer->getRequest()->setParam('return_url', $this->_url->getUrl('onestepcheckout'));
         }
     }

@@ -414,15 +414,6 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return bool
-     */
-    public function isRedirectToOneStepCheckout($store = null)
-    {
-        return boolval($this->getConfigGeneral('redirect_to_one_step_checkout', $store));
-    }
-
-    /**
-     * @param null $store
      * @return mixed
      */
     public function getShowBillingAddress($store = null)
