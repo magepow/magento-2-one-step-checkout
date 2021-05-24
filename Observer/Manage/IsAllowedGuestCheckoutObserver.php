@@ -13,6 +13,8 @@ namespace Magepow\OnestepCheckout\Observer\Manage;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Event\ObserverInterface;
 use Magepow\OnestepCheckout\Helper\Data;
+use Magento\Downloadable\Model\ResourceModel\Link\CollectionFactory as LinkCollectionFactory;
+use Magento\Store\Model\StoreManagerInterface;
 
 class IsAllowedGuestCheckoutObserver extends \Magento\Downloadable\Observer\IsAllowedGuestCheckoutObserver implements ObserverInterface
 {
@@ -20,15 +22,19 @@ class IsAllowedGuestCheckoutObserver extends \Magento\Downloadable\Observer\IsAl
      * @var Data
      */
     protected $_helper;
+     protected $linkCollectionFactory;
+    protected $storeManager;
 
     public function __construct(
         ScopeConfigInterface $scopeConfig,
-        Data $helper
+        Data $helper,
+         LinkCollectionFactory $linkCollectionFactory,
+        StoreManagerInterface $storeManager
     )
     {
         $this->_helper = $helper;
 
-        parent::__construct($scopeConfig);
+        parent::__construct($scopeConfig,,$linkCollectionFactory, $storeManager);
     }
 
     public function execute(\Magento\Framework\Event\Observer $observer)

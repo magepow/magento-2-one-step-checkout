@@ -36,6 +36,7 @@ class Data extends AbstractHelper
     const CONFIG_PATH_GEOIP = 'geoip_configuration';
     const SORTED_FIELD_POSITION = 'magepow_onestepcheckout/field/position';
     const GEO_IP_ENABLED = 'magepow_onestepcheckout/geoip_configuration/enable_geoip';
+    const XML_PATH_DISABLE_GUEST_CHECKOUT = 'catalog/downloadable/disable_guest_checkout';
     protected $configModule;
     /**
      * @var bool onestepcheckout Method Register
@@ -395,7 +396,7 @@ class Data extends AbstractHelper
         $allowGuestCheckout = boolval($this->getConfigGeneral('allow_guest_checkout', $store));
 
         if ($this->scopeConfig->isSetFlag(
-            \Magento\Downloadable\Observer\IsAllowedGuestCheckoutObserver::XML_PATH_DISABLE_GUEST_CHECKOUT,
+           self::XML_PATH_DISABLE_GUEST_CHECKOUT,
             \Magento\Store\Model\ScopeInterface::SCOPE_STORE,
             $store
         )
