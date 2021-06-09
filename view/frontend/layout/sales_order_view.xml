@@ -16,8 +16,7 @@
     <body>
         <referenceContainer name="content">
             <block class="Magento\Framework\View\Element\Template" name="onestepcheckout.additional.content" template="Magepow_OnestepCheckout::order/additional.phtml" after="-">
-                <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\Comment" name="comment" template="order/view/comment.phtml"/>
-                <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\DeliveryTime" name="delivery_time" template="order/view/delivery-time.phtml"/>
+                <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\Comment" name="comment" template="Magepow_OnestepCheckout::order/view/comment.phtml"/>
             </block>
         </referenceContainer>
         <referenceBlock name="order_totals">

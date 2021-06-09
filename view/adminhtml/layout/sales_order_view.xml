@@ -1,30 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 /**
- * onstepcheckout_index_index
+ * sales_order_view
  *
  * @copyright Copyright © 2020 Magepow. All rights reserved.
- * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @author    Magepow
+ * @category Magepow
+ * @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
  * @license <https://www.magepow.com/license-agreement.html>
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
- * @@Create Date:
- * @@Modify Date:
  */
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="admin-2columns-left" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
-    <head>
-        <css src="Magepow_OnestepCheckout::css/style.css"/>
-    </head>
-    <body>
-        <referenceBlock name="order_tab_info">
-            <block class="Magento\Backend\Block\Template" name="onestepcheckout_additional_content" template="Magepow_OnestepCheckout::order/additional.phtml">
-                <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\Comment" name="order_comment" template="order/view/comment.phtml"/>
-                <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\DeliveryTime" name="delivery_time" template="order/view/delivery-time.phtml"/>
-            </block>
-        </referenceBlock>
-        <referenceBlock name="order_totals">
-            <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Order\Totals" name="creditmemo.onestepcheckout.totals"/>
-        </referenceBlock>
-    </body>
+   <body>
+       <!--add custom block -->
+       <referenceBlock name="order_additional_info">
+           <block class="Magepow\OnestepCheckout\Block\Adminhtml\Order\View\Comment" name="sales_custom_view" template="Magepow_OnestepCheckout::order/view/comments.phtml" />
+       </referenceBlock>
+
+   </body>
 </page>

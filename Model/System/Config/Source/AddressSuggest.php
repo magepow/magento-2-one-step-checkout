@@ -20,7 +20,6 @@ class AddressSuggest
         return [
             ''       => __('No'),
             'google' => __('Google'),
-            'eav'    => __('Experian'),
         ];
     }
 

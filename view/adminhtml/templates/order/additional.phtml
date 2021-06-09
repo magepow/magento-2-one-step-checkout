@@ -3,6 +3,8 @@
 /**
  * @var $block \Magento\Backend\Block\Dashboard\Grids\Interceptor
 */
+
+/** @var Magento\Backend\Block\Template $block */
 ?>
 <?php if ($html = $block->getChildHtml()): ?>
     <section class="admin__page-section order-onestepcheckout-additional">
@@ -14,3 +16,70 @@
         </div>
     </section>
 <?php endif ?>
+
+
+<?php
+/**
+ * storepickup.phtml
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    Magepow
+ * @category Magepow
+ * @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
+ */
+?>
+<?php
+/** @var Magento\Backend\Block\Template $block */
+
+/** @var Magepow\StorePickup\Model\Data\CustomFields $customFields */
+$customFields = $block->getOrderCustomFieldsPickup();
+?>
+
+<?php if($customFields): ?>
+    <section class="admin__page-section">
+        <div class="admin__page-section-title">
+            <span class="title"><?php /* @escapeNotVerified */ echo __(' Store Pickup') ?></span>
+        </div>
+        <div class="admin__page-section-content">
+            <div class="order-information">
+
+                <div class="box">
+                    <strong class="box-title"><span><?php /* @escapeNotVerified */ echo __('Store Locator') ?></span></strong>
+                    <div class="box-content">
+                        <?php
+                        $str =  $this->escapeHtml($customFields->getCheckoutStoreLocator());
+                        $pattern = array();
+                        $patterns[0] = '/Email/';
+                        $patterns[1] = '/Phone/';
+                        $patterns[2] = '/Address/';
+                        $patterns[3] = '/Country/';
+                        $patterns[4] = '/City/';
+                        $patterns[5] = '/Region/';
+                        $replacements = array();
+                        $replacements[5] = '<br>'.'Email';
+                        $replacements[4] = '<br>'.'Phone';
+                        $replacements[3] = '<br>'.'Address';
+                        $replacements[2] = '<br>'.'Country';
+                        $replacements[1] = '<br>'.'City';
+                        $replacements[0] = '<br>'.'Region';
+                        echo preg_replace($patterns, $replacements, $str); ?>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-information">
+                <div class="box">
+                    <strong class="box-title"><span><?php /* @escapeNotVerified */ echo __('Delivery Date Time') ?></span></strong>
+                    <div class="box-content">
+                        <?php echo $this->escapeHtml($customFields->getCheckoutPickupDate()); ?> <br>
+                        <?php echo $this->escapeHtml($customFields->getCheckoutPickupTime()); ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+<?php endif; ?>

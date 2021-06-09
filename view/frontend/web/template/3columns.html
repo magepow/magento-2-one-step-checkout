@@ -13,29 +13,29 @@
 
 <div class="opc-wrapper one-step-checkout-wrapper">
     <div class="opc one-step-checkout-container" id="checkoutSteps">
-        <div class="col col-4 col-sm-6 col-xs-12 hoverable">
+        <div class="shipping-step">
             <div class="row">
-                <div class="col col-12" data-bind="scope: 'checkout.steps.shipping-step.shippingAddress'">
+                <div class="checkout-shippingAddress" data-bind="scope: 'checkout.steps.shipping-step.shippingAddress'">
                     <!-- ko template: getAddressTemplate() --><!-- /ko -->
                 </div>
-                <div class="col col-12" data-bind="scope: 'checkout.steps.shipping-step.billingAddress'">
-                    <!-- ko template: getAddressTemplate() --><!-- /ko -->
-                </div>
+                
                 <div class="col-clear"></div>
             </div>
         </div>
-        <div class="col col-4 col-sm-6 col-xs-12">
+        <div class="checkout-step-address">
             <div class="row">
-                <div class="col col-12 hoverable" data-bind="scope: 'checkout.steps.shipping-step'">
+                <div class="checkout-shipping-step hoverable" data-bind="scope: 'checkout.steps.shipping-step'">
                     <!-- ko template: getTemplate() --><!-- /ko -->
                 </div>
-                <div class="col col-12 hoverable" data-bind="scope: 'checkout.steps.billing-step'">
+                    
+                <div class="checkout-billing-step hoverable" data-bind="scope: 'checkout.steps.billing-step'">
                     <!-- ko template: getTemplate() --><!-- /ko -->
                 </div>
+               
                 <div class="col-clear"></div>
             </div>
         </div>
-        <div class="col col-4 col-sm-6 col-xs-12" data-bind="scope: 'checkout.sidebar'">
+        <div class="checkout-step-sidebar" data-bind="scope: 'checkout.sidebar'">
             <!-- ko template: getTemplate() --><!-- /ko -->
         </div>
         <div class="col-clear"></div>

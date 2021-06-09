@@ -8,17 +8,11 @@
  * @license <https://www.magepow.com/license-agreement.html>
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
- * @@Create Date:
- * @@Modify Date:
  */
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="checkout" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <update handle="checkout_index_index"/>
-    <head>
-        <css src="Magepow_OnestepCheckout::css/style.css"/>
-        <css src="Magepow_OnestepCheckout::css/grid-magepow.css"/>
-        <css src="Magepow_OnestepCheckout::css/font-awesome.min.css"/>
-    </head>
+ 
     <body>
         <referenceBlock name="checkout.root">
             <arguments>
@@ -26,7 +20,7 @@
                     <item name="components" xsi:type="array">
                         <item name="checkout" xsi:type="array">
                             <item name="config" xsi:type="array">
-                                <item name="template" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::getLayoutTemplate"/>
+                                <item name="template" xsi:type="string">Magepow_OnestepCheckout/3columns</item>
                             </item>
                             <item name="children" xsi:type="array">
                                 <item name="authentication" xsi:type="array">
@@ -56,10 +50,6 @@
                                                             <item name="component" xsi:type="string">uiComponent</item>
                                                             <item name="displayArea" xsi:type="string">shippingAdditional</item>
                                                             <item name="children" xsi:type="array">
-                                                                <item name="additional_block" xsi:type="array">
-                                                                    <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/delivery-time</item>
-                                                                    <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::isDisabledDeliveryTime"/>
-                                                                </item>
                                                                 <item name="place-order-comment" xsi:type="array">
                                                                     <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/function/comment</item>
                                                                     <item name="sortOrder" xsi:type="string">20</item>

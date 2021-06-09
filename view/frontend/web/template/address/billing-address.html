@@ -4,7 +4,7 @@
 
             <div class="step-title" data-role="title">
 
-<!--                <i class="fa fa-home"></i>-->
+                <i class="fa fa-home"></i>
                 <!-- ko if: (window.checkoutConfig.mageConfig.isUsedMaterialDesign && !!Number(window.checkoutConfig.quoteData.is_virtual)) -->
                 <span class="fa-stack fa-2x">
                     <i class="fa fa-circle fa-stack-2x"></i>
@@ -13,7 +13,8 @@
                 <!-- /ko -->
                 <span data-bind="i18n: 'Billing Address'"></span>
             </div>
-    <!--/ko-->
+               <!--/ko-->
+
     <div id="checkout-step-billing" class="step-content" data-role="content">
         <!-- ko if: (quoteIsVirtual) -->
             <!-- ko foreach: getRegion('customer-email') -->
@@ -25,7 +26,6 @@
                 <!-- ko template: 'Magento_Checkout/billing-address/list' --><!-- /ko -->
             <!-- /ko -->
             <!-- ko template: 'Magento_Checkout/billing-address/form' --><!-- /ko -->
-
             <div class="col-clear"></div>
 
             <!-- ko if: (!isCustomerLoggedIn() && quoteIsVirtual) -->
@@ -33,7 +33,7 @@
                     <!-- ko template: 'Magepow_OnestepCheckout/address/billing/create' --><!-- /ko -->
                 <!--/ko-->
             <!--/ko-->
-        <!--/ko-->
+       
         <div class="col-clear"></div>
     </div>
 </div>

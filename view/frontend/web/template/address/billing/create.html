@@ -1,7 +1,7 @@
 
 
 <div class="create-account-block" data-bind="fadeVisible: isPasswordVisible() == false">
-    <div class="create-account-checkbox field choice col col-12" data-bind="visible: isCheckboxRegisterVisible">
+    <div class="create-account-checkbox field choice" data-bind="visible: isCheckboxRegisterVisible">
         <input type="checkbox" name="create-account-checkbox" data-bind="checked: isRegisterVisible, attr: {id: 'create-account-checkbox'}"/>
         <label data-bind="attr: {for: 'create-account-checkbox'}">
             <span data-bind="i18n: 'Create account'"></span>
@@ -9,7 +9,7 @@
     </div>
     <fieldset class="fieldset hidden-fields col-clear" data-bind="fadeVisible: isRegisterVisible">
         <form class="form form-create-account" id="create-account-form">
-            <div class="field onestepcheckout-password required col col-6">
+            <div class="field onestepcheckout-password required">
                 <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
                 <label for="onestepcheckout-password" class="label"><span data-bind="i18n: 'Password'"></span></label>
                 <!-- /ko -->
@@ -30,7 +30,7 @@
                     <!-- /ko -->
                 </div>
             </div>
-            <div class="field confirmation required col col-6">
+            <div class="field confirmation required">
                 <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
                 <label for="onestepcheckout-password-confirmation" class="label"><span data-bind="i18n: 'Confirm Password'"></span></label>
                 <!-- /ko -->

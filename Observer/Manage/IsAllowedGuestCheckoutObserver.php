@@ -34,7 +34,7 @@ class IsAllowedGuestCheckoutObserver extends \Magento\Downloadable\Observer\IsAl
     {
         $this->_helper = $helper;
 
-        parent::__construct($scopeConfig,,$linkCollectionFactory, $storeManager);
+        parent::__construct($scopeConfig, $linkCollectionFactory, $storeManager);
     }
 
     public function execute(\Magento\Framework\Event\Observer $observer)

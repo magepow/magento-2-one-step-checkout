@@ -1,13 +1,13 @@
 
 <!-- ko if: isActive() -->
-<div class="gift-message field choice col col-12">
+<div class="gift-message field choice">
     <input type="checkbox" name="onestepcheckout-gift-message" data-bind="attr: {id: 'onestepcheckout-gift-message'}, click: $data.toggleFormBlockVisibility.bind($data),checked: isUseGiftMessage()" />
     <label data-bind="attr: {for: 'onestepcheckout-gift-message'}">
         <span data-bind="i18n: 'Gift Message'"></span>
     </label>
     <div class="gift-options-content" data-bind="visible: formBlockVisibility() || resultBlockVisibility()">
         <div class="fieldset">
-            <div class="field field-from col col-6">
+            <div class="field field-from">
                 <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
                 <label for="gift-message-whole-from" class="label">
                     <span data-bind="i18n: 'From:'"></span>
@@ -27,7 +27,7 @@
                     <!-- /ko -->
                 </div>
             </div>
-            <div class="field field-to col col-6">
+            <div class="field field-to">
                 <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
                     <label for="gift-message-whole-to" class="label">
                         <span data-bind="i18n: 'To:'"></span>
@@ -45,7 +45,7 @@
                     <!-- /ko -->
                 </div>
             </div>
-            <div class="field text col col-12">
+            <div class="field text">
                 <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
                 <label for="gift-message-whole-message" class="label">
                     <span data-bind="i18n: 'Message:'"></span>

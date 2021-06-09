@@ -142,16 +142,13 @@ define(
                 } else {
                     var addressData = this.source.get('billingAddress'),
                         newBillingAddress;
-                    if (customer.isLoggedIn() && !this.customerHasAddresses) {
-                        this.saveInAddressBook(1);
-                    }
-                    addressData.save_in_address_book = this.saveInAddressBook() ? 1 : 0;
+                    
                     newBillingAddress = createBillingAddress(addressData);
                     selectBillingAddress(newBillingAddress);
                     checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());
                     checkoutData.setNewCustomerBillingAddress(addressData);
                 }
-                this.saveInAddressBook(true);
+             
                 if (window.checkoutConfig.reloadOnBillingAddress) {
                     setBillingAddressAction(globalMessageList);
                 }
@@ -159,10 +156,8 @@ define(
 
             cancelAddressEdit: function () {
                 this.restoreBillingAddress();
-                if (quote.billingAddress()) {
-                    this.isAddressSameAsShipping(true);
-                }
-                return true;
+                $('#billing-address-same-as-shipping').trigger('click');
+               
             },
 
 
@@ -204,10 +199,7 @@ define(
                             'billingAddress'
                         ), newBillingAddress;
 
-                        if (customer.isLoggedIn() && !this.customerHasAddresses) {
-                            this.saveInAddressBook(1);
-                        }
-                        addressFlat.save_in_address_book = this.saveInAddressBook() ? 1 : 0;
+                       
                         newBillingAddress = createBillingAddress(addressFlat);
                         selectBillingAddress(newBillingAddress);
                         checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());

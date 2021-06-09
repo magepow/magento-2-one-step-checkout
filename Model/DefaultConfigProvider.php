@@ -157,12 +157,6 @@ class DefaultConfigProvider implements ConfigProviderInterface
             'giftMessageOptions'      => array_merge_recursive($this->giftMessageConfigProvider->getConfig(), [
                 'isEnableGiftMessageItems' => $this->dataHelper->isEnableGiftMessageItems()
             ]),
-            'isDisplaySocialLogin'    => $this->isDisplaySocialLogin(),
-            'deliveryTimeOptions'     => [
-                'deliveryTimeFormat' => $this->dataHelper->getDeliveryTimeFormat(),
-                'deliveryTimeOff'    => $this->dataHelper->getDeliveryTimeOff(),
-                'houseSecurityCode'  => $this->dataHelper->isDisabledHouseSecurityCode()
-            ],
             'isUsedMaterialDesign'    => $this->dataHelper->isUsedMaterialDesign(),
             'geoIpOptions'            => [
                 'isEnableGeoIp' => $this->dataHelper->isEnableGeoIP(),
@@ -234,11 +228,4 @@ class DefaultConfigProvider implements ConfigProviderInterface
         return $itemQty;
     }
 
-    /**
-     * @return bool
-     */
-    private function isDisplaySocialLogin()
-    {
-        return $this->moduleManager->isOutputEnabled('Magepow_SocialLogin') && !$this->dataHelper->isDisabledSocialLoginOnCheckout();
-    }
 }

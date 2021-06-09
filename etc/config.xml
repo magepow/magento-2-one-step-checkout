@@ -18,10 +18,9 @@
                 <title>One Step Checkout</title>
                 <description> </description>
                 <allow_guest_checkout>1</allow_guest_checkout>
-                <show_billing_address>0</show_billing_address>
-                <auto_detect_address>eav</auto_detect_address>
+                <show_billing_address>1</show_billing_address>
+                <auto_detect_address> </auto_detect_address>
                 <google_api_key>AIzaSyDorkShHO1xhw2zbjz-OZdSKP-xQ65AS0</google_api_key>
-                <experian_api_key>dfe1d067-88ba-498d-b9eb-7c3b51fe44f0</experian_api_key>
             </general>
             <display_configuration>
                 <enabled_login_link>1</enabled_login_link>
@@ -29,7 +28,7 @@
                 <show_item_list_toggle>1</show_item_list_toggle>
                 <show_product_image>1</show_product_image>
                 <show_coupon>1</show_coupon>
-                <enabled_comments>1</enabled_comments>
+                <enabled_comments>0</enabled_comments>
                 <show_toc>1</show_toc>
             </display_configuration>
 

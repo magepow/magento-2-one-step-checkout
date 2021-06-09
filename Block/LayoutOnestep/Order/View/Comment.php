@@ -44,9 +44,8 @@ class Comment extends Template
     public function getOrderComment()
     {
         if ($order = $this->getOrder()) {
-            return $order->getOrderComment();
+            return $order->getOnestepcheckoutOrderComment();
         }
-
         return '';
     }
 

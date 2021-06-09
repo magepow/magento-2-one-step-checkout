@@ -69,13 +69,7 @@
                         <field id="auto_detect_address">google</field>
                     </depends>
                 </field>
-                <field id="experian_api_key" sortOrder="102" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Experian Api Key</label>
-                    <validate>required-entry</validate>
-                    <depends>
-                        <field id="auto_detect_address">eav</field>
-                    </depends>
-                </field>
+              
             </group>
             <group id="display_configuration" translate="label comment" sortOrder="20" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Display Configuration</label>
@@ -114,12 +108,7 @@
                     <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\ComponentPosition</source_model>
                     <comment><![CDATA[Select <strong>No</strong> to hide <strong>Terms and Conditions</strong>, or select an area to display it.]]></comment>
                 </field>
-                <field id="enabled_social_login" translate="label comment" sortOrder="35" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Enable Social Login On Checkout Page</label>
-                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <if_module_enabled>Magepow_SocialLogin</if_module_enabled>
-                    <comment><![CDATA[Select <strong>Yes</strong> to allow customers to login via their social network accounts. Supports magepow <a href="https://www.magepow.com/magento-2-social-login-extension" target="_blank">Social Login</a>]]></comment>
-                </field>
+               
                 <field id="enabled_review_cart_section" translate="label comment" sortOrder="10" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Show Order Review Section</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
@@ -148,11 +137,7 @@
 
             <group id="design_configuration" translate="label comment" sortOrder="30" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Home Page Configuration</label>
-                <field id="page_layout" translate="label comment" sortOrder="1" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Checkout Page Layout</label>
-                    <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\Layout</source_model>
-                    <comment>Select the layout used for the Checkout Page.</comment>
-                </field>
+                
                 <field id="page_design" translate="label comment" sortOrder="10" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Page Style</label>
                     <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\Design</source_model>

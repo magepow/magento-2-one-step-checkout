@@ -35,7 +35,6 @@ class Data extends AbstractHelper
     const CONFIG_PATH_BLOCK = 'block_configuration';
     const CONFIG_PATH_GEOIP = 'geoip_configuration';
     const SORTED_FIELD_POSITION = 'magepow_onestepcheckout/field/position';
-    const GEO_IP_ENABLED = 'magepow_onestepcheckout/geoip_configuration/enable_geoip';
     const XML_PATH_DISABLE_GUEST_CHECKOUT = 'catalog/downloadable/disable_guest_checkout';
     protected $configModule;
     /**
@@ -580,61 +579,6 @@ class Data extends AbstractHelper
     public function isEnableGiftMessageItems($store = null)
     {
         return (bool)$this->getDisplayConfig('enabled_gift_message_items', $store);
-    }
-
-    /**
-     * @param null $store
-     * @return bool
-     */
-    public function isDisabledSocialLoginOnCheckout($store = null)
-    {
-        return !$this->getDisplayConfig('enabled_social_login', $store);
-    }
-
-    /**
-     * @param null $store
-     * @return bool
-     */
-    public function isDisabledDeliveryTime($store = null)
-    {
-        return !$this->getDisplayConfig('enabled_delivery_time', $store);
-    }
-
-    /**
-     * @param null $store
-     * @return bool
-     */
-    public function isDisabledHouseSecurityCode($store = null)
-    {
-        return !$this->getDisplayConfig('enabled_house_security_code', $store);
-    }
-
-    /**
-     * @param null $store
-     * @return string 'dd/mm/yy'|'mm/dd/yy'|'yy/mm/dd'
-     */
-    public function getDeliveryTimeFormat($store = null)
-    {
-        $deliveryTimeFormat = $this->getDisplayConfig('delivery_time_format', $store);
-
-        return $deliveryTimeFormat ?: \Magepow\OnestepCheckout\Model\System\Config\Source\DeliveryTime::DAY_MONTH_YEAR;
-    }
-
-    /**
-     * @param null $store
-     * @return bool|mixed
-     */
-    public function getDeliveryTimeOff($store = null)
-    {
-        return $this->getDisplayConfig('delivery_time_off', $store);
-    }
-    /**
-     * @param null $store
-     * @return string
-     */
-    public function getLayoutTemplate($store = null)
-    {
-        return 'Magepow_OnestepCheckout/' . $this->getDesignConfig('page_layout', $store);
     }
 
     /***************************** Design Configuration *****************************

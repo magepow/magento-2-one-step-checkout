@@ -13,7 +13,7 @@
       data-bind="submit:login"
       method="post">
     <fieldset id="customer-email-fieldset" class="fieldset" data-bind="blockLoader: isLoading">
-        <div class="field required col col-12">
+        <div class="field required">
             <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
                 <label class="label" for="customer-email">
                     <span data-bind="i18n: 'Email Address'"></span>
@@ -49,7 +49,7 @@
         </div>
 
         <!--Hidden fields -->
-        <fieldset class="fieldset hidden-fields col col-12" data-bind="fadeVisible: isLoginVisible">
+        <fieldset class="fieldset hidden-fields" data-bind="fadeVisible: isLoginVisible">
             <div class="field">
                 <label class="label" for="customer-password">
                     <span data-bind="i18n: 'Password'"></span>
