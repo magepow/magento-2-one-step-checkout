@@ -14,7 +14,7 @@ define([
     'Magento_Checkout/js/model/error-processor',
     'Magento_Customer/js/model/customer',
     'Magento_Checkout/js/model/full-screen-loader',
-    'Magento_CheckoutAgreements/js/model/agreement/agreements-assigner'
+    'Magento_CheckoutAgreements/js/model/agreements-assigner'
 ], function ($, _, quote, urlBuilder, storage, errorProcessor, customer, fullScreenLoader, agreementsAssigner) {
     'use strict';
 
