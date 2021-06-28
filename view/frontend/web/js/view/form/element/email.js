@@ -86,16 +86,7 @@ define([
             });
         },
 
-        triggerLogin: function () {
-            if ($('button').hasClass('action-auth-toggle')) {
-                $('button.action.action-auth-toggle').trigger('click');
-            } else {
-                window.location.href = urlBuilder.build("customer/account/login");
-            }
-        },
-
-
-
+  
         validateEmail: function (focused) {
             var loginFormSelector = 'form[data-role=email-with-possible-login]',
                 usernameSelector = loginFormSelector + ' input[name=username]',

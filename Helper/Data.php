@@ -543,6 +543,11 @@ class Data extends AbstractHelper
         return !$this->getDisplayConfig('enabled_date', $store);
     }
 
+    public function enabledChecknewletter($store = null)
+    {
+        return !$this->getDisplayConfig('checked_newsletter', $store);
+    }
+
     /**
      * @param null $store
      * @return string 'dd/mm/yy'|'mm/dd/yy'|'yy/mm/dd'

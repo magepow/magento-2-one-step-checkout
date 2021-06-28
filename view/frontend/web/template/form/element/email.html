@@ -39,17 +39,13 @@
                 <div for="customer-email" generated="true" class="mage-error" id="customer-email-error"></div>
                 <!-- /ko -->
                 <!-- ko template: 'ui/form/element/helper/tooltip' --><!-- /ko -->
-                <div data-bind="fadeVisible: isPasswordVisible" style="display: none;">
-                    <span class="note" data-bind="i18n: 'You already have an account with us.'"></span>
-                    <a href="javascript:void(0)" data-bind="click:triggerLogin.bind(),i18n: 'Sign in'"></a>
-                    <span class="note" data-bind="i18n: 'continue as guest.'"></span>
-                </div>
+
                 <!--<span class="note" data-bind="fadeVisible: isPasswordVisible() == false">&lt;!&ndash; ko i18n: 'You can create an account after checkout.'&ndash;&gt;&lt;!&ndash; /ko &ndash;&gt;</span>-->
             </div>
         </div>
 
         <!--Hidden fields -->
-        <fieldset class="fieldset hidden-fields" data-bind="fadeVisible: isLoginVisible">
+        <fieldset class="fieldset hidden-fields" data-bind="fadeVisible: isPasswordVisible">
             <div class="field">
                 <label class="label" for="customer-password">
                     <span data-bind="i18n: 'Password'"></span>
