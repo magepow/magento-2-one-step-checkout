@@ -49,6 +49,16 @@ class Comment extends Template
         return '';
     }
 
+     /**
+     * @return string
+     */
+    public function getOrderDateTime()
+    {
+        if ($order = $this->getOrder()) {
+            return $order->getOnestepcheckoutDeliveryTime();
+        }
+        return '';
+    }
     /**
      * @return mixed
      */

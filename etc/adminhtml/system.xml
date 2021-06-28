@@ -60,7 +60,7 @@
                 <field id="auto_detect_address" sortOrder="101" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Use Auto Suggestion Technology</label>
                     <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\AddressSuggest</source_model>
-                    <comment><![CDATA[Select <strong>Google</strong> or <strong>Experian</strong> to use it for automatic address suggestion, or <strong>No</strong> to disable this feature.]]></comment>
+                    <comment><![CDATA[Select <strong>Google</strong>  to use it for automatic address suggestion, or <strong>No</strong> to disable this feature.]]></comment>
                 </field>
                 <field id="google_api_key" sortOrder="102" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Google Api Key</label>
@@ -73,27 +73,45 @@
             </group>
             <group id="display_configuration" translate="label comment" sortOrder="20" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Display Configuration</label>
-                <field id="display_foothead" translate="label comment" sortOrder="8" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Show/Hide Footer/Header</label>
-                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[Experiment: Show/Hide both Footer/Header at the same time. Should clear cache after making change]]></comment>
-                </field>
+      
                 <field id="enabled_login_link" translate="label comment" sortOrder="5" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Show Login Link</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     <comment><![CDATA[Select <strong>Yes</strong> to show a link for visitors to login.]]></comment>
                 </field>
-                <field id="show_coupon" translate="label comment" sortOrder="10" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Show Discount Code Section</label>
-                    <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\ComponentPosition</source_model>
-                    <comment><![CDATA[Select <strong>Yes</strong> to show Discount Code section.]]></comment>
+                <field id="enabled_date" translate="label comment" sortOrder="15" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Order Date</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Select <strong>Yes</strong> to allow customers to date on the order.]]></comment>
+                </field>
+                <field id="delivery_time_format" translate="label comment" sortOrder="30" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Date Format</label>
+                    <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\DeliveryTime</source_model>
+                    <depends>
+                        <field id="enabled_date">1</field>
+                    </depends>
+                    <comment>Select the date format used for delivery time.</comment>
+                </field>
+
+                <field id="delivery_time_off" translate="label" type="multiselect" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Days Off</label>
+                    <source_model>Magento\Config\Model\Config\Source\Locale\Weekdays</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <depends>
+                        <field id="enabled_date">1</field>
+                    </depends>                    
                 </field>
                 <field id="enabled_comments" translate="label comment" sortOrder="15" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Delivery Comment</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Select <strong>Yes</strong> to allow customers to comment on the delivery.]]></comment>
+                </field>
+                <field id="enabled_order_comments" translate="label comment" sortOrder="15" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Show Order Comment</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     <comment><![CDATA[Select <strong>Yes</strong> to allow customers to comment on the order.]]></comment>
                 </field>
-                <field id="enabled_gift_message" translate="label comment" sortOrder="20" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                <!-- <field id="enabled_gift_message" translate="label comment" sortOrder="20" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Enable Gift Messages on order.</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     <comment><![CDATA[Select <strong>Yes</strong> to allow leaving messages on the whole order.]]></comment>
@@ -102,7 +120,12 @@
                     <label>Enable Gift Messages on item</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     <comment><![CDATA[Select <strong>Yes</strong> to allow leaving messages on each item.]]></comment>
-                </field>
+                </field> -->
+                <field id="checked_newsletter" translate="label comment" sortOrder="20" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                        <label>Checked Newsletter</label>
+                        <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                        <comment><![CDATA[Select <strong>Yes</strong> to have the Newsletter checkbox ticked by default.]]></comment>
+                    </field>
                 <field id="show_toc" translate="label comment" sortOrder="30" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Show Terms and Conditions</label>
                     <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\ComponentPosition</source_model>
@@ -137,12 +160,6 @@
 
             <group id="design_configuration" translate="label comment" sortOrder="30" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Home Page Configuration</label>
-                
-                <field id="page_design" translate="label comment" sortOrder="10" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Page Style</label>
-                    <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\Design</source_model>
-                    <comment>Select the design style for the Checkout Page.</comment>
-                </field>
                 <field id="heading_background" translate="label comment" sortOrder="20" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Heading Background Color</label>
                     <validate>jscolor {hash:true,refine:false}</validate>

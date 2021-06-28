@@ -16,8 +16,7 @@
 ?>
 
 <?php if ($block->isEnableGoogleApi() && $block->getGoogleApiKey()): ?>
-    <script type="text/javascript"
-            src="//maps.googleapis.com/maps/api/js?key=<?= $block->getGoogleApiKey() ?>&libraries=places"></script>
+    <script type="text/javascript" defer src="https://maps.googleapis.com/maps/api/js?key=<?= $block->getGoogleApiKey() ?>&libraries=places"></script>
 <?php endif; ?>
 
 <?php
@@ -27,11 +26,19 @@ $headingText       = '#' . trim($design['heading_text'], '#');
 $placeOrder        = '#' . trim($design['place_order_button'], '#');
 ?>
 
-<style type="text/css">
+<!-- <style type="text/css">
 .payment-method-content .actions-toolbar{
     display: none;
 }
-</style>
+.place-order-primary .action.checkout{
+    background: <?= $placeOrder ?>;
+}
+
+.onestepcheckout-index-index .step-title{
+    color:  <?= $headingText ?> !important;
+    background:  <?= $headingBackground ?>;
+}
+</style> -->
 
 <?php if ($design['page_design'] == 'material') { ?>
     <script type="text/javascript">

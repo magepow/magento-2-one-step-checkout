@@ -14,7 +14,7 @@ define(
     function (ko, Component, OneStepCheckoutData) {
         "use strict";
 
-        var cacheKey = 'comment';
+        var cacheKey = 'deliveryComment';
 
         return Component.extend({
             defaults: {

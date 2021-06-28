@@ -12,10 +12,20 @@
 * @var $block \Magepow\OnestepCheckout\Block\Adminhtml\Order\View\Comment
 */
 ?>
+<?php if ($block->getOrderDateTime()): ?>
+<section class="admin__page-section onestepcheckout-delivery-date">
+    <div class="admin__page-section-item-title">
+        <span class="title"><?= __('Delivery Date') ?></span>
+    </div>
+    <div class="admin__page-section-item-content">                                   
+        <span class="comment"><?php echo  $block->getOrderDateTime() ?></span>                        
+    </div>
+</section>
+<?php endif ?>
 <?php if ($block->getOrderComment()): ?>
 <section class="admin__page-section onestepcheckout-comment">
     <div class="admin__page-section-item-title">
-        <span class="title"><?= __('Order Comment') ?></span>
+        <span class="title"><?= __('Delivery Comment') ?></span>
     </div>
     <div class="admin__page-section-item-content">                                   
         <span class="comment"><?php echo  $block->getOrderComment() ?></span>                        

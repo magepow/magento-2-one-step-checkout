@@ -2,7 +2,7 @@
 
 <div id="payment" role="presentation" class="checkout-payment-method">
     <div class="step-title" data-role="title">
-        <span style="padding-right: 10px">3</span>
+        <span class="number">3</span>
 <!--        <i class="fa fa-credit-card"></i>-->
         <!-- ko if: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
             <span class="fa-stack fa-2x">
@@ -48,10 +48,6 @@
                 <!-- /ko -->
             </fieldset>
         </form>
-        <div class="onestepcheckout-payment-after-methods">
-            <!-- ko foreach: getRegion('afterMethods') -->
-                <!-- ko template: getTemplate() --><!-- /ko -->
-            <!-- /ko -->
-        </div>
+       
     </div>
 </div>

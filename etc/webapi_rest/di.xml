@@ -17,10 +17,10 @@
         <plugin name="saveAddressWhenEstimate" type="Magepow\OnestepCheckout\Plugin\Checkout\ShippingMethodManagement"/>
     </type>
     <type name="Magento\Authorization\Model\CompositeUserContext">
-        <plugin name="mz_onestepcheckout_usercontext" type="Magepow\OnestepCheckout\Plugin\Authorization\UserContext"/>
+        <plugin name="onestepcheckout_usercontext" type="Magepow\OnestepCheckout\Plugin\Authorization\UserContext"/>
     </type>
     <type name="Magento\Paypal\Model\Express">
-        <plugin name="mz_onestepcheckout_PaypalExpress" type="Magepow\OnestepCheckout\Plugin\Paypal\Model\Express"/>
+        <plugin name="onestepcheckout_PaypalExpress" type="Magepow\OnestepCheckout\Plugin\Paypal\Model\Express"/>
     </type>
     <preference for="Magento\Checkout\Api\AgreementsValidatorInterface" type="Magepow\OnestepCheckout\Model\AgreementsValidator"/>
 </config>

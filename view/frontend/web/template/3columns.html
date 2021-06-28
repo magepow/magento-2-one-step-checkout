@@ -13,17 +13,15 @@
 
 <div class="opc-wrapper one-step-checkout-wrapper">
     <div class="opc one-step-checkout-container" id="checkoutSteps">
-        <div class="shipping-step">
-            <div class="row">
+        <div class="shipping-step opc-shipping-address">
+            <div class="opc-shipping-address-box">
                 <div class="checkout-shippingAddress" data-bind="scope: 'checkout.steps.shipping-step.shippingAddress'">
                     <!-- ko template: getAddressTemplate() --><!-- /ko -->
                 </div>
-                
-                <div class="col-clear"></div>
             </div>
         </div>
-        <div class="checkout-step-address">
-            <div class="row">
+        <div class="checkout-step-address shipping-payment-method">
+            <div class="shipping-payment-box">
                 <div class="checkout-shipping-step hoverable" data-bind="scope: 'checkout.steps.shipping-step'">
                     <!-- ko template: getTemplate() --><!-- /ko -->
                 </div>
@@ -31,13 +29,12 @@
                 <div class="checkout-billing-step hoverable" data-bind="scope: 'checkout.steps.billing-step'">
                     <!-- ko template: getTemplate() --><!-- /ko -->
                 </div>
-               
-                <div class="col-clear"></div>
+
             </div>
         </div>
-        <div class="checkout-step-sidebar" data-bind="scope: 'checkout.sidebar'">
-            <!-- ko template: getTemplate() --><!-- /ko -->
-        </div>
-        <div class="col-clear"></div>
+
     </div>
+</div>
+<div class="checkout-step-sidebar" data-bind="scope: 'checkout.sidebar'">
+    <!-- ko template: getTemplate() --><!-- /ko -->
 </div>

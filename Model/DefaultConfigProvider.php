@@ -157,6 +157,10 @@ class DefaultConfigProvider implements ConfigProviderInterface
             'giftMessageOptions'      => array_merge_recursive($this->giftMessageConfigProvider->getConfig(), [
                 'isEnableGiftMessageItems' => $this->dataHelper->isEnableGiftMessageItems()
             ]),
+            'deliveryTimeOptions'     => [
+                'deliveryTimeFormat' => $this->dataHelper->getDeliveryTimeFormat(),
+                'deliveryTimeOff'    => $this->dataHelper->getDeliveryTimeOff(),
+            ],
             'isUsedMaterialDesign'    => $this->dataHelper->isUsedMaterialDesign(),
             'geoIpOptions'            => [
                 'isEnableGeoIp' => $this->dataHelper->isEnableGeoIP(),
@@ -165,6 +169,7 @@ class DefaultConfigProvider implements ConfigProviderInterface
             'show_toc'                => $this->dataHelper->getShowTOC(),
             'qtyIncrements'           => $this->getItemQtyIncrement(),
             'isShowItemListToggle'    => $this->dataHelper->isShowItemListToggle(),
+            'newsletterDefault'       => $this->dataHelper->getNewletter(),
             'experian_api_key'        => $this->dataHelper->getExperianKey()
         ];
     }

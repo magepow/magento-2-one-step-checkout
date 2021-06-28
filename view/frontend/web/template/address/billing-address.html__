@@ -26,14 +26,11 @@
                 <!-- ko template: 'Magento_Checkout/billing-address/list' --><!-- /ko -->
             <!-- /ko -->
             <!-- ko template: 'Magento_Checkout/billing-address/form' --><!-- /ko -->
-            <div class="col-clear"></div>
 
             <!-- ko if: (!isCustomerLoggedIn() && quoteIsVirtual) -->
                 <!-- ko foreach: getRegion('customer-email') -->
                     <!-- ko template: 'Magepow_OnestepCheckout/address/billing/create' --><!-- /ko -->
                 <!--/ko-->
             <!--/ko-->
-       
-        <div class="col-clear"></div>
     </div>
 </div>

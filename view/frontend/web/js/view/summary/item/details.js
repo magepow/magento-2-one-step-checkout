@@ -147,7 +147,7 @@ define(
                 var self = this;
                 clearTimeout(this.updateQtyTimeout);
 
-                var target = $(event.target).prev().children(".item_qty"),
+                var target = $(event.target).parent().siblings(".item_qty"),
                     itemId = parseInt(target.attr("id")),
                     qty = parseInt(target.val());
 
@@ -170,7 +170,7 @@ define(
                 var self = this;
                 clearTimeout(this.updateQtyTimeout);
 
-                var target = $(event.target).next().children(".item_qty"),
+                var target = $(event.target).parent().siblings(".item_qty"),
                     itemId = parseInt(target.attr("id")),
                     qty = parseInt(target.val());
 

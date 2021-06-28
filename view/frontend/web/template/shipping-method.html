@@ -7,7 +7,7 @@
      role="presentation">
     <div class="checkout-shipping-method">
         <div class="step-title" data-role="title">
-            <span>2</span>
+            <span class="number">2</span>
 <!--            <i class="fa fa-truck"></i>-->
             <!-- ko if: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
                 <span class="fa-stack fa-2x">
@@ -20,6 +20,7 @@
         <!-- ko foreach: getRegion('before-shipping-method-form') -->
         <!-- ko template: getTemplate() --><!-- /ko -->
         <!-- /ko -->
+
         <div id="checkout-step-shipping_method"
              class="step-content col col-12"
              data-role="content"

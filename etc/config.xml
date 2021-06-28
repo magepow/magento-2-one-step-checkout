@@ -23,12 +23,18 @@
                 <google_api_key>AIzaSyDorkShHO1xhw2zbjz-OZdSKP-xQ65AS0</google_api_key>
             </general>
             <display_configuration>
+                <display_foothead>0</display_foothead>
                 <enabled_login_link>1</enabled_login_link>
                 <enabled_review_cart_section>1</enabled_review_cart_section>
                 <show_item_list_toggle>1</show_item_list_toggle>
                 <show_product_image>1</show_product_image>
                 <show_coupon>1</show_coupon>
-                <enabled_comments>0</enabled_comments>
+                <enabled_gift_message>0</enabled_gift_message>
+                <enabled_gift_message_items>0</enabled_gift_message_items>
+                <checked_newsletter>1</checked_newsletter>
+                <enabled_date>1</enabled_date>
+                <enabled_comments>1</enabled_comments>
+                <enabled_order_comments>1</enabled_order_comments>
                 <show_toc>1</show_toc>
             </display_configuration>
 

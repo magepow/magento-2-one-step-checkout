@@ -23,19 +23,6 @@
                                 <item name="template" xsi:type="string">Magepow_OnestepCheckout/3columns</item>
                             </item>
                             <item name="children" xsi:type="array">
-                                <item name="authentication" xsi:type="array">
-                                    <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/authentication</item>
-                                    <item name="children" xsi:type="array">
-                                        <item name="errors" xsi:type="array">
-                                            <item name="sortOrder" xsi:type="string">0</item>
-                                            <item name="component" xsi:type="string">Magento_Checkout/js/view/authentication-messages</item>
-                                            <item name="displayArea" xsi:type="string">messages</item>
-                                        </item>
-                                    </item>
-                                    <item name="config" xsi:type="array">
-                                        <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::isDisableAuthentication"/>
-                                    </item>
-                                </item>
                                 <item name="steps" xsi:type="array">
                                     <item name="children" xsi:type="array">
                                         <item name="shipping-step" xsi:type="array">
@@ -50,6 +37,10 @@
                                                             <item name="component" xsi:type="string">uiComponent</item>
                                                             <item name="displayArea" xsi:type="string">shippingAdditional</item>
                                                             <item name="children" xsi:type="array">
+                                                                <item name="delivery_date" xsi:type="array">
+                                                                    <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/delivery_date</item>
+                                                                    <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::enabledDeliveryTime"/>
+                                                                </item>
                                                                 <item name="place-order-comment" xsi:type="array">
                                                                     <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/function/comment</item>
                                                                     <item name="sortOrder" xsi:type="string">20</item>
@@ -93,6 +84,11 @@
                                                         </item>
                                                     </item>
                                                 </item>
+                                                
+                                            </item>
+                                        </item>
+                                        <item name="billing-step" xsi:type="array">
+                                            <item name="children" xsi:type="array">
                                                 <item name="billingAddress" xsi:type="array">
                                                     <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/billing-address</item>
                                                     <item name="config" xsi:type="array">
@@ -187,10 +183,6 @@
                                                         </item>
                                                     </item>
                                                 </item>
-                                            </item>
-                                        </item>
-                                        <item name="billing-step" xsi:type="array">
-                                            <item name="children" xsi:type="array">
                                                 <item name="payment" xsi:type="array">
                                                     <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/payment</item>
                                                     <item name="children" xsi:type="array">
@@ -217,17 +209,6 @@
                                                                                 <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::disabledPaymentTOC"/>
                                                                             </item>
                                                                         </item>
-                                                                    </item>
-                                                                </item>
-                                                            </item>
-                                                        </item>
-                                                        <item name="afterMethods" xsi:type="array">
-                                                            <item name="children" xsi:type="array">
-                                                                <item name="discount" xsi:type="array">
-                                                                    <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/payment/discount</item>
-                                                                    <item name="config" xsi:type="array">
-                                                                        <item name="template" xsi:type="string">Magepow_OnestepCheckout/payment/discount</item>
-                                                                        <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::disabledPaymentCoupon"/>
                                                                     </item>
                                                                 </item>
                                                             </item>
@@ -279,6 +260,24 @@
                                                         <item name="before_grandtotal" xsi:type="array">
                                                             <item name="children" xsi:type="array">
                                                             </item>
+                                                        </item>
+                                                    </item>
+                                                </item>
+                                                <item name="comment" xsi:type="array">
+                                                    <item name="component" xsi:type="string">Magepow_OnestepCheckout/js/view/comments</item>
+                                                    <item name="displayArea" xsi:type="string">summary</item>
+                                                    <item name="sortOrder" xsi:type="string">220</item>
+                                                    <item name="config" xsi:type="array">
+                                                        <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::isDisabledOrderComment"/>
+                                                    </item>
+                                                </item>
+                                                <item name="discount" xsi:type="array">
+                                                    <item name="component" xsi:type="string">Magento_SalesRule/js/view/payment/discount</item>
+                                                    <item name="children" xsi:type="array">
+                                                        <item name="errors" xsi:type="array">
+                                                            <item name="sortOrder" xsi:type="string">0</item>
+                                                            <item name="component" xsi:type="string">Magento_SalesRule/js/view/payment/discount-messages</item>
+                                                            <item name="displayArea" xsi:type="string">messages</item>
                                                         </item>
                                                     </item>
                                                 </item>
@@ -351,9 +350,12 @@
                 </argument>
             </arguments>
         </referenceBlock>
-        <attribute name="class" value="checkout_index_index"/>
+        <attribute name="class" value="checkout-index-index"/>
         <referenceBlock name="head.additional">
-            <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Design" name="onestepcheckout.design" as="onestepcheckout.generator.css" template="onepage/design.phtml"/>
+            <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Design" name="onestepcheckout.design" as="onestepcheckout.generator.css" template="Magepow_OnestepCheckout::onepage/design.phtml"/>
+        </referenceBlock>
+        <referenceBlock name="page.main.title">
+            <block class="Magepow\OnestepCheckout\Block\LayoutOnestep\Container" name="page.main.description" template="Magepow_OnestepCheckout::onepage/description.phtml"/>
         </referenceBlock>
     </body>
 </page>

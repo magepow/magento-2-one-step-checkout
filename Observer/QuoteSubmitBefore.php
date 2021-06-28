@@ -20,7 +20,7 @@ class QuoteSubmitBefore implements ObserverInterface
      * @var \Magento\Checkout\Model\Session
      */
     protected $checkoutSession;
-
+    protected $orderComment;
     /**
      * @param \Magento\Checkout\Model\Session $checkoutSession
      * @codeCoverageIgnore
@@ -39,10 +39,16 @@ class QuoteSubmitBefore implements ObserverInterface
     {
         $order = $observer->getEvent()->getOrder();
         $quote = $observer->getEvent()->getQuote();
-
+        
         $oscData = $this->checkoutSession->getData();
-        if (isset($oscData['comment'])) {
-            $order->setData('onestepcheckout_order_comment', $oscData['comment']);
+        if (isset($oscData['deliveryComment'])) {
+            $order->setData('onestepcheckout_order_comment', $oscData['deliveryComment']);
+        }
+        if (isset($oscData['order_comment'])) {
+            $order->setData('comment', $oscData['order_comment']);
+        }
+        if (isset($oscData['newsletter_subscribe'])) {
+            $quote->setData('newsletter_subscribe', $oscData['newsletter_subscribe']);
         }
 
         if (isset($oscData['deliveryTime'])) {

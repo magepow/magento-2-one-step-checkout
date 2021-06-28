@@ -116,12 +116,17 @@ class LayoutProcessor implements LayoutProcessorInterface
             }
         }
 
+        if (isset($jsLayout['components']['checkout']['children']['sidebar']['children']['children']['summary']['children']['comments'])) {
+            $fields  = $jsLayout['components']['checkout']['children']['sidebar']['children']['children']['summary']['children']['comments'];
+            $jsLayout['components']['checkout']['children']['sidebar']['children']['children']['summary']['children'] = $this->getAddressFieldset($fields, 'summary');
+        }
+
         /** Billing address fields */
-        if (isset($jsLayout['components']['checkout']['children']['steps']['children']['shipping-step']
+        if (isset($jsLayout['components']['checkout']['children']['steps']['children']['billing-step']
             ['children']['billingAddress']['children']['billing-address-fieldset']['children'])) {
-            $fields = $jsLayout['components']['checkout']['children']['steps']['children']['shipping-step']['children']['billingAddress']
+            $fields = $jsLayout['components']['checkout']['children']['steps']['children']['billing-step']['children']['billingAddress']
             ['children']['billing-address-fieldset']['children'];
-            $jsLayout['components']['checkout']['children']['steps']['children']['shipping-step']['children']['billingAddress']
+            $jsLayout['components']['checkout']['children']['steps']['children']['billing-step']['children']['billingAddress']
             ['children']['billing-address-fieldset']['children'] = $this->getAddressFieldset($fields, 'billingAddress');
         }
 

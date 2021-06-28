@@ -24,4 +24,12 @@ class Comment extends \Magento\Backend\Block\Template
       return $order;
 
     }
+
+    public function getOrderDateTime()
+    {      
+      $order_id= $this->getRequest()->getParam('order_id');  
+      $order =  $this->order->load($order_id)->getOnestepcheckoutDeliveryTime();
+      return $order;
+
+    }
 }

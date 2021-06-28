@@ -12,10 +12,20 @@
  * @var $block \Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\Comment
  */
 ?>
+<?php if ($orderDate = $block->getOrderDateTime()): ?>
+    <div class="box box-order-date">
+        <strong class="box-title">
+            <span><?php echo __('Delivery Date') ?></span>
+        </strong>
+        <div class="box-content">
+            <?php echo $orderDate; ?>
+        </div>
+    </div>
+<?php endif; ?>
 <?php if ($commentHtml = $block->getOrderComment()): ?>
     <div class="box box-order-comment">
         <strong class="box-title">
-            <span><?php echo __('Order Comment') ?></span>
+            <span><?php echo __('Delivery Comment') ?></span>
         </strong>
         <div class="box-content">
             <?php echo $commentHtml; ?>

@@ -87,8 +87,8 @@ define([
         },
 
         triggerLogin: function () {
-            if ($('.onestepcheckout-authentication-wrapper a.action-auth-toggle').hasClass('onestepcheckout-authentication-toggle')) {
-                $('.onestepcheckout-authentication-toggle').trigger('click');
+            if ($('button').hasClass('action-auth-toggle')) {
+                $('button.action.action-auth-toggle').trigger('click');
             } else {
                 window.location.href = urlBuilder.build("customer/account/login");
             }

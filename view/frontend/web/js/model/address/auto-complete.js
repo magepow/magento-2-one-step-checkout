@@ -11,7 +11,7 @@ define([
     'use strict';
 
     var addressType = {
-        billing: 'checkout.steps.shipping-step.billingAddress.billing-address-fieldset',
+        billing: 'checkout.steps.billing-step.billingAddress.billing-address-fieldset',
         shipping: 'checkout.steps.shipping-step.shippingAddress.shipping-address-fieldset'
     };
 

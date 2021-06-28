@@ -43,7 +43,7 @@
         </arguments>
     </type>
     <type name="Magento\Eav\Model\Validator\Attribute\Data">
-        <plugin name="mz_onestepcheckout_validator" type="Magepow\OnestepCheckout\Plugin\Eav\Model\Validator\Attribute\Data"/>
+        <plugin name="onestepcheckout_validator" type="Magepow\OnestepCheckout\Plugin\Eav\Model\Validator\Attribute\Data"/>
     </type>
     <type name="Magento\Quote\Model\Quote\Item\Processor">
         <plugin name="CheckProductQty" type="Magepow\OnestepCheckout\Plugin\Quote\Processor"/>

@@ -67,6 +67,7 @@ define(
                 return !quote.isVirtual() && quote.shippingAddress() &&
                     quote.shippingAddress().canUseForBilling() && canShowBillingAddress;
             }),
+            
 
             /**
              * @return {exports}
@@ -135,6 +136,8 @@ define(
             },
 
             updateAddress: function () {
+                var mgpDetailsBilling = $('.billing-address-details-mgp'),
+                    formBillingaddress = $('.form-mgp-billing-address');
                 if (this.selectedAddress() && !this.isAddressFormVisible()) {
                     newBillingAddress = createBillingAddress(this.selectedAddress());
                     selectBillingAddress(newBillingAddress);
@@ -147,17 +150,37 @@ define(
                     selectBillingAddress(newBillingAddress);
                     checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());
                     checkoutData.setNewCustomerBillingAddress(addressData);
+                     if (addressData.firstname != '' && addressData.lastname != '' && addressData.street['0'] != '' && addressData.city != '' && addressData.telephone != '') {
+                        mgpDetailsBilling.find('.billing-address-detail-child').html(
+                            addressData.firstname+' '+addressData.lastname+'<br><br>'+
+                            addressData.street['0']+', '+addressData.street['1']+', '+addressData.street['2']+'<br><br>'+
+                            addressData.city+', '+addressData.postcode+'<br><br>'+
+                            '<a href="tel:'+addressData.telephone+'">'+addressData.telephone+'</a>');
+                        formBillingaddress.hide();
+                        mgpDetailsBilling.show();
+                    }else{
+                        // this.formLoading();
+                    }
+                       
+                        
                 }
-             
+                
                 if (window.checkoutConfig.reloadOnBillingAddress) {
                     setBillingAddressAction(globalMessageList);
                 }
             },
 
+            editAddressBilling: function(){
+                var mgpDetailsBilling = $('.billing-address-details-mgp'),
+                    formBillingaddress = $('.form-mgp-billing-address');
+                    formBillingaddress.show();
+                    mgpDetailsBilling.hide();
+                    $(this).parent().hide();
+            },
             cancelAddressEdit: function () {
+                var checkBox = $('#billing-address-same-as-shipping-shared');
+                $(document).find(checkBox).trigger('click');
                 this.restoreBillingAddress();
-                $('#billing-address-same-as-shipping').trigger('click');
-               
             },
 
 
@@ -245,7 +268,7 @@ define(
                 return !this.source.get('params.invalid');
             },
             getAddressTemplate: function () {
-                return 'Magepow_OnestepCheckout/address/billing-address';
+                return 'Magepow_OnestepCheckout/address/billing/form';
             }
         });
     }

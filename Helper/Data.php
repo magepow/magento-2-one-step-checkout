@@ -526,7 +526,46 @@ class Data extends AbstractHelper
     {
         return !$this->getDisplayConfig('enabled_comments', $store);
     }
+    /**
+     * @param null $store
+     * @return mixed
+     */
+    public function isDisabledOrderComment($store = null)
+    {
+        return !$this->getDisplayConfig('enabled_order_comments', $store);
+    }
+    /**
+     * @param null $store
+     * @return mixed
+     */
+    public function enabledDeliveryTime($store = null)
+    {
+        return !$this->getDisplayConfig('enabled_date', $store);
+    }
 
+    /**
+     * @param null $store
+     * @return string 'dd/mm/yy'|'mm/dd/yy'|'yy/mm/dd'
+     */
+    public function getDeliveryTimeFormat($store = null)
+    {
+        $deliveryTimeFormat = $this->getDisplayConfig('delivery_time_format', $store);
+
+        return $deliveryTimeFormat ?: \Magepow\OnestepCheckout\Model\System\Config\Source\DeliveryTime::DAY_MONTH_YEAR;
+    }
+    /**
+     * @param null $store
+     * @return bool|mixed
+     */
+    public function getDeliveryTimeOff($store = null)
+    {
+        return $this->getDisplayConfig('delivery_time_off', $store);
+    }
+
+    public function getNewletter($store = null)
+    {
+        return $this->getDisplayConfig('checked_newsletter', $store);
+    }
     /**
      * @param null $store
      * @return mixed
