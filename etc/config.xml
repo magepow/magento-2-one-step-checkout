@@ -40,11 +40,11 @@
 
             <design_configuration>
                 <page_design>default</page_design>
-                <heading_background>#61C8FF</heading_background>
-                <heading_text>#FFFFFF</heading_text>
+                <heading_background>#ffffff</heading_background>
+                <heading_text>#333333</heading_text>
                 <radio_button_style>with_gap</radio_button_style>
                 <material_color>#1979c3</material_color>
-                <place_order_button>#46C3C2</place_order_button>
+                <place_order_button>#1979c3</place_order_button>
             </design_configuration>
             <geoip_configuration>
                 <enable_geoip>0</enable_geoip>
