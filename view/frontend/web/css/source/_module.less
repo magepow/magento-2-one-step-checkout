@@ -15,7 +15,6 @@
     input[type*="date"], 
     input[type="email"] {
         border: 1px solid @color-gray92;
-
     }
     select {
         border: 1px solid @color-gray92;
@@ -135,7 +134,7 @@
         }
     }
    
-	.one-step-checkout-wrapper {
+    .one-step-checkout-wrapper {
         &.opc-wrapper {
             width: 66.66666667%;
             float: left;
@@ -299,7 +298,7 @@
             border: 1px solid @color-gray92;
             padding: 20px;
             border-radius: 3px;
-            margin-bottom: 50px;
+            margin-bottom: 70px;
             .step-title {
                 font-size: 2rem;
                 font-weight: 600;
@@ -490,6 +489,13 @@
                 display: none;
                 margin-bottom: 5px;
             }
+            .payment-option-title {
+                display: none;
+            }
+            .payment-option-content {
+                display: block !important;
+
+            }
             .form-discount {
                 display: flex;
                 flex-wrap: wrap;
@@ -515,7 +521,11 @@
             }    
         }
     }
-    
+    .onestepcheckout-index-index {
+        .page-title-wrapper {
+            .lib-visually-hidden-reset();
+        }
+    }
     table {
         &.table-checkout-shipping-method {
             >tbody,
@@ -608,13 +618,16 @@
     }
     
     .order-comment-block {
-        margin-bottom: 30px;
+        margin-bottom: 20px;
         >.label {
             display: block;
             margin-bottom: 8px;
             text-transform: capitalize;
 
         }
+    }
+    .checkout-newsletter {
+        margin-bottom: 23px;
     }
     .billing-address-same-as-shipping-block {
         margin-bottom: 30px;
