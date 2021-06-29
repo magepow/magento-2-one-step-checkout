@@ -55,7 +55,6 @@ class CheckoutSubmitAllAfter implements ObserverInterface
         $data = $this->checkoutSession->getData();
         if (!empty($data['order_comment'])) {
             $comment = $data['order_comment'];
-            $comment = __('Order Comment: ') . $comment;
         }
         $orderId = $observer->getOrder()->getId();
         if ($orderId && (!empty($comment))) {
