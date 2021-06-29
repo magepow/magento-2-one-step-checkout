@@ -33,6 +33,9 @@ class IsAllowedGuestCheckoutObserver extends \Magento\Downloadable\Observer\IsAl
     )
     {
         $this->_helper = $helper;
+        //if bug compile plz comment LinkCollectionFactory and remove comment 2 line below
+        //$this->storeManager = $storeManager;
+        //parent::__construct($scopeConfig);
 
         parent::__construct($scopeConfig, $linkCollectionFactory, $storeManager);
     }
