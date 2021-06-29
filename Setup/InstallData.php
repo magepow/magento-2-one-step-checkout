@@ -36,17 +36,6 @@ class InstallData implements InstallDataInterface
 
         $salesInstaller->addAttribute('order', 'onestepcheckout_order_comment', ['type' => Table::TYPE_TEXT]);
         $salesInstaller->addAttribute('order', 'onestepcheckout_delivery_time', ['type' => Table::TYPE_TEXT]);
-        $installer->getConnection()->addColumn(
-        $installer->getTable('quote'),
-            'newsletter_subscribe',
-            [
-                'type' => \Magento\Framework\DB\Ddl\Table::TYPE_SMALLINT,
-                'unsigned' => true,
-                'nullable' => false,
-                'default' => '0',
-                'comment' => 'Newsletter Subscribe'
-            ]
-        );
         $setup->endSetup();
     }
 }
