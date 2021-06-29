@@ -108,17 +108,17 @@
                     </table>
                 </div>
 
-                <div id="onepage-checkout-shipping-method-additional-load">
-                    <!-- ko foreach: getRegion('shippingAdditional') -->
-                    <!-- ko template: getTemplate() --><!-- /ko -->
-                    <!-- /ko -->
-                </div>
                 <!-- ko if: errorValidationMessage().length > 0 -->
                 <div class="message notice">
                     <span><!-- ko i18n: errorValidationMessage()--><!-- /ko --></span>
                 </div>
                 <!-- /ko -->
             </form>
+             <div id="onepage-checkout-shipping-method-additional-load">
+                <!-- ko foreach: getRegion('shippingAdditional') -->
+                <!-- ko template: getTemplate() --><!-- /ko -->
+                <!-- /ko -->
+            </div>
             <!-- /ko -->
             <!-- ko ifnot: rates().length > 0 --><div class="no-quotes-block"><!-- ko i18n: 'Sorry, no quotes are available for this order at this time'--><!-- /ko --></div><!-- /ko -->
         </div>
