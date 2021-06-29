@@ -39,12 +39,10 @@
             </display_configuration>
 
             <design_configuration>
-                <page_layout>3columns</page_layout>
                 <page_design>default</page_design>
                 <heading_background>#61C8FF</heading_background>
                 <heading_text>#FFFFFF</heading_text>
                 <radio_button_style>with_gap</radio_button_style>
-                <checkbox_button_style>default</checkbox_button_style>
                 <material_color>#1979c3</material_color>
                 <place_order_button>#46C3C2</place_order_button>
             </design_configuration>

@@ -1,7 +1,18 @@
 <?php
+/**
+ * Comment
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
+ */
 namespace Magepow\OnestepCheckout\Block\Adminhtml\Order\View;
+
 use Magento\Framework\Registry;
 use Magento\Sales\Model\Order;
+
 class Comment extends \Magento\Backend\Block\Template
 {
    protected $order;

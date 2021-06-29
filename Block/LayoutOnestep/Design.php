@@ -77,23 +77,6 @@ class Design extends Template
     }
 
     /**
-     * @return bool
-     */
-    public function isEnableExperian()
-    {
-        return $this->getHelperConfig()->getAutoDetectedAddress() == 'eav';
-    }
-
-    /**
-     * @return mixed
-     */
-
-    public function getExperianApiKey()
-    {
-        return $this->getHelperConfig()->getExperianKey();
-    }
-
-    /**
      * @return array
      */
     public function getDesignConfiguration()

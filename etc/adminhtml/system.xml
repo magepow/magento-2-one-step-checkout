@@ -125,7 +125,7 @@
                         <label>Checked Newsletter</label>
                         <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                         <comment><![CDATA[Select <strong>Yes</strong> to have the Newsletter checkbox ticked by default.]]></comment>
-                </field>
+                    </field>
                 <field id="show_toc" translate="label comment" sortOrder="30" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Show Terms and Conditions</label>
                     <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\ComponentPosition</source_model>
@@ -159,48 +159,23 @@
             </group>
 
             <group id="design_configuration" translate="label comment" sortOrder="30" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
-                <label>Home Page Configuration</label>
+                <label>Checkout Page Configuration</label>
                 <field id="heading_background" translate="label comment" sortOrder="20" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Heading Background Color</label>
-                    <validate>jscolor {hash:true,refine:false}</validate>
-                    <depends>
-                        <field id="page_design">flat</field>
-                    </depends>
+                    <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
                 </field>
                 <field id="heading_text" translate="label comment" sortOrder="25" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Heading Text Color</label>
-                    <validate>jscolor {hash:true,refine:false}</validate>
-                    <depends>
-                        <field id="page_design">flat</field>
-                    </depends>
-                </field>
-                <field id="radio_button_style" translate="label comment" sortOrder="26" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Radio Button Style</label>
-                    <depends>
-                        <field id="page_design">material</field>
-                    </depends>
-                    <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\RadioStyle</source_model>
-                    <comment>Select the radio button style.</comment>
-                </field>
-                <field id="checkbox_button_style" translate="label comment" sortOrder="27" type="select" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>CheckBox Button Style</label>
-                    <source_model>Magepow\OnestepCheckout\Model\System\Config\Source\CheckboxStyle</source_model>
-                    <depends>
-                        <field id="page_design">material</field>
-                    </depends>
-                    <comment>Select the checkbox button style.</comment>
+                    <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
                 </field>
                 <field id="material_color" translate="label comment" sortOrder="28" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Material Color</label>
-                    <validate>jscolor {hash:true,refine:false}</validate>
+                    <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
                     <comment>Change color icon heading, border input text, radio,checkbox buttons.</comment>
-                    <depends>
-                        <field id="page_design">material</field>
-                    </depends>
                 </field>
                 <field id="place_order_button" sortOrder="30" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Place Order button color</label>
-                    <validate>jscolor {hash:true,refine:false}</validate>
+                   <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
                 </field>
                 <field id="custom_css" sortOrder="100" type="textarea" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Custom CSS</label>

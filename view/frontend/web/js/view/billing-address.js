@@ -153,15 +153,12 @@ define(
                      if (addressData.firstname != '' && addressData.lastname != '' && addressData.street['0'] != '' && addressData.city != '' && addressData.telephone != '') {
                         mgpDetailsBilling.find('.billing-address-detail-child').html(
                             addressData.firstname+' '+addressData.lastname+'<br><br>'+
-                            addressData.street['0']+', '+addressData.street['1']+', '+addressData.street['2']+'<br><br>'+
+                            addressData.street['0']+' '+addressData.street['1']+' '+addressData.street['2']+'<br><br>'+
                             addressData.city+', '+addressData.postcode+'<br><br>'+
                             '<a href="tel:'+addressData.telephone+'">'+addressData.telephone+'</a>');
                         formBillingaddress.hide();
                         mgpDetailsBilling.show();
-                    }else{
-                        // this.formLoading();
-                    }
-                       
+                    }  
                         
                 }
                 

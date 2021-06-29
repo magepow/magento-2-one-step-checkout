@@ -44,17 +44,10 @@ class QuoteSubmitBefore implements ObserverInterface
         if (isset($oscData['deliveryComment'])) {
             $order->setData('onestepcheckout_order_comment', $oscData['deliveryComment']);
         }
-        if (isset($oscData['order_comment'])) {
-            $order->setData('comment', $oscData['order_comment']);
-        }
-        if (isset($oscData['newsletter_subscribe'])) {
-            $quote->setData('newsletter_subscribe', $oscData['newsletter_subscribe']);
-        }
 
         if (isset($oscData['deliveryTime'])) {
             $order->setData('onestepcheckout_delivery_time', $oscData['deliveryTime']);
         }
-
         if (isset($oscData['houseSecurityCode'])) {
             $order->setData('onestepcheckout_order_house_security_code', $oscData['houseSecurityCode']);
         }

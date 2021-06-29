@@ -1,4 +1,5 @@
 & when (@media-common = true) {
+    @color-greenLuma: #1979c3;
     ._keyfocus *:focus, 
     input:not([disabled]):focus, 
     textarea:not([disabled]):focus, 
@@ -13,14 +14,14 @@
     input[type="number"], 
     input[type*="date"], 
     input[type="email"] {
-        border: 1px solid #ebebeb;
+        border: 1px solid @color-gray92;
 
     }
     select {
-        border: 1px solid #ebebeb;
+        border: 1px solid @color-gray92;
     }
     textarea {
-        border: 1px solid #ebebeb;
+        border: 1px solid @color-gray92;
     }
     .onestepcheckout-index-index {
         .page-title-wrapper {
@@ -70,8 +71,8 @@
                         .action {
                             padding: 10px 15px;
                             min-width: 110px;
-                            border-color: #1979c3;
-                            background: #1979c3;
+                            border-color: @color-greenLuma;
+                            background: @color-greenLuma;
                             font-size: 1.4rem;
                             color: #ffffff;
                         }
@@ -104,8 +105,8 @@
         }
         .action {
             &.action-auth-toggle {
-                background: #1979c3;
-                border-color: #1979c3;
+                background: @color-greenLuma;
+                border-color: @color-greenLuma;
                 color: #fff;
                 font-size: 14px;
                 font-weight: 400;
@@ -161,7 +162,7 @@
             .opc-shipping-address {
                 width: 50%;
                 .opc-shipping-address-box {
-                    border: 1px solid #ebebeb;
+                    border: 1px solid @color-gray92;
                     padding: 20px;
                     border-radius: 3px;
                 }
@@ -187,7 +188,7 @@
             .shipping-payment-box {
                 .checkout-shipping-step,
                 .checkout-billing-step {
-                    border: 1px solid #ebebeb;
+                    border: 1px solid @color-gray92;
                     padding: 20px;
                     border-radius: 3px;
                 }
@@ -218,7 +219,7 @@
             }
             tbody {
                 td {
-                    border-top: 1px solid #ebebeb;
+                    border-top: 1px solid @color-gray92;
                     &.col-price {
                         font-weight: 400;
                     }
@@ -285,7 +286,7 @@
         .payments {
             .payment-method + .payment-method {
                 .payment-method-title {
-                    border-top: 1px solid #ebebeb;
+                    border-top: 1px solid @color-gray92;
                 }
             }
         }
@@ -295,7 +296,7 @@
         width: 33.33333333%;
         float: right;
         .order-summary {
-            border: 1px solid #ebebeb;
+            border: 1px solid @color-gray92;
             padding: 20px;
             border-radius: 3px;
             margin-bottom: 50px;
@@ -306,7 +307,7 @@
                 padding-top: 5px;
                 padding-bottom: 10px;
                 margin-bottom: 27px;
-                border-bottom: 1px solid #ebebeb;
+                border-bottom: 1px solid @color-gray92;
             }
             .payment-option-title {
                 margin-bottom: 8px;
@@ -318,7 +319,7 @@
             .items-in-cart {
                 margin-bottom: 15px;
                 > .title {
-                    border-bottom: 1px solid #ebebeb;
+                    border-bottom: 1px solid @color-gray92;
                 }
             }
             
@@ -412,7 +413,7 @@
                                 margin-right: 8px;
                             }
                             .control {
-                                border: 1px solid #ebebeb;
+                                border: 1px solid @color-gray92;
                                 -moz-border-radius: 30px;
                                 -webkit-border-radius: 30px;
                                 border-radius: 30px;
@@ -500,8 +501,8 @@
                     .primary {
                         .action-apply {
                             padding: 13px 17px;
-                            background: #1979c3;
-                            border: 1px solid #1979c3;
+                            background: @color-greenLuma;
+                            border: 1px solid @color-greenLuma;
                             color: #ffffff;
                             margin-right: 0;
                             -moz-border-radius: 0;
@@ -550,7 +551,7 @@
                 text-transform: uppercase;
                 padding-top: 5px;
                 margin-bottom: 15px;
-                border-bottom: 1px solid #ebebeb;
+                border-bottom: 1px solid @color-gray92;
             }    
         }
     }
@@ -592,8 +593,8 @@
                 .primary {
                     .action-apply {
                         padding: 13px 17px;
-                        background: #1979c3;
-                        border: 1px solid #1979c3;
+                        background: @color-greenLuma;
+                        border: 1px solid @color-greenLuma;
                         color: #ffffff;
                         margin-right: 0;
                         -moz-border-radius: 0;
@@ -627,8 +628,8 @@
             >.secondary {
                 .action {
                     color: #ffffff;
-                    background: #1979c3;
-                    border: 1px solid #1979c3;
+                    background: @color-greenLuma;
+                    border: 1px solid @color-greenLuma;
                 }
             }
         }

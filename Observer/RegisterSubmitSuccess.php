@@ -24,6 +24,7 @@ use Magento\Framework\Stdlib\Cookie\CookieMetadataFactory;
 use Magento\Framework\Stdlib\Cookie\PhpCookieManager;
 use Magento\Newsletter\Model\SubscriberFactory;
 use Magento\Sales\Model\Order\CustomerManagement;
+
 class RegisterSubmitSuccess implements ObserverInterface
 {
     /**

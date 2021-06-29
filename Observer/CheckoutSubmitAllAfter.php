@@ -52,12 +52,7 @@ class CheckoutSubmitAllAfter implements ObserverInterface
     {   
         $oscData = $this->checkoutSession->getData();
         $comment = '';
-        $requestBody = file_get_contents('php://input');
-        if (!$requestBody) {
-            $requestBody = '{}';
-        }
         $data = $this->checkoutSession->getData();
-
         if (!empty($data['order_comment'])) {
             $comment = $data['order_comment'];
             $comment = __('Order Comment: ') . $comment;

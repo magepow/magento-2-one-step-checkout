@@ -24,37 +24,33 @@ $design            = $block->getDesignConfiguration();
 $headingBackground = '#' . trim($design['heading_background'], '#');
 $headingText       = '#' . trim($design['heading_text'], '#');
 $placeOrder        = '#' . trim($design['place_order_button'], '#');
+$customCss         =  $design['custom_css'] ;
+$color = $design['material_color'];
 ?>
 
-<!-- <style type="text/css">
-.payment-method-content .actions-toolbar{
-    display: none;
-}
-.place-order-primary .action.checkout{
-    background: <?= $placeOrder ?>;
-}
+<style type="text/css">
+<?= $customCss ?>
+    .step-title {
+        background-color: <?php echo $headingBackground ?>;
+        padding: 12px 10px 12px 12px !important;
+        font-weight: bold !important;
+        font-size: 16px !important;
+        color: <?php echo $headingText ?> !important;
+        text-transform: uppercase;
+        line-height: 1.1;
+    }
 
-.onestepcheckout-index-index .step-title{
-    color:  <?= $headingText ?> !important;
-    background:  <?= $headingBackground ?>;
-}
-</style> -->
+    <?php if($design['radio_button_style'] == 'with_gap'){ ?>
+    [type=radio]:checked + label:after {-webkit-transform: scale(.5);transform: scale(.5);}
+    [type=radio]:checked + label:after, .one-step-checkout-wrapper [type=radio]:checked + label:before, .one-step-checkout-wrapper [type=radio]:checked + label:after {border: 2px solid<?php echo $color;?>;}
+    <?php } ?>
 
-<?php if ($design['page_design'] == 'material') { ?>
-    <script type="text/javascript">
-        require(['jquery'], function ($) {
-            // Add ripple affect for button
-            $(document).on('click', 'button', function (e) {
-                var circle = document.createElement('div');
-                $('.ripple').remove();
-                this.appendChild(circle);
-                var d = Math.max(this.clientWidth, this.clientHeight);
-                circle.style.width = circle.style.height = d + 'px';
-                var rect = this.getBoundingClientRect();
-                circle.style.left = e.clientX - rect.left - d / 2 + 'px';
-                circle.style.top = e.clientY - rect.top - d / 2 + 'px';
-                circle.classList.add('ripple');
-            });
-        });
-    </script>
-<?php } ?>
+    .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout {
+        background-color: <?php echo $placeOrder ?> !important;
+        border-color: <?php echo $placeOrder ?> !important;
+    }
+</style>
+
+
+
+

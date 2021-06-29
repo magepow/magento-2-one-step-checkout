@@ -11,9 +11,6 @@
  */
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
-    <event name="checkout_allow_guest">
-        <observer name="checkout_allow_guest" instance="Magepow\OnestepCheckout\Observer\Manage\IsAllowedGuestCheckoutObserver"/>
-    </event>
     <event name="checkout_cart_add_product_complete">
         <observer name="redirect_to_one_step_checkout" instance="Magepow\OnestepCheckout\Observer\Redirect\RedirectToOneStepCheckout"/>
     </event>

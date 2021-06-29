@@ -2,14 +2,17 @@
   "name": "magepow/module-onestepcheckout",
   "description": "Magepow One Step Checkout for Magento 2",
   "type": "magento2-module",
-  "version": "1.4.9",
-  "license": "proprietary",
+  
+  "license": [
+    "OSL-3.0",
+    "AFL-3.0"
+  ],
   "authors": [
     {
-      "name": "Magepow",
-      "email": "support@alothemes.com",
-      "homepage": "https://www.alothemes.com",
-      "role": "Alothemes Support"
+      "name": "Alothemes",
+      "email": "support@magepow.com",
+      "homepage": "https://magepow.com",
+      "role": "Technical Support"
     }
   ],
   "autoload": {
