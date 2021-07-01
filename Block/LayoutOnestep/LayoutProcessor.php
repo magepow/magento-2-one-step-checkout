@@ -313,7 +313,7 @@ class LayoutProcessor implements LayoutProcessorInterface
                 }
             } else {
                 $oriClasses = isset($field['config']['additionalClasses']) ? $field['config']['additionalClasses'] : '';
-                $field['config']['additionalClasses'] = "{$oriClasses} col col-{$fieldConfig['colspan']}" . ($fieldConfig['isNewRow'] ? ' col-clear' : '');
+                
                 $field['sortOrder'] = (isset($field['sortOrder']) && !in_array($code, $arrayField)) ? $field['sortOrder'] : $fieldConfig['sortOrder'];
                 if ($code == 'dob') {
                     $field['options'] = ['yearRange' => '-120y:c+nn', 'maxDate' => '-1d', 'changeMonth' => true, 'changeYear' => true];
