@@ -62,7 +62,7 @@ define(
             },
             isCustomerLoggedIn: customer.isLoggedIn,
             quoteIsVirtual: quote.isVirtual(),
-
+            isAddressSameAsShipping: true,
             canUseShippingAddress: ko.computed(function () {
                 return !quote.isVirtual() && quote.shippingAddress() &&
                     quote.shippingAddress().canUseForBilling() && canShowBillingAddress;
