@@ -63,6 +63,8 @@ define(
             isCustomerLoggedIn: customer.isLoggedIn,
             quoteIsVirtual: quote.isVirtual(),
             isAddressSameAsShipping: ko.observable(true),
+            isAddressSameAsShipping: ko.observableArray(["billingAddress"]),
+
             canUseShippingAddress: ko.computed(function () {
                 return !quote.isVirtual() && quote.shippingAddress() &&
                     quote.shippingAddress().canUseForBilling() && canShowBillingAddress;
@@ -75,7 +77,9 @@ define(
             initialize: function () {
                 var self = this;
 
-                this._super();
+                this._super().observe({
+                    isAddressSameAsShipping: true,
+                });
 
                 this.initFields();
 
