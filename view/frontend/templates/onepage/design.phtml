@@ -29,7 +29,7 @@ $color = $design['material_color'];
 ?>
 
 <style type="text/css">
-<?= $customCss ?>
+<?php echo $customCss ? $customCss : '' ?>
     .step-title {
         background-color: <?php echo $headingBackground ?>;
         font-weight: bold !important;
