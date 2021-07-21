@@ -24,12 +24,12 @@ $design            = $block->getDesignConfiguration();
 $headingBackground = '#' . trim($design['heading_background'], '#');
 $headingText       = '#' . trim($design['heading_text'], '#');
 $placeOrder        = '#' . trim($design['place_order_button'], '#');
-$customCss         =  $design['custom_css'] ;
+$customCss         =  empty($design['custom_css']) ? '' :  $design['custom_css'];
 $color = $design['material_color'];
 ?>
 
 <style type="text/css">
-<?php echo $customCss ? $customCss : '' ?>
+<?= $customCss ?>
     .step-title {
         background-color: <?php echo $headingBackground ?>;
         font-weight: bold !important;
