@@ -77,7 +77,8 @@ define(
             initialize: function () {
                 var self = this;
 
-                this._super().observe({
+                this._super();
+                this.observe({
                     isAddressSameAsShipping: true,
                 });
 
