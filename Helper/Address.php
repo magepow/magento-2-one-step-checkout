@@ -247,41 +247,6 @@ class Address extends Data
         return $pathFile;
     }
 
-    /**
-     * @return array
-     */
-    public function getGeoIpData()
-    {
-        $libPath = $this->checkHasLibrary();
-        if ($this->isEnableGeoIP() && $libPath && class_exists('GeoIp2\Database\Reader')) {
-            try {
-                $geoIp  = new \GeoIp2\Database\Reader($libPath, $this->getLocales());
-                $record = $geoIp->city($this->_request->getParam('fakeIp', null) ?: $this->_remoteAddress->getRemoteAddress());
-                $geoIpData = [
-                    'city'       => $record->city->name,
-                    'country_id' => $record->country->isoCode,
-                    'postcode'   => $record->postal->code
-                ];
-                if ($record->mostSpecificSubdivision) {
-                    $code = $record->mostSpecificSubdivision->isoCode;
-                    if ($regionId = $this->_regionModel->loadByCode($code, $record->country->isoCode)->getId()) {
-                        $geoIpData['region_id'] = $regionId;
-                    } else {
-                        $geoIpData['region'] = $record->mostSpecificSubdivision->name;
-                    }
-                }
-                $allowedCountries = $this->getConfigValue('general/country/allow');
-                $allowedCountries = explode(',', $allowedCountries);
-                if (!in_array($geoIpData['country_id'], $allowedCountries)) {
-                    $geoIpData = [];
-                }
-            } catch (\Exception $e) {
-                $geoIpData = [];
-            }
-            return $geoIpData;
-        }
-        return [];
-    }
 
     /**
      * @return array

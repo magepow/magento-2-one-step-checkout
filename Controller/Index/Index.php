@@ -60,10 +60,7 @@ class Index extends Onepage
 
         $defaultCountryId = $this->getDefaultCountryFromLocale();
         if (!$shippingAddress->getCountryId()) {
-            $geoIpData = $this->_checkoutHelper->getAddressHelper()->getGeoIpData();
-            if (!empty($geoIpData)) {
-                $defaultCountryId = $geoIpData['country_id'];
-            } else if (!empty($this->_checkoutHelper->getDefaultCountryId())) {
+           if (!empty($this->_checkoutHelper->getDefaultCountryId())) {
                 $defaultCountryId = $this->_checkoutHelper->getDefaultCountryId();
             }
             $shippingAddress->setCountryId($defaultCountryId)->setCollectShippingRates(true);

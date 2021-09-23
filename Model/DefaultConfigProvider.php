@@ -162,10 +162,7 @@ class DefaultConfigProvider implements ConfigProviderInterface
                 'deliveryTimeOff'    => $this->dataHelper->getDeliveryTimeOff(),
             ],
             'isUsedMaterialDesign'    => $this->dataHelper->isUsedMaterialDesign(),
-            'geoIpOptions'            => [
-                'isEnableGeoIp' => $this->dataHelper->isEnableGeoIP(),
-                'geoIpData'     => $this->dataHelper->getAddressHelper()->getGeoIpData()
-            ],
+        
             'show_toc'                => $this->dataHelper->getShowTOC(),
             'qtyIncrements'           => $this->getItemQtyIncrement(),
             'isShowItemListToggle'    => $this->dataHelper->isShowItemListToggle(),

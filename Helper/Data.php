@@ -33,7 +33,6 @@ class Data extends AbstractHelper
     const CONFIG_PATH_DISPLAY = 'display_configuration';
     const CONFIG_PATH_DESIGN = 'design_configuration';
     const CONFIG_PATH_BLOCK = 'block_configuration';
-    const CONFIG_PATH_GEOIP = 'geoip_configuration';
     const SORTED_FIELD_POSITION = 'magepow_onestepcheckout/field/position';
     const XML_PATH_DISABLE_GUEST_CHECKOUT = 'catalog/downloadable/disable_guest_checkout';
     protected $configModule;
@@ -643,15 +642,6 @@ class Data extends AbstractHelper
         return $this->getDesignConfig('page_design') == 'material' ? true : false;
     }
 
-    /***************************** GeoIP Configuration *****************************
-     *
-     * @param null $store
-     * @return mixed
-     */
-    public function isEnableGeoIP($store = null)
-    {
-        return boolval($this->getModuleConfig(self::CONFIG_PATH_GEOIP . '/enable_geoip', $store));
-    }
 
     /***************************** Compatible Modules *****************************
      *
