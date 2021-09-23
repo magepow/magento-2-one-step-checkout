@@ -56,7 +56,8 @@ define(
 
         return Component.extend({
             defaults: {
-                template: 'Magepow_OnestepCheckout/shipping-method'
+                template: 'Magepow_OnestepCheckout/shipping-method',
+                shippingFormTemplate: 'Magento_Checkout/shipping-address/form',
             },
             currentMethod: null,
             initialize: function () {
