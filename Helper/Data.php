@@ -428,11 +428,6 @@ class Data extends AbstractHelper
     {
         return $this->getConfigGeneral('google_api_key', $store);
     }
-
-    public function getExperianKey($store = null){
-        return $this->getConfigGeneral('experian_api_key', $store);
-    }
-
     public function getGoogleSpecificCountry($store = null)
     {
         return $this->getConfigGeneral('google_specific_country', $store);
