@@ -66,7 +66,6 @@ class Index extends Onepage
             $shippingAddress->setCountryId($defaultCountryId)->setCollectShippingRates(true);
         }
         $method = null;
-
         try {
             $availableMethods = $this->_objectManager->get(\Magento\Quote\Api\ShippingMethodManagementInterface::class)
                 ->getList($quote->getId());
@@ -103,7 +102,6 @@ class Index extends Onepage
         if ($methodCode == $defaultShippingMethod) {
             return true;
         }
-
         return false;
     }
     public function getDefaultCountryFromLocale()
