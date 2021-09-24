@@ -24,7 +24,6 @@ define(
         "use strict";
 
         var products = window.checkoutConfig.quoteItemData,
-            giftMessageOptions = window.checkoutConfig.mageConfig.giftMessageOptions,
             qtyIncrements = window.checkoutConfig.mageConfig.qtyIncrements;
 
 
@@ -32,7 +31,6 @@ define(
             defaults: {
                 template: 'Magepow_OnestepCheckout/summary/item/details'
             },
-            giftMessageItemsTitleHover: $t('Gift message item'),
             updateQtyDelay: 500,
             updateQtyTimeout: 0,
 
@@ -50,99 +48,11 @@ define(
             },
 
             /**
-             * Init popup gift message item window
-             * @param element
-             */
-            setModalElement: function (element, item_id) {
-                var self = this;
-                this.modalWindow = element;
-                var options = {
-                    'type': 'popup',
-                    'title': $t('Gift Message Item &#40' + element.title + '&#41'),
-                    'modalClass': 'popup-gift-message-item',
-                    'responsive': true,
-                    'innerScroll': true,
-                    'trigger': '#' + element.id,
-                    'buttons': [],
-                    'opened': function () {
-                        self.loadGiftMessageItem(item_id);
-                    }
-                };
-                modal(options, $(this.modalWindow));
-            },
-
-            loadGiftMessageItem: function (itemId) {
-                $('.popup-gift-message-item._show #item' + itemId).find('input:text,textarea').val('');
-                if (giftMessageOptions.giftMessage.itemLevel[itemId].hasOwnProperty('message')
-                    && typeof giftMessageOptions.giftMessage.itemLevel[itemId]['message'] == 'object') {
-                    var giftMessageItem = giftMessageOptions.giftMessage.itemLevel[itemId]['message'];
-                    $(this.createSelectorElement(itemId + ' #gift-message-whole-from')).val(giftMessageItem.sender);
-                    $(this.createSelectorElement(itemId + ' #gift-message-whole-to')).val(giftMessageItem.recipient);
-                    $(this.createSelectorElement(itemId + ' #gift-message-whole-message')).val(giftMessageItem.message);
-                    $(this.createSelectorElement(itemId + ' .action.delete')).show();
-                    return this;
-                }
-
-                $(this.createSelectorElement(itemId + ' .action.delete')).hide();
-            },
-
-            createSelectorElement: function (selector) {
-                return '.popup-gift-message-item._show #item' + selector;
-            },
-
-
-            updateGiftMessageItem: function (itemId) {
-                var data = {
-                    gift_message: {
-                        sender: $(this.createSelectorElement(itemId + ' #gift-message-whole-from')).val(),
-                        recipient: $(this.createSelectorElement(itemId + ' #gift-message-whole-to')).val(),
-                        message: $(this.createSelectorElement(itemId + ' #gift-message-whole-message')).val()
-                    }
-                };
-                giftMessageItem(data, itemId, false);
-                this.closePopup();
-            },
-
-            deleteGiftMessageItem: function (itemId) {
-                giftMessageItem({
-                    gift_message: {
-                        sender: '',
-                        recipient: '',
-                        message: ''
-                    }
-                }, itemId, true);
-                this.closePopup();
-            },
-
-            /**
              * Close popup gift message item
              */
             closePopup: function () {
                 $('.action-close').trigger('click');
             },
-
-            isItemAvailable: function (itemId) {
-                var isGloballyAvailable,
-                    itemConfig;
-                var item = _.find(products, function (product) {
-                    return product.item_id == itemId;
-                });
-                if (item.is_virtual == true || !giftMessageOptions.isEnableGiftMessageItems) return false;
-
-                // gift message product configuration must override system configuration
-                isGloballyAvailable = this.getConfigValue('isItemLevelGiftOptionsEnabled');
-                itemConfig = giftMessageOptions.giftMessage.hasOwnProperty('itemLevel')
-                && giftMessageOptions.giftMessage.itemLevel.hasOwnProperty(itemId) ?
-                    giftMessageOptions.giftMessage.itemLevel[itemId] : {};
-
-                return itemConfig.hasOwnProperty('is_available') ? itemConfig['is_available'] : isGloballyAvailable;
-            },
-            getConfigValue: function (key) {
-                return giftMessageOptions.hasOwnProperty(key) ?
-                    giftMessageOptions[key]
-                    : false;
-            },
-
             plusQty: function (item, event) {
                 var self = this;
                 clearTimeout(this.updateQtyTimeout);
