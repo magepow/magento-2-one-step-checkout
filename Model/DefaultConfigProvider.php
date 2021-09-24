@@ -162,7 +162,6 @@ class DefaultConfigProvider implements ConfigProviderInterface
                 'deliveryTimeOff'    => $this->dataHelper->getDeliveryTimeOff(),
             ],
             'isUsedMaterialDesign'    => $this->dataHelper->isUsedMaterialDesign(),
-        
             'show_toc'                => $this->dataHelper->getShowTOC(),
             'qtyIncrements'           => $this->getItemQtyIncrement(),
             'isShowItemListToggle'    => $this->dataHelper->isShowItemListToggle(),
