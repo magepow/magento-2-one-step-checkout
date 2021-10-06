@@ -166,7 +166,7 @@ class DefaultConfigProvider implements ConfigProviderInterface
             'qtyIncrements'           => $this->getItemQtyIncrement(),
             'isShowItemListToggle'    => $this->dataHelper->isShowItemListToggle(),
             'newsletterDefault'       => $this->dataHelper->getNewletter(),
-            'experian_api_key'        => $this->dataHelper->getExperianKey()
+ 
         ];
     }
 
