@@ -5,9 +5,11 @@
     <!-- ko text: address().city --><!-- /ko -->, <!-- ko text: address().region --><!-- /ko --> <!-- ko text: address().postcode --><!-- /ko --><br/>
     <!-- ko text: getCountryName(address().countryId) --><!-- /ko --><br/>
     <!-- ko text: address().telephone --><!-- /ko --><br/>
-    <button fade-visible="address().isEditable()" type="button"
+    <!-- ko if: (address().isEditable()) -->
+    <button type="button"
             class="action edit-address-link"
-            click="editAddress" >
-        <span translate="'Edit'"></span>
+            data-bind="click: editAddress, visible: address().isEditable()">
+        <span data-bind="i18n: 'Edit'"></span>
     </button>
+    <!-- /ko -->
 </div>
