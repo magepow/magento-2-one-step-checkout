@@ -7,13 +7,14 @@
         <!--/ko-->
     </form>
 </div>
+
 <!-- ko ifnot: visibleBraintreeButton() -->
 <div class="actions-toolbar">
     <div class="place-order-primary">
         <button class="action primary checkout"
                 type="button"
                 data-bind="
-                click: placeOrder,
+                click: checkPalpal() ? clickPaypal :placeOrder,
                 attr: {'title': $t('Place Order')},
                 css: {disabled: !isPlaceOrderActionAllowed()}
                 ">

@@ -151,9 +151,24 @@ define(
             },
 
             _placeOrder: function () {
+                    $(this.selectors.default).trigger('click');
+                    customerData.invalidate(['customer']);
+            },
+            checkPalpal: function(){
+                var customer = customerData.get('customer');
+                var checkPalpal = customerData.get('checkout-data');
+                if(typeof customer().firstname == 'undefined' && checkPalpal().selectedPaymentMethod == 'paypal_express'){
+                    return true;                   
+                }
+                return false;  
+            },
+
+            clickPaypal: function(){
                 $(this.selectors.default).trigger('click');
                 customerData.invalidate(['customer']);
             },
+
+            
 
             isPlaceOrderActionAllowed: function () {
                 return true;
