@@ -157,7 +157,7 @@ define(
             checkPalpal: function(){
                 var customer = customerData.get('customer');
                 var checkPalpal = customerData.get('checkout-data');
-                if(typeof customer().firstname == 'undefined' && checkPalpal().selectedPaymentMethod == 'paypal_express'){
+                if(typeof customer().firstname == 'undefined'){
                     return true;                   
                 }
                 return false;  
