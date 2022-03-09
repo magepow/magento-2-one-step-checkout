@@ -293,7 +293,7 @@ class LayoutProcessor implements LayoutProcessorInterface
         $fieldPosition = $this->dataHelper->getAddressHelper()->getAddressFieldPosition();
 
         $arrayField = [];
-        $allFieldSection = $this->dataHelper->getAddressHelper()->getSortedField(false);
+        $allFieldSection = $this->dataHelper->getAddressHelper()->getSortedField(true);
         foreach ($allFieldSection as $allfield) {
             foreach ($allfield as $field) {
                 $arrayField[] = $field->getAttributeCode();
