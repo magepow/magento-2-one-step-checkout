@@ -193,7 +193,7 @@ class Address extends Data
     public function isCustomerAttributeVisible($attribute)
     {
         $code = $attribute->getAttributeCode();
-        if (in_array($code, ['gender', 'taxvat', 'dob'])) {
+        if (in_array($code, ['gender', 'taxvat'])) {
             return $attribute->getIsVisible();
         } else if (!$attribute->getIsUserDefined()) {
             return false;
