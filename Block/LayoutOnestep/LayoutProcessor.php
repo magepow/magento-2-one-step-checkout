@@ -140,7 +140,7 @@ class LayoutProcessor implements LayoutProcessorInterface
         $fields = &$jsLayout['components']['checkout']['children']['steps']['children']['billing-step']['children']
         ['payment']['children']['payments-list']['children'];
         foreach ($fields as $code => $field) {
-            if ($field['component'] == 'Magento_Checkout/js/view/billing-address') {
+            if (isset($field['component']) && $field['component'] == 'Magento_Checkout/js/view/billing-address') {
                 unset($fields[$code]);
             }
         }
