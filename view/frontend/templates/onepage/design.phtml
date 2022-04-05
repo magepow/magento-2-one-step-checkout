@@ -30,10 +30,10 @@ $color = $design['material_color'];
 
 <style type="text/css">
 <?= $customCss ?>
-    .step-title {
+    .onestepcheckout-index-index .step-title {
         background-color: <?php echo $headingBackground ?>;
-        font-weight: bold !important;
-        color: <?php echo $headingText ?> !important;
+        font-weight: bold;
+        color: <?php echo $headingText ?>;
     }
 
     <?php if($design['radio_button_style'] == 'with_gap'){ ?>
@@ -41,9 +41,9 @@ $color = $design['material_color'];
     [type=radio]:checked + label:after, .one-step-checkout-wrapper [type=radio]:checked + label:before, .one-step-checkout-wrapper [type=radio]:checked + label:after {border: 2px solid<?php echo $color;?>;}
     <?php } ?>
 
-    .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout {
-        background-color: <?php echo $placeOrder ?> !important;
-        border-color: <?php echo $placeOrder ?> !important;
+    .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout {
+        background-color: <?php echo $placeOrder ?>;
+        border-color: <?php echo $placeOrder ?>;
     }
 </style>
 
