@@ -25,7 +25,7 @@ $headingBackground = '#' . trim($design['heading_background'], '#');
 $headingText       = '#' . trim($design['heading_text'], '#');
 $placeOrder        = '#' . trim($design['place_order_button'], '#');
 $customCss         =  empty($design['custom_css']) ? '' :  $design['custom_css'];
-$color = $design['material_color'];
+
 ?>
 
 <style type="text/css">
@@ -35,12 +35,6 @@ $color = $design['material_color'];
         font-weight: bold;
         color: <?php echo $headingText ?>;
     }
-
-    <?php if($design['radio_button_style'] == 'with_gap'){ ?>
-    [type=radio]:checked + label:after {-webkit-transform: scale(.5);transform: scale(.5);}
-    [type=radio]:checked + label:after, .one-step-checkout-wrapper [type=radio]:checked + label:before, .one-step-checkout-wrapper [type=radio]:checked + label:after {border: 2px solid<?php echo $color;?>;}
-    <?php } ?>
-
     .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout {
         background-color: <?php echo $placeOrder ?>;
         border-color: <?php echo $placeOrder ?>;
