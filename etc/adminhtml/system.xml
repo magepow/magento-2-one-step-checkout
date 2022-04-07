@@ -168,11 +168,7 @@
                     <label>Heading Text Color</label>
                     <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
                 </field>
-                <field id="material_color" translate="label comment" sortOrder="28" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Material Color</label>
-                    <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
-                    <comment>Change color icon heading, border input text, radio,checkbox buttons.</comment>
-                </field>
+
                 <field id="place_order_button" sortOrder="30" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Place Order button color</label>
                    <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
