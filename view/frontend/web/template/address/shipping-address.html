@@ -1,12 +1,12 @@
 <div id="shipping" class="checkout-shipping-address" data-bind="fadeVisible: visible()">
-   <div class="step-title" translate="'Shipping Address'" data-role="title" />
+   <div class="step-title" translate="'Shipping Address'" data-role="title" ></div>
     <div id="checkout-step-shipping"
          class="step-content"
          data-role="content">
 
-        <each if="!quoteIsVirtual" args="getRegion('customer-email')" render="" />
-        <each args="getRegion('address-list')" render="" />
-        <each args="getRegion('address-list-additional-addresses')" render="" />
+        <each if="!quoteIsVirtual" args="getRegion('customer-email')" render="" ></each>
+        <each args="getRegion('address-list')" render="" ></each>
+        <each args="getRegion('address-list-additional-addresses')" render="" ></each>
 
         <!-- Address form pop up -->
         <if args="!isFormInline">
@@ -15,17 +15,17 @@
                         class="action action-show-popup"
                         click="showFormPopUp"
                         visible="!isNewAddressAdded()">
-                    <span translate="'New Address'" />
+                    <span translate="'New Address'" ></span>
                 </button>
             </div>
             <div id="opc-new-shipping-address"
                  visible="isFormPopUpVisible()"
-                 render="shippingFormTemplate" />
+                 render="shippingFormTemplate" ></div>
         </if>
 
-        <each args="getRegion('before-form')" render="" />
+        <each args="getRegion('before-form')" render="" ></each>
 
         <!-- Inline address form -->
-        <render if="isFormInline" args="shippingFormTemplate" />
+        <render if="isFormInline" args="shippingFormTemplate" ></render>
     </div>
 </div>
