@@ -39,7 +39,7 @@ define(
                                 showButtonPanel: false,
                                 dateFormat: dateFormat,
                                 showOn: 'both',
-                                buttonText: '<span>calendar</sapn>',
+                                buttonText: '<span>calendar</span>',
                                 beforeShowDay: function (date) {
                                     if (!daysOff)
                                         return [true];
