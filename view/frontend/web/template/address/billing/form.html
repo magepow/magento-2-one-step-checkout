@@ -5,7 +5,7 @@
         <label data-bind="attr: {for: 'billing-address-same-as-shipping-' + getCode($parent)}"><span
                 data-bind="i18n: 'My billing and shipping address are the same'"></span></label>
     </div>
-<!--/ko-->
+
 <div class="billing-address-form" data-bind="visible: !isAddressSameAsShipping()">
     <!-- ko foreach: getRegion('before-fields') -->
     <!-- ko template: getTemplate() --><!-- /ko -->
@@ -43,3 +43,4 @@
         </fieldset>
     </form>
 </div>
+<!--/ko-->
