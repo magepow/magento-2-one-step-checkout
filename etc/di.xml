@@ -16,6 +16,9 @@
     <type name="Magento\Customer\Model\Address">
         <plugin name="setShouldIgnoreValidation" type="Magepow\OnestepCheckout\Plugin\Customer\Address"/>
     </type>
+    <type name="Magento\Checkout\Helper\Data">
+        <plugin name="osc_allow_guest_checkout" type="Magepow\OnestepCheckout\Plugin\Checkout\Data"/>
+    </type>
     <type name="Magento\Customer\Model\AccountManagement">
         <plugin name="onestepcheckout_newaccount" type="Magepow\OnestepCheckout\Plugin\Customer\AccountManagement"/>
     </type>

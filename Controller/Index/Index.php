@@ -32,6 +32,12 @@ class Index extends Onepage
         }
 
         $quote = $this->getOnepage()->getQuote();
+        if (!$this->_customerSession->isLoggedIn() && !$this->_checkoutHelper->getAllowGuestCheckout($quote)) {
+            $this->messageManager->addWarningMessage(__('Guest checkout is disabled. You need to log in to an existing account or create a new account to continue making purchases.'));
+
+            return $this->resultRedirectFactory->create()->setPath('checkout/cart');
+        }
+        
         if (!$quote->hasItems() || $quote->getErrors() || !$quote->validateMinimumAmount()) {
             return $this->resultRedirectFactory->create()->setPath('checkout/cart');
         }
