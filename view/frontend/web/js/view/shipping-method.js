@@ -5,13 +5,15 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
-define(
+ define(
     [
         'jquery',
         'underscore',
+        'mage/storage',
         'Magento_Checkout/js/view/shipping',
         'Magento_Checkout/js/model/quote',
         'Magento_Customer/js/model/customer',
+        'Magento_Checkout/js/model/resource-url-manager',
         'Magento_Checkout/js/action/set-shipping-information',
         'Magepow_OnestepCheckout/js/action/payment-total-information',
         'Magento_Checkout/js/model/step-navigator',
@@ -30,9 +32,11 @@ define(
     ],
     function ($,
               _,
+              storage,
               Component,
               quote,
               customer,
+              resourceUrlManager,
               setShippingInformationAction,
               getPaymentTotalInformation,
               stepNavigator,
@@ -98,6 +102,9 @@ define(
 
             afterResolveDocument: function () {
                 addressAutoComplete.register('shipping');
+                if(!quote.isVirtual() && quote.shippingAddress() && quote.shippingAddress().countryId){
+                    shippingRateService.estimateShippingMethod();
+                }
             },
 
             validate: function () {
@@ -139,6 +146,7 @@ define(
                 return shippingMethodValidationResult && shippingAddressValidationResult && emailValidationResult;
             },
             saveShippingAddress: function () {
+
                 var shippingAddress = quote.shippingAddress(),
                     addressData = addressConverter.formAddressDataToQuoteAddress(
                         this.source.get('shippingAddress')
@@ -162,6 +170,36 @@ define(
                     shippingAddress.save_in_address_book = 1;
                 }
                 selectShippingAddress(shippingAddress);
+                var payload;
+
+                if (!quote.billingAddress() && quote.shippingAddress().canUseForBilling()) {
+                    selectBillingAddressAction(quote.shippingAddress());
+                }
+
+                payload = {
+                    addressInformation: {
+                        'shipping_address': quote.shippingAddress(),
+                        'billing_address': quote.billingAddress(),
+                        'shipping_method_code': quote.shippingMethod()['method_code'],
+                        'shipping_carrier_code': quote.shippingMethod()['carrier_code']
+                    }
+                };
+                
+                storage.post(
+                    resourceUrlManager.getUrlForSetShippingInformation(quote),
+                    JSON.stringify(payload)
+                ).done(
+                    function (response) {
+                        quote.setTotals(response.totals);
+                        paymentService.setPaymentMethods(methodConverter(response['payment_methods']));
+                        fullScreenLoader.stopLoader();
+                    }
+                ).fail(
+                    function (response) {
+                        errorProcessor.process(response);
+                        fullScreenLoader.stopLoader();
+                    }
+                );
             },
 
             saveNewAddress: function () {
