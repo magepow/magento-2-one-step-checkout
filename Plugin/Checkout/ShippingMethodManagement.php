@@ -10,95 +10,107 @@
  */
 namespace Magepow\OnestepCheckout\Plugin\Checkout;
 
+use Closure;
+use Exception;
 use Magento\Customer\Api\AddressRepositoryInterface;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Api\Data\EstimateAddressInterface;
+use Magento\Quote\Model\ShippingMethodManagement as QuoteShippingMethodManagement;
+use Magento\Customer\Api\Data\AddressInterface as CustomerAddressInterface;
+use Magento\Quote\Model\Quote;
 
 class ShippingMethodManagement
 {
     /**
      * Quote repository.
      *
-     * @var \Magento\Quote\Api\CartRepositoryInterface
+     * @var CartRepositoryInterface
      */
     protected $quoteRepository;
 
     /**
      * Customer Address repository
      *
-     * @var \Magento\Customer\Api\AddressRepositoryInterface
+     * @var AddressRepositoryInterface
      */
     protected $addressRepository;
- 
+
     /**
-     * @param \Magento\Quote\Api\CartRepositoryInterface $quoteRepository
-     * @param \Magento\Customer\Api\AddressRepositoryInterface $addressRepository
+     * @param CartRepositoryInterface    $quoteRepository
+     * @param AddressRepositoryInterface $addressRepository
      */
     public function __construct(
         CartRepositoryInterface $quoteRepository,
         AddressRepositoryInterface $addressRepository
-    )
-    {
+    ) {
         $this->quoteRepository   = $quoteRepository;
         $this->addressRepository = $addressRepository;
     }
 
     /**
-     * @param \Magento\Quote\Model\ShippingMethodManagement $subject
-     * @param \Closure $proceed
-     * @param $cartId
-     * @param EstimateAddressInterface $address
+     * @param QuoteShippingMethodManagement $subject
+     * @param Closure                       $proceed
+     * @param                               $cartId
+     * @param EstimateAddressInterface      $address
+     *
      * @return mixed
-     * @throws \Magento\Framework\Exception\NoSuchEntityException
+     * @throws NoSuchEntityException
      */
     public function aroundEstimateByAddress(
-        \Magento\Quote\Model\ShippingMethodManagement $subject,
-        \Closure $proceed,
+        QuoteShippingMethodManagement $subject,
+        Closure $proceed,
         $cartId,
         EstimateAddressInterface $address
-    )
-    {
+    ) {
         $this->saveAddress($cartId, $address);
 
         return $proceed($cartId, $address);
     }
 
     /**
-     * @param \Magento\Quote\Model\ShippingMethodManagement $subject
-     * @param \Closure $proceed
-     * @param $cartId
-     * @param AddressInterface $address
+     * @param QuoteShippingMethodManagement $subject
+     * @param Closure                       $proceed
+     * @param                               $cartId
+     * @param AddressInterface              $address
+     *
      * @return mixed
-     * @throws \Magento\Framework\Exception\NoSuchEntityException
+     * @throws NoSuchEntityException
      */
     public function aroundEstimateByExtendedAddress(
-        \Magento\Quote\Model\ShippingMethodManagement $subject,
-        \Closure $proceed,
+        QuoteShippingMethodManagement $subject,
+        Closure $proceed,
         $cartId,
         AddressInterface $address
-    )
-    {
+    ) {
+        foreach ($address->getCustomAttributes() as $attribute) {
+            if (isset($attribute->getValue()['value'])) {
+                $attribute->setValue($attribute->getValue()['value']);
+            }
+        }
+
         $this->saveAddress($cartId, $address);
 
         return $proceed($cartId, $address);
     }
 
     /**
-     * @param \Magento\Quote\Model\ShippingMethodManagement $subject
-     * @param \Closure $proceed
-     * @param $cartId
-     * @param $addressId
+     * @param QuoteShippingMethodManagement $subject
+     * @param Closure                       $proceed
+     * @param                               $cartId
+     * @param                               $addressId
+     *
      * @return mixed
-     * @throws \Magento\Framework\Exception\LocalizedException
+     * @throws LocalizedException
      */
     public function aroundEstimateByAddressId(
-        \Magento\Quote\Model\ShippingMethodManagement $subject,
-        \Closure $proceed,
+        QuoteShippingMethodManagement $subject,
+        Closure $proceed,
         $cartId,
         $addressId
-    )
-    {
+    ) {
         $address = $this->addressRepository->getById($addressId);
         $this->saveAddress($cartId, $address);
 
@@ -106,22 +118,25 @@ class ShippingMethodManagement
     }
 
     /**
-     * @param $cartId
-     * @param $address
+     * @param                                                                    $cartId
+     * @param EstimateAddressInterface|AddressInterface|CustomerAddressInterface $address
+     *
      * @return $this
-     * @throws \Magento\Framework\Exception\NoSuchEntityException
+     * @throws NoSuchEntityException
      */
     private function saveAddress($cartId, $address)
     {
-        /** @var \Magento\Quote\Model\Quote $quote */
+        /** @var Quote $quote */
         $quote = $this->quoteRepository->getActive($cartId);
 
         if (!$quote->isVirtual()) {
             $addressData = [
-                EstimateAddressInterface::KEY_COUNTRY_ID => $address->getCountryId(),
-                EstimateAddressInterface::KEY_POSTCODE   => $address->getPostcode(),
-                EstimateAddressInterface::KEY_REGION_ID  => $address->getRegionId(),
-                EstimateAddressInterface::KEY_REGION     => $address->getRegion()
+                AddressInterface::KEY_COUNTRY_ID      => $address->getCountryId(),
+                AddressInterface::KEY_POSTCODE        => $address->getPostcode(),
+                AddressInterface::KEY_REGION_ID       => $address->getRegionId(),
+                AddressInterface::KEY_STREET          => $address->getStreet(),
+                AddressInterface::KEY_CITY            => $address->getCity(),
+                AddressInterface::CUSTOMER_ADDRESS_ID => $address->getId()
             ];
 
             $shippingAddress = $quote->getShippingAddress();
@@ -129,7 +144,7 @@ class ShippingMethodManagement
                 $shippingAddress->addData($addressData)
                     ->save();
                 $this->quoteRepository->save($quote);
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 return $this;
             }
         }

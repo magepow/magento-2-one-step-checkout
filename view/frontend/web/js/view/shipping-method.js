@@ -26,6 +26,7 @@
         'Magento_Checkout/js/model/shipping-service',
         'Magepow_OnestepCheckout/js/model/checkout-data-resolver',
         'Magepow_OnestepCheckout/js/model/address/auto-complete',
+        'Magepow_OnestepCheckout/js/model/one-step-checkout-data',
         'Magento_Customer/js/model/address-list',
         'rjsResolver',
         'mage/translate'
@@ -47,13 +48,14 @@
               addressConverter,
               shippingRateService,
               shippingService,
-              DataResolver,
+              dataResolver,
               addressAutoComplete,
+              oneStepCheckoutData,
               addressList,
               resolver) {
         'use strict';
 
-        DataResolver.resolveDefaultShippingMethod();
+        dataResolver.resolveDefaultShippingMethod();
 
         /** Set shipping methods to collection */
         shippingService.setShippingRates(window.checkoutConfig.shippingMethods);
@@ -170,7 +172,22 @@
                     shippingAddress.save_in_address_book = 1;
                 }
                 selectShippingAddress(shippingAddress);
-                var payload;
+                var payload,
+                    additionInformation = oneStepCheckoutData.getData();
+
+                if (window.checkoutConfig.mageConfig.giftMessageOptions.isOrderLevelGiftOptionsEnabled) {
+                    additionInformation.giftMessage = this.saveGiftMessage();
+                }
+                var customAttributes = {};
+                if (_.isObject(quote.billingAddress().customAttributes)) {
+                    _.each(quote.billingAddress().customAttributes, function (attribute, key) {
+                        if (_.isObject(attribute)) {
+                            customAttributes[attribute.attribute_code] = attribute.value
+                        } else if (_.isString(attribute)) {
+                            customAttributes[key] = attribute
+                        }
+                    });
+                }
 
                 if (!quote.billingAddress() && quote.shippingAddress().canUseForBilling()) {
                     selectBillingAddressAction(quote.shippingAddress());
@@ -182,7 +199,9 @@
                         'billing_address': quote.billingAddress(),
                         'shipping_method_code': quote.shippingMethod()['method_code'],
                         'shipping_carrier_code': quote.shippingMethod()['carrier_code']
-                    }
+                    },
+                    customerAttributes: customAttributes,
+                    additionInformation: additionInformation
                 };
                 
                 storage.post(
@@ -200,6 +219,15 @@
                         fullScreenLoader.stopLoader();
                     }
                 );
+            },
+
+            saveGiftMessage: function () {
+                var giftMessage = {};
+                if (!$("#onestepcheckout-gift-message").is(":checked")) $('.gift-options-content').find('input:text,textarea').val('');
+                giftMessage.sender = $("#gift-message-whole-from").val();
+                giftMessage.recipient = $("#gift-message-whole-to").val();
+                giftMessage.message = $("#gift-message-whole-message").val();
+                return JSON.stringify(giftMessage);
             },
 
             saveNewAddress: function () {
