@@ -1,5 +1,5 @@
 /**
- * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @copyright Copyright Â© 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
  * @license <https://www.magepow.com/license-agreement.html>
  * @Author: magepow<support@magepow.com>
@@ -27,6 +27,10 @@
         'Magepow_OnestepCheckout/js/model/checkout-data-resolver',
         'Magepow_OnestepCheckout/js/model/address/auto-complete',
         'Magepow_OnestepCheckout/js/model/one-step-checkout-data',
+        'Magento_Checkout/js/model/payment-service',
+        'Magento_Checkout/js/model/payment/method-converter',
+        'Magento_Checkout/js/model/error-processor',
+        'Magento_Checkout/js/model/full-screen-loader',
         'Magento_Customer/js/model/address-list',
         'rjsResolver',
         'mage/translate'
@@ -51,6 +55,10 @@
               dataResolver,
               addressAutoComplete,
               oneStepCheckoutData,
+              paymentService,
+              methodConverter,
+              errorProcessor,
+              fullScreenLoader,
               addressList,
               resolver) {
         'use strict';
@@ -58,7 +66,7 @@
         dataResolver.resolveDefaultShippingMethod();
 
         /** Set shipping methods to collection */
-        shippingService.setShippingRates(window.checkoutConfig.shippingMethods);
+        /*shippingService.setShippingRates(window.checkoutConfig.shippingMethods); */
 
         return Component.extend({
             defaults: {
@@ -195,7 +203,7 @@
 
                 payload = {
                     addressInformation: {
-                        'shipping_address': shippingAddress ? shippingAddress : quote.shippingAddress(),
+                        'shipping_address': shippingAddress,
                         'billing_address': quote.billingAddress(),
                         'shipping_method_code': quote.shippingMethod()['method_code'],
                         'shipping_carrier_code': quote.shippingMethod()['carrier_code']
