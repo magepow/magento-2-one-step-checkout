@@ -156,9 +156,11 @@ define(
                     checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());
                     checkoutData.setNewCustomerBillingAddress(addressData);
                      if (addressData.firstname != '' && addressData.lastname != '' && addressData.street['0'] != '' && addressData.city != '' && addressData.telephone != '') {
+                        let addressDatastreet1 = (addressData.street['1'] != undefined) ? addressData.street['1'] : '';
+                        let addressDatastreet2 = (addressData.street['2'] != undefined) ? addressData.street['2'] : '';
                         mgpDetailsBilling.find('.billing-address-detail-child').html(
                             addressData.firstname+' '+addressData.lastname+'<br><br>'+
-                            addressData.street['0']+' '+addressData.street['1']+' '+addressData.street['2']+'<br><br>'+
+                            addressData.street['0']+' '+addressDatastreet1+' '+addressDatastreet2+'<br><br>'+
                             addressData.city+', '+addressData.postcode+'<br><br>'+
                             '<a href="tel:'+addressData.telephone+'">'+addressData.telephone+'</a>');
                         formBillingaddress.hide();
