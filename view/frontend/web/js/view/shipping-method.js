@@ -76,6 +76,7 @@
                 shippingFormTemplate: 'Magento_Checkout/shipping-address/form',
             },
             currentMethod: null,
+            saveInAddressBook: 1,
             initialize: function () {
                 this._super();
                 if (!quote.shippingAddress() && addressList().length >= 1) {
