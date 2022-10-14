@@ -32,6 +32,7 @@
         'Magento_Checkout/js/model/error-processor',
         'Magento_Checkout/js/model/full-screen-loader',
         'Magento_Customer/js/model/address-list',
+        'Magento_Checkout/js/action/create-shipping-address',
         'rjsResolver',
         'mage/translate'
     ],
@@ -60,6 +61,7 @@
               errorProcessor,
               fullScreenLoader,
               addressList,
+              createShippingAddress,
               resolver) {
         'use strict';
 
@@ -240,17 +242,27 @@
 
             saveNewAddress: function () {
                 this.source.set('params.invalid', false);
+                var addressData,
+                newShippingAddress;
+                this._super();
+                this.source.trigger('shippingAddress.data.validate');
+
                 if (this.source.get('shippingAddress.custom_attributes')) {
                     this.source.trigger('shippingAddress.custom_attributes.data.validate');
                 }
-
-                if (!this.source.get('params.invalid')) {
-                    this._super();
-                }
-
                 if (!this.source.get('params.invalid')) {
                     shippingRateService.isAddressChange = true;
                     shippingRateService.estimateShippingMethod();
+                
+                    addressData = this.source.get('shippingAddress');
+                    // if user clicked the checkbox, its value is true or false. Need to convert.
+                    addressData['save_in_address_book'] = this.saveInAddressBook ? 1 : 0;
+
+                    // New address must be selected as a shipping address
+                    newShippingAddress = createShippingAddress(addressData);
+                    selectShippingAddress(newShippingAddress);
+                    checkoutData.setSelectedShippingAddress(newShippingAddress.getKey());
+                    checkoutData.setNewCustomerShippingAddress($.extend(true, {}, addressData));
                 }
             },
 
