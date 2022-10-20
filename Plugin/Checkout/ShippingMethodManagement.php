@@ -130,13 +130,19 @@ class ShippingMethodManagement
         $quote = $this->quoteRepository->getActive($cartId);
 
         if (!$quote->isVirtual()) {
+            $region = $this->checkRegion((array) $address->getRegion());
             $addressData = [
-                AddressInterface::KEY_COUNTRY_ID      => $address->getCountryId(),
-                AddressInterface::KEY_POSTCODE        => $address->getPostcode(),
-                AddressInterface::KEY_REGION_ID       => $address->getRegionId(),
-                AddressInterface::KEY_STREET          => $address->getStreet(),
-                AddressInterface::KEY_CITY            => $address->getCity(),
-                AddressInterface::CUSTOMER_ADDRESS_ID => $address->getId()
+                AddressInterface::KEY_COUNTRY_ID        => $address->getCountryId(),
+                AddressInterface::KEY_FIRSTNAME         => $address->getFirstname(),
+                AddressInterface::KEY_LASTNAME          => $address->getLastname(),
+                AddressInterface::KEY_TELEPHONE         => $address->getTelephone(),
+                AddressInterface::KEY_COMPANY           => $address->getCompany(),
+                AddressInterface::KEY_POSTCODE          => $address->getPostcode(),
+                AddressInterface::KEY_STREET            => $address->getStreet(),
+                AddressInterface::KEY_CITY              => $address->getCity(),
+                AddressInterface::CUSTOMER_ADDRESS_ID   => $address->getId(),
+                AddressInterface::KEY_REGION_ID         => $address->getRegionId(),
+                AddressInterface::KEY_REGION            => $region 
             ];
 
             $shippingAddress = $quote->getShippingAddress();
@@ -151,4 +157,19 @@ class ShippingMethodManagement
 
         return $this;
     }
+
+    /**
+     * Check Region New Address
+     */
+
+    public function checkRegion($region){
+        if(count($region) == 1) {
+           return $region[0];
+        }elseif (count($region) > 1) {
+            return $region;
+        }else{
+            return '';
+        }
+    }
+
 }
