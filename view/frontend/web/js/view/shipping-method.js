@@ -164,6 +164,7 @@
                     addressData = addressConverter.formAddressDataToQuoteAddress(
                         this.source.get('shippingAddress')
                     );
+                var self = this;
 
                 //Copy form data to quote shipping address object
                 for (var field in addressData) {
@@ -183,9 +184,16 @@
                     shippingAddress.save_in_address_book = 1;
                 }
                 selectShippingAddress(shippingAddress);
+
+                if (!quote.billingAddress() && quote.shippingAddress().canUseForBilling()) {
+                    selectBillingAddressAction(quote.shippingAddress());
+                }
+                self.savaDataAdded(shippingAddress);
+            },
+
+            savaDataAdded: function(shippingAddress){
                 var payload,
                     additionInformation = oneStepCheckoutData.getData();
-
                 if (window.checkoutConfig.mageConfig.giftMessageOptions.isOrderLevelGiftOptionsEnabled) {
                     additionInformation.giftMessage = this.saveGiftMessage();
                 }
@@ -200,10 +208,6 @@
                     });
                 }
 
-                if (!quote.billingAddress() && quote.shippingAddress().canUseForBilling()) {
-                    selectBillingAddressAction(quote.shippingAddress());
-                }
-
                 payload = {
                     addressInformation: {
                         'shipping_address': shippingAddress,
@@ -214,7 +218,6 @@
                     customerAttributes: customAttributes,
                     additionInformation: additionInformation
                 };
-                
                 storage.post(
                     resourceUrlManager.getUrlForSetShippingInformation(quote),
                     JSON.stringify(payload)
@@ -242,16 +245,18 @@
             },
 
             saveNewAddress: function () {
+                var self = this;
                 this.source.set('params.invalid', false);
                 var addressData,
                 newShippingAddress;
-                this._super();
+                
                 this.source.trigger('shippingAddress.data.validate');
 
                 if (this.source.get('shippingAddress.custom_attributes')) {
                     this.source.trigger('shippingAddress.custom_attributes.data.validate');
                 }
                 if (!this.source.get('params.invalid')) {
+                    this._super();
                     shippingRateService.isAddressChange = true;
                     shippingRateService.estimateShippingMethod();
                 
@@ -264,6 +269,7 @@
                     selectShippingAddress(newShippingAddress);
                     checkoutData.setSelectedShippingAddress(newShippingAddress.getKey());
                     checkoutData.setNewCustomerShippingAddress($.extend(true, {}, addressData));
+                    self.savaDataAdded(addressData);
                 }
             },
 
