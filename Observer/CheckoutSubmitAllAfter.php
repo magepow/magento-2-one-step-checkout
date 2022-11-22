@@ -50,9 +50,8 @@ class CheckoutSubmitAllAfter implements ObserverInterface
     
     public function execute(\Magento\Framework\Event\Observer $observer)
     {   
-        $oscData = $this->checkoutSession->getData();
         $comment = '';
-        $data = $this->checkoutSession->getData();
+        $data = $this->checkoutSession->getOnestepCheckoutData();
         if (!empty($data['order_comment'])) {
             $comment = $data['order_comment'];
         }

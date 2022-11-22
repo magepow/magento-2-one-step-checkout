@@ -15,6 +15,35 @@ define([
     return function (placeOrderAction) {
         return wrapper.wrap(placeOrderAction, function (originalAction, paymentData, messageContainer) {
             var deferred = $.Deferred();
+
+            var url = window.checkoutConfig.checkoutUrl+'index/save';
+            var deliveryComment = $('#comments').val();
+            var orderCommment = $('[name="order_comment"]').val();
+            var deliveryTime = $('#onestepcheckout-delivery-time').val();
+            var is_subscribed = $('#place-order-newsletter').val();
+
+            var payload = {
+                'order_comment': (orderCommment != undefined ) ? orderCommment : '',
+                'deliveryTime': (deliveryTime != undefined ) ? deliveryTime : '',
+                'deliveryComment': (deliveryComment != undefined ) ? deliveryComment : '',
+                'is_subscribed': (is_subscribed != undefined ) ? is_subscribed : '',
+            };
+            
+            $.ajax({
+                url: url,
+                data: payload,
+                dataType: 'json',
+                type: 'POST',
+            }).done(
+                function (response) {
+                    console.log(response);
+                }
+            ).fail(
+                function (response) {
+                    console.log(response);
+                }
+            );
+
             if (paymentData && paymentData.method === 'braintree_paypal') {
                 setCheckoutInformationAction().done(function () {
                     originalAction(paymentData, messageContainer).done(function (response) {

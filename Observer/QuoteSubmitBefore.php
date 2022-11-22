@@ -40,7 +40,7 @@ class QuoteSubmitBefore implements ObserverInterface
         $order = $observer->getEvent()->getOrder();
         $quote = $observer->getEvent()->getQuote();
         
-        $oscData = $this->checkoutSession->getData();
+        $oscData = $this->checkoutSession->getOnestepCheckoutData();
         if (isset($oscData['deliveryComment'])) {
             $order->setData('onestepcheckout_order_comment', $oscData['deliveryComment']);
         }
