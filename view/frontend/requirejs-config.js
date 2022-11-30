@@ -39,7 +39,7 @@ if (window.location.href.indexOf('onestepcheckout') !== -1) {
                 'Magento_Checkout/js/action/place-order': {
                     'Magepow_OnestepCheckout/js/action/place-order-mixins': true
                 },
-                'Magento_Paypal/js/action/set-payment-method': {
+                /*'Magento_Paypal/js/action/set-payment-method': {
                     'Magepow_OnestepCheckout/js/model/set-payment-method-mixin': true
                 },
                 'Magento_Paypal/js/in-context/express-checkout-wrapper': {
@@ -47,7 +47,7 @@ if (window.location.href.indexOf('onestepcheckout') !== -1) {
                 },
                 'Magento_Paypal/js/view/payment/method-renderer/in-context/checkout-express': {
                     'Magepow_OnestepCheckout/js/view/payment/method-renderer/in-context/checkout-express-mixin': true
-                },
+                },*/
                 'Magento_Paypal/js/action/set-payment-method': {
                     'Magepow_OnestepCheckout/js/action/set-payment-method-mixin': true
                 },
