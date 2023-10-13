@@ -84,6 +84,13 @@ class CheckoutManagement implements CheckoutManagementInterface
      */
     protected $dataHelper;
 
+
+    /**
+     * @var DetailsFactory
+     */
+    protected $_detailsFactory;
+
+
     /**
      * @var Message
      */
