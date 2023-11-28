@@ -24,20 +24,26 @@ $design            = $block->getDesignConfiguration();
 $headingBackground = '#' . trim($design['heading_background'], '#');
 $headingText       = '#' . trim($design['heading_text'], '#');
 $placeOrder        = '#' . trim($design['place_order_button'], '#');
+$placeTextColor    = '#' . trim($design['place_order_color'], '#');
 $customCss         =  empty($design['custom_css']) ? '' :  $design['custom_css'];
 
 ?>
 
 <style type="text/css">
 <?= $customCss ?>
-    .onestepcheckout-index-index .step-title {
+
+    .onestepcheckout-index-index .step-title
+    {
         background-color: <?php echo $headingBackground ?>;
         font-weight: bold;
         color: <?php echo $headingText ?>;
     }
-    .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout {
+    .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply,
+    .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout
+    {
         background-color: <?php echo $placeOrder ?>;
         border-color: <?php echo $placeOrder ?>;
+        color: <?php echo $placeTextColor ?>;
     }
     .onestepcheckout-index-index .billing-address-same-as-shipping-block{
         display: block !important;

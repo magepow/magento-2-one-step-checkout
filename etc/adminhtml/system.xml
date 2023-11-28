@@ -170,7 +170,11 @@
                 </field>
 
                 <field id="place_order_button" sortOrder="30" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Place Order button color</label>
+                    <label>Background button color</label>
+                   <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
+                </field>
+                <field id="place_order_color" sortOrder="35" type="text" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Button Text color</label>
                    <frontend_model>Magepow\OnestepCheckout\Block\System\Config\Form\Field\ColorPicker</frontend_model>
                 </field>
                 <field id="custom_css" sortOrder="100" type="textarea" showInDefault="1" showInWebsite="1" showInStore="1">

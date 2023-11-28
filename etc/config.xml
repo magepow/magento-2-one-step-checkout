@@ -43,6 +43,7 @@
                 <heading_background>#ffffff</heading_background>
                 <heading_text>#333333</heading_text>
                 <place_order_button>#1979c3</place_order_button>
+                <place_order_color>#333333</place_order_color>
             </design_configuration>
             <geoip_configuration>
                 <enable_geoip>0</enable_geoip>
