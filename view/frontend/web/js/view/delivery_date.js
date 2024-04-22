@@ -11,7 +11,7 @@ define(
         'ko',
         'uiComponent',
         'Magepow_OnestepCheckout/js/model/one-step-checkout-data',
-        'jquery/ui',
+        'jquery-ui-modules/widget',
         'jquery/jquery-ui-timepicker-addon'
     ],
     function ($, ko, Component, OneStepCheckoutData ) {
