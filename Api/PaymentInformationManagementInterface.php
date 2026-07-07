@@ -27,7 +27,7 @@ interface PaymentInformationManagementInterface extends \Magento\Checkout\Api\Pa
     public function savePaymentInformationAndPlaceOrder(
         $cartId,
         \Magento\Quote\Api\Data\PaymentInterface $paymentMethod,
-        \Magento\Quote\Api\Data\AddressInterface $billingAddress = null,
+        ?\Magento\Quote\Api\Data\AddressInterface $billingAddress = null,
         $amcheckout = null
     );
 }
