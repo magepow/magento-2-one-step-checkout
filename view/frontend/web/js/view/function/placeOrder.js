@@ -19,15 +19,15 @@ define(
         'Magepow_OnestepCheckout/js/model/braintree-paypal'
     ],
     function ($,
-              _,
-              ko,
-              Component,
-              registry,
-              quote,
-              additionalValidators,
-              customerData,
-              setCheckoutInformationAction,
-              braintreePaypalModel) {
+        _,
+        ko,
+        Component,
+        registry,
+        quote,
+        additionalValidators,
+        customerData,
+        setCheckoutInformationAction,
+        braintreePaypalModel) {
         'use strict';
 
         return Component.extend({
@@ -40,9 +40,11 @@ define(
                 default: '#co-payment-form .payment-method._active button.action.primary.checkout'
             },
             initialize: function () {
-                this._super();
                 var self = this;
-                quote.paymentMethod.subscribe(function (value) {
+
+                this._super();
+
+                quote.paymentMethod.subscribe(function () {
                     self.processVisiblePlaceOrderButton();
                 });
 
@@ -53,8 +55,6 @@ define(
             },
 
             initObservable: function () {
-                var self = this;
-
                 this._super()
                     .observe(['visibleBraintreeButton']);
 
@@ -65,6 +65,7 @@ define(
             },
             isBraintreeNewVersion: function () {
                 var component = this.getBraintreePaypalComponent();
+
                 return component
                     && typeof component.isReviewRequired === 'function'
                     && typeof component.getButtonTitle === 'function';
@@ -77,7 +78,9 @@ define(
                     && this.isPaymentBraintreePaypal();
             },
             placeOrder: function () {
-                var self = this;
+                var self = this,
+                    offsetHeight,
+                    errorMsgSelector;
 
                 if (this.checkPalpal()) {
                     this.clickPaypal();
@@ -88,27 +91,31 @@ define(
                     this.preparePlaceOrder().done(function () {
                         self._placeOrder();
                     });
-                } else {
-                    var offsetHeight = $(window).height() / 2,
-                        errorMsgSelector = $('#maincontent .mage-error:visible:first').closest('.field');
-                    errorMsgSelector = errorMsgSelector.length ? errorMsgSelector : $('#maincontent .field-error:visible:first').closest('.field');
-                    if (errorMsgSelector.length) {
-                        if (errorMsgSelector.find('select').length) {
-                            $('html, body').scrollTop(
-                                errorMsgSelector.find('select').offset().top - offsetHeight
-                            );
-                            errorMsgSelector.find('select').focus();
-                        } else if (errorMsgSelector.find('input').length) {
-                            $('html, body').scrollTop(
-                                errorMsgSelector.find('input').offset().top - offsetHeight
-                            );
-                            errorMsgSelector.find('input').focus();
-                        }
-                    } else if ($('.message-error:visible').length) {
+
+                    return this;
+                }
+
+                offsetHeight = $(window).height() / 2;
+                errorMsgSelector = $('#maincontent .mage-error:visible:first').closest('.field');
+                errorMsgSelector = errorMsgSelector.length
+                    ? errorMsgSelector
+                    : $('#maincontent .field-error:visible:first').closest('.field');
+                if (errorMsgSelector.length) {
+                    if (errorMsgSelector.find('select').length) {
                         $('html, body').scrollTop(
-                            $('.message-error:visible:first').closest('div').offset().top - offsetHeight
+                            errorMsgSelector.find('select').offset().top - offsetHeight
                         );
+                        errorMsgSelector.find('select').focus();
+                    } else if (errorMsgSelector.find('input').length) {
+                        $('html, body').scrollTop(
+                            errorMsgSelector.find('input').offset().top - offsetHeight
+                        );
+                        errorMsgSelector.find('input').focus();
                     }
+                } else if ($('.message-error:visible').length) {
+                    $('html, body').scrollTop(
+                        $('.message-error:visible:first').closest('div').offset().top - offsetHeight
+                    );
                 }
 
                 return this;
@@ -116,6 +123,7 @@ define(
 
             brainTreePaypalPlaceOrder: function () {
                 var component = this.getBraintreePaypalComponent();
+
                 if (component && additionalValidators.validate()) {
                     component.placeOrder.apply(component, arguments);
                 }
@@ -125,6 +133,7 @@ define(
 
             brainTreePayWithPayPal: function () {
                 var component = this.getBraintreePaypalComponent();
+
                 if (component && additionalValidators.validate()) {
                     component.payWithPayPal.apply(component, arguments);
                 }
@@ -132,8 +141,8 @@ define(
                 return this;
             },
             preparePlaceOrder: function (shouldScrollTop) {
-                var scrollTop = shouldScrollTop !== undefined ? shouldScrollTop : true;
-                var deferer = $.when(setCheckoutInformationAction());
+                var scrollTop = shouldScrollTop !== undefined ? shouldScrollTop : true,
+                    deferer = $.when(setCheckoutInformationAction());
 
                 return scrollTop ? deferer.done(function () {
                     $('body').animate({scrollTop: 0}, 'slow');

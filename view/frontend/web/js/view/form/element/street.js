@@ -33,13 +33,13 @@ define([
                     window.checkoutConfig.mageConfig.autocomplete;
 
             switch (autocompleteConfig ? autocompleteConfig.type : null) {
-                case 'google':
-                    this.googleAutocomplete = new googleAutoComplete(fieldsetName);
-                    break;
-                case 'pca':
-                    break;
-                default :
-                    break;
+            case 'google':
+                this.googleAutocomplete = new googleAutoComplete(fieldsetName);
+                break;
+            case 'pca':
+                break;
+            default :
+                break;
             }
 
             return this;

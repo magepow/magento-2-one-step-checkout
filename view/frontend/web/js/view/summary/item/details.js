@@ -14,10 +14,8 @@ define([
     'Magento_Checkout/js/model/quote',
     'Magepow_OnestepCheckout/js/action/update-item',
     'Magepow_OnestepCheckout/js/action/gift-message-item',
-    'mage/url',
-    'mage/translate',
-    'Magento_Ui/js/modal/modal'
-], function (_, $, Component, quote, updateItemAction, giftMessageItem, url, $t, modal) {
+    'mage/url'
+], function (_, $, Component, quote, updateItemAction, giftMessageItem, url) {
     'use strict';
 
     var checkoutConfig = window.checkoutConfig || {},
@@ -119,10 +117,10 @@ define([
                     if (name.indexOf('on') === 0 ||
                         name === 'srcdoc' ||
                         name === 'style' ||
-                        ((name === 'href' || name === 'src' || name === 'xlink:href') &&
+                        (name === 'href' || name === 'src' || name === 'xlink:href') &&
                             (value.indexOf('javascript:') === 0 ||
                                 value.indexOf('vbscript:') === 0 ||
-                                value.indexOf('data:text/html') === 0))
+                                value.indexOf('data:text/html') === 0)
                     ) {
                         this.removeAttribute(attr.name);
                     }
@@ -143,7 +141,8 @@ define([
             var self = this,
                 target,
                 itemId,
-                qty;
+                qty,
+                qtyDelta;
 
             clearTimeout(this.updateQtyTimeout);
 
@@ -152,7 +151,7 @@ define([
             qty = parseInt(target.val(), 10);
 
             if (qtyIncrements.hasOwnProperty(itemId)) {
-                var qtyDelta = qtyIncrements[itemId];
+                qtyDelta = qtyIncrements[itemId];
 
                 qty = (Math.floor(qty / qtyDelta) + 1) * qtyDelta;
             } else {
@@ -170,7 +169,8 @@ define([
             var self = this,
                 target,
                 itemId,
-                qty;
+                qty,
+                qtyDelta;
 
             clearTimeout(this.updateQtyTimeout);
 
@@ -179,7 +179,7 @@ define([
             qty = parseInt(target.val(), 10);
 
             if (qtyIncrements.hasOwnProperty(itemId)) {
-                var qtyDelta = qtyIncrements[itemId];
+                qtyDelta = qtyIncrements[itemId];
 
                 qty = (Math.ceil(qty / qtyDelta) - 1) * qtyDelta;
             } else {
@@ -196,10 +196,11 @@ define([
         changeQty: function (item, event) {
             var target = $(event.target),
                 itemId = parseInt(target.attr('id'), 10),
-                qty = parseInt(target.val(), 10);
+                qty = parseInt(target.val(), 10),
+                qtyDelta;
 
-            if (qtyIncrements.hasOwnProperty(itemId) && (qty % qtyIncrements[itemId])) {
-                var qtyDelta = qtyIncrements[itemId];
+            if (qtyIncrements.hasOwnProperty(itemId) && qty % qtyIncrements[itemId]) {
+                qtyDelta = qtyIncrements[itemId];
 
                 qty = (Math.ceil(qty / qtyDelta) - 1) * qtyDelta;
             }

@@ -28,24 +28,24 @@ define(
         'rjsResolver'
     ],
     function ($,
-              ko,
-              _,
-              Component,
-              quote,
-              checkoutData,
-              OneStepCheckoutData,
-              createBillingAddress,
-              selectBillingAddress,
-              customer,
-              setBillingAddressAction,
-              addressConverter,
-              additionalValidators,
-              globalMessageList,
-              checkoutDataResolver,
-              addressAutoComplete,
-              registry,
-              $t,
-              resolver) {
+        ko,
+        _,
+        Component,
+        quote,
+        checkoutData,
+        OneStepCheckoutData,
+        createBillingAddress,
+        selectBillingAddress,
+        customer,
+        setBillingAddressAction,
+        addressConverter,
+        additionalValidators,
+        globalMessageList,
+        checkoutDataResolver,
+        addressAutoComplete,
+        registry,
+        $t,
+        resolver) {
         'use strict';
 
         var observedElements = [],
@@ -177,7 +177,7 @@ define(
                     streetParts = [street['0'], street['1'], street['2']].filter(function (part) {
                         return typeof part !== 'undefined' && part !== null && part !== '';
                     }),
-                    fullName = $.trim((addressData.firstname || '') + ' ' + (addressData.lastname || ''));
+                    fullName = ((addressData.firstname || '') + ' ' + (addressData.lastname || '')).trim();
 
                 if (!fullName || !street['0'] || !addressData.city || !addressData.telephone) {
                     return;
@@ -251,26 +251,36 @@ define(
                 var addressFlat,
                     newBillingAddress;
 
-                if (!this.isAddressSameAsShipping()) {
-                    if (!canShowBillingAddress && !this.quoteIsVirtual) {
-                        if (quote.shippingAddress()) {
-                            selectBillingAddress(quote.shippingAddress());
-                        }
-                    } else if (this.isAddressFormVisible()) {
-                        addressFlat = addressConverter.formDataProviderToFlatData(
-                            this.collectObservedData(),
-                            'billingAddress'
-                        );
+                if (this.isAddressSameAsShipping()) {
+                    return;
+                }
 
-                        newBillingAddress = createBillingAddress(addressFlat);
-                        selectBillingAddress(newBillingAddress);
-                        checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());
-                        checkoutData.setNewCustomerBillingAddress(addressFlat);
-
-                        if (checkoutConfig.reloadOnBillingAddress && (fieldName == 'country_id')) { //eslint-disable-line eqeqeq
-                            setBillingAddressAction(globalMessageList);
-                        }
+                if (!canShowBillingAddress && !this.quoteIsVirtual) {
+                    if (quote.shippingAddress()) {
+                        selectBillingAddress(quote.shippingAddress());
                     }
+
+                    return;
+                }
+
+                if (!this.isAddressFormVisible()) {
+                    return;
+                }
+
+                addressFlat = addressConverter.formDataProviderToFlatData(
+                    this.collectObservedData(),
+                    'billingAddress'
+                );
+
+                newBillingAddress = createBillingAddress(addressFlat);
+                selectBillingAddress(newBillingAddress);
+                checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());
+                checkoutData.setNewCustomerBillingAddress(addressFlat);
+
+                if (checkoutConfig.reloadOnBillingAddress &&
+                    fieldName == 'country_id' //eslint-disable-line eqeqeq
+                ) {
+                    setBillingAddressAction(globalMessageList);
                 }
             },
 

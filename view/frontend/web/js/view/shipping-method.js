@@ -37,33 +37,60 @@ define(
         'mage/translate'
     ],
     function ($,
-              _,
-              storage,
-              Component,
-              quote,
-              customer,
-              resourceUrlManager,
-              setShippingInformationAction,
-              getPaymentTotalInformation,
-              stepNavigator,
-              additionalValidators,
-              checkoutData,
-              selectBillingAddress,
-              selectShippingAddress,
-              addressConverter,
-              shippingRateService,
-              shippingService,
-              dataResolver,
-              addressAutoComplete,
-              oneStepCheckoutData,
-              paymentService,
-              methodConverter,
-              errorProcessor,
-              fullScreenLoader,
-              addressList,
-              createShippingAddress,
-              resolver) {
+        _,
+        storage,
+        Component,
+        quote,
+        customer,
+        resourceUrlManager,
+        setShippingInformationAction,
+        getPaymentTotalInformation,
+        stepNavigator,
+        additionalValidators,
+        checkoutData,
+        selectBillingAddress,
+        selectShippingAddress,
+        addressConverter,
+        shippingRateService,
+        shippingService,
+        dataResolver,
+        addressAutoComplete,
+        oneStepCheckoutData,
+        paymentService,
+        methodConverter,
+        errorProcessor,
+        fullScreenLoader,
+        addressList,
+        createShippingAddress,
+        resolver) {
         'use strict';
+
+        /**
+         * Merge address form data into an existing quote shipping address.
+         *
+         * @param {Object} shippingAddress
+         * @param {Object} addressData
+         * @return {Object}
+         */
+        var mergeShippingAddressData = function (shippingAddress, addressData) {
+            var field;
+
+            for (field in addressData) {
+                if (addressData.hasOwnProperty(field) &&
+                    shippingAddress.hasOwnProperty(field) &&
+                    typeof addressData[field] !== 'function' &&
+                    _.isEqual(shippingAddress[field], addressData[field])
+                ) {
+                    shippingAddress[field] = addressData[field];
+                } else if (typeof addressData[field] !== 'function' &&
+                    !_.isEqual(shippingAddress[field], addressData[field])
+                ) {
+                    return addressData;
+                }
+            }
+
+            return shippingAddress;
+        };
 
         dataResolver.resolveDefaultShippingMethod();
 
@@ -97,10 +124,15 @@ define(
                 }, this, 'beforeChange');
 
                 quote.shippingMethod.subscribe(function (newValue) {
-                    var isMethodChange = ($.type(this.currentMethod) !== 'object') ? true : this.currentMethod.method_code;
-                    if ($.type(newValue) === 'object' && newValue &&
-                        (isMethodChange !== newValue.method_code)
-                    ) {
+                    var isCurrentMethodObject = this.currentMethod !== null &&
+                            typeof this.currentMethod === 'object' &&
+                            !Array.isArray(this.currentMethod),
+                        isMethodChange = isCurrentMethodObject ? this.currentMethod.method_code : true,
+                        isNewMethodObject = newValue !== null &&
+                            typeof newValue === 'object' &&
+                            !Array.isArray(newValue);
+
+                    if (isNewMethodObject && isMethodChange !== newValue.method_code) {
                         setShippingInformationAction();
                     } else if (shippingRateService.isAddressChange) {
                         shippingRateService.isAddressChange = false;
@@ -119,14 +151,18 @@ define(
             },
 
             validate: function () {
+                var shippingMethodValidationResult,
+                    shippingAddressValidationResult,
+                    loginFormSelector = 'form[data-role=email-with-possible-login]',
+                    emailValidationResult;
+
                 if (quote.isVirtual()) {
                     return true;
                 }
 
-                var shippingMethodValidationResult = true,
-                    shippingAddressValidationResult = true,
-                    loginFormSelector = 'form[data-role=email-with-possible-login]',
-                    emailValidationResult = customer.isLoggedIn();
+                shippingMethodValidationResult = true;
+                shippingAddressValidationResult = true;
+                emailValidationResult = customer.isLoggedIn();
 
                 if (!quote.shippingMethod()) {
                     this.errorValidationMessage($.mage.__('Please specify a shipping method.'));
@@ -166,20 +202,7 @@ define(
                 if (!shippingAddress) {
                     shippingAddress = addressData;
                 } else {
-                    for (var field in addressData) {
-                        if (addressData.hasOwnProperty(field) &&
-                            shippingAddress.hasOwnProperty(field) &&
-                            typeof addressData[field] !== 'function' &&
-                            _.isEqual(shippingAddress[field], addressData[field])
-                        ) {
-                            shippingAddress[field] = addressData[field];
-                        } else if (typeof addressData[field] !== 'function' &&
-                            !_.isEqual(shippingAddress[field], addressData[field])
-                        ) {
-                            shippingAddress = addressData;
-                            break;
-                        }
-                    }
+                    shippingAddress = mergeShippingAddressData(shippingAddress, addressData);
                 }
 
                 if (customer.isLoggedIn()) {
@@ -260,10 +283,11 @@ define(
             },
 
             saveNewAddress: function () {
-                var self = this;
-                this.source.set('params.invalid', false);
-                var addressData,
+                var self = this,
+                    addressData,
                     newShippingAddress;
+
+                this.source.set('params.invalid', false);
 
                 this.source.trigger('shippingAddress.data.validate');
 

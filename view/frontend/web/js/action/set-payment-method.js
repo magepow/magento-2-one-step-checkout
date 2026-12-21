@@ -30,6 +30,7 @@ define([
 
         paymentData = _.extend({}, paymentMethod);
         agreementsAssigner(paymentData);
+
         /**
          * Checkout for guest and registered customer.
          */

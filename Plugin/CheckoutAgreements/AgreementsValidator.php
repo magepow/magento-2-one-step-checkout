@@ -9,11 +9,15 @@
  * @github: <https://github.com/magepow>
  */
 declare(strict_types=1);
-namespace Magepow\OnestepCheckout\Model;
+namespace Magepow\OnestepCheckout\Plugin\CheckoutAgreements;
 
+use Magento\CheckoutAgreements\Model\AgreementsValidator as CoreAgreementsValidator;
 use Magepow\OnestepCheckout\Helper\Data;
 
-class AgreementsValidator extends \Magento\CheckoutAgreements\Model\AgreementsValidator
+/**
+ * Skip checkout agreement validation when terms and conditions are hidden.
+ */
+class AgreementsValidator
 {
     /**
      * @var Data
@@ -21,29 +25,27 @@ class AgreementsValidator extends \Magento\CheckoutAgreements\Model\AgreementsVa
     protected $dataHelper;
 
     /**
-     * AgreementsValidator constructor.
-     *
      * @param Data $dataHelper
-     * @param array|null $list
      */
-    public function __construct(
-        Data $dataHelper,
-        $list = null
-    ) {
-        parent::__construct($list);
+    public function __construct(Data $dataHelper)
+    {
         $this->dataHelper = $dataHelper;
     }
 
     /**
-     * @param int[] $agreementIds
+     * Skip agreement validation when the module hides terms and conditions.
+     *
+     * @param CoreAgreementsValidator $subject
+     * @param bool $result
      * @return bool
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
-    public function isValid($agreementIds = [])
+    public function afterIsValid(CoreAgreementsValidator $subject, $result)
     {
         if (!$this->dataHelper->isEnabledTOC()) {
             return true;
         }
 
-        return parent::isValid($agreementIds);
+        return $result;
     }
 }

@@ -6,8 +6,8 @@ fields.
 
 ## Compatibility
 
-- Magento Open Source / Commerce 2.3.9 through 2.4.9
-- PHP 7.1+ (no PHP 7.4+ only syntax in module source)
+- Magento Open Source / Commerce 2.4.x
+- PHP 8.x
 
 ## Installation
 

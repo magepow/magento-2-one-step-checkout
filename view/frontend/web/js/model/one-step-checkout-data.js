@@ -13,21 +13,21 @@ define([
 
     var cacheKey = 'one-step-checkout-data',
         sensitiveKeys = ['password'],
-        volatileData = {};
+        volatileData = {},
 
-    var getStoredData = function () {
-        var data = storage.get(cacheKey)();
+        getStoredData = function () {
+            var data = storage.get(cacheKey)();
 
-        return data && typeof data === 'object' ? data : {};
-    };
+            return data && typeof data === 'object' ? data : {};
+        },
 
-    var getData = function () {
-        return $.extend({}, getStoredData(), volatileData);
-    };
+        getData = function () {
+            return $.extend({}, getStoredData(), volatileData);
+        },
 
-    var saveData = function (checkoutData) {
-        storage.set(cacheKey, checkoutData);
-    };
+        saveData = function (checkoutData) {
+            storage.set(cacheKey, checkoutData);
+        };
 
     return {
         setData: function (key, data) {

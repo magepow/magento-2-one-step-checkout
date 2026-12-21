@@ -13,6 +13,74 @@ define([
 ], function ($, wrapper, url, setCheckoutInformationAction) {
     'use strict';
 
+    var rejectDeferred,
+        scrollToError,
+        placeOrder,
+        placeBraintreeOrder;
+
+    /**
+     * Reject a deferred with the given response.
+     *
+     * @param {jQuery.Deferred} deferred
+     * @param {*} response
+     * @return {void}
+     */
+    rejectDeferred = function (deferred, response) {
+        deferred.reject(response);
+    };
+
+    /**
+     * Scroll to the first visible checkout error message.
+     *
+     * @return {void}
+     */
+    scrollToError = function () {
+        if ($('.message-error').length) {
+            $('html, body').scrollTop(
+                $('.message-error:visible:first').closest('div').offset().top - $(window).height() / 2
+            );
+        }
+    };
+
+    /**
+     * Place the order through the original action.
+     *
+     * @param {jQuery.Deferred} deferred
+     * @param {Function} originalAction
+     * @param {Object} paymentData
+     * @param {*} messageContainer
+     * @return {void}
+     */
+    placeOrder = function (deferred, originalAction, paymentData, messageContainer) {
+        originalAction(paymentData, messageContainer).done(function (result) {
+            deferred.resolve(result);
+        }).fail(function (response) {
+            scrollToError();
+            rejectDeferred(deferred, response);
+        });
+    };
+
+    /**
+     * Persist checkout information and then place a Braintree PayPal order.
+     *
+     * @param {jQuery.Deferred} deferred
+     * @param {Function} originalAction
+     * @param {Object} paymentData
+     * @param {*} messageContainer
+     * @return {void}
+     */
+    placeBraintreeOrder = function (deferred, originalAction, paymentData, messageContainer) {
+        setCheckoutInformationAction().done(function () {
+            originalAction(paymentData, messageContainer).done(function (result) {
+                deferred.resolve(result);
+            }).fail(function (response) {
+                rejectDeferred(deferred, response);
+            });
+        }).fail(function (response) {
+            rejectDeferred(deferred, response);
+        });
+    };
+
     /**
      * Persist the one step checkout fields that are stored in the session before
      * submitting the order, and keep the original place order promise contract.
@@ -23,7 +91,7 @@ define([
     return function (placeOrderAction) {
         return wrapper.wrap(placeOrderAction, function (originalAction, paymentData, messageContainer) {
             var deferred = $.Deferred(),
-                formKey = (window.checkoutConfig && window.checkoutConfig.formKey) ||
+                formKey = window.checkoutConfig && window.checkoutConfig.formKey ||
                     $('input[name="form_key"]').val() ||
                     window.FORM_KEY || '',
                 deliveryComment = $('#comments').val(),
@@ -45,34 +113,17 @@ define([
                 type: 'POST'
             }).done(function (response) {
                 if (response && response.success === false) {
-                    deferred.reject(response);
+                    rejectDeferred(deferred, response);
                     return;
                 }
 
                 if (paymentData && paymentData.method === 'braintree_paypal') {
-                    setCheckoutInformationAction().done(function () {
-                        originalAction(paymentData, messageContainer).done(function (result) {
-                            deferred.resolve(result);
-                        }).fail(function (response) {
-                            deferred.reject(response);
-                        });
-                    }).fail(function (response) {
-                        deferred.reject(response);
-                    });
+                    placeBraintreeOrder(deferred, originalAction, paymentData, messageContainer);
                 } else {
-                    originalAction(paymentData, messageContainer).done(function (result) {
-                        deferred.resolve(result);
-                    }).fail(function (response) {
-                        if ($('.message-error').length) {
-                            $('html, body').scrollTop(
-                                $('.message-error:visible:first').closest('div').offset().top - $(window).height() / 2
-                            );
-                        }
-                        deferred.reject(response);
-                    });
+                    placeOrder(deferred, originalAction, paymentData, messageContainer);
                 }
             }).fail(function (response) {
-                deferred.reject(response);
+                rejectDeferred(deferred, response);
             });
 
             return deferred.promise();

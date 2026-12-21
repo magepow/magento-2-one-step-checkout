@@ -63,7 +63,7 @@ define([
         initialize: function () {
             this._super();
 
-            if (!!this.email()) {
+            if (this.email()) {
                 resolver(this.emailHasChanged.bind(this));
             }
 
@@ -147,9 +147,9 @@ define([
                 OneStepCheckoutData.setData('register', true);
                 OneStepCheckoutData.setData('password', passwordSelector.val());
             } else if (!password) {
-                $('#onestepcheckout-password').focus();
+                $('#onestepcheckout-password').trigger('focus');
             } else if (!confirm) {
-                $('#onestepcheckout-password-confirmation').focus();
+                $('#onestepcheckout-password-confirmation').trigger('focus');
             }
 
             return result;

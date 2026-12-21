@@ -45,7 +45,8 @@ define([
         checkoutConfig = window.checkoutConfig || {},
         mageConfig = checkoutConfig.mageConfig || {},
         addressFields = mageConfig.addressFields ||
-            ['country_id', 'postcode', 'region', 'region_id', 'city'];
+            ['country_id', 'postcode', 'region', 'region_id', 'city'],
+        regionFields = ['region', 'region_id', 'region_id_input'];
 
     return _.extend(Validator, {
         isFormInline: function () {
@@ -63,15 +64,13 @@ define([
                 canLoad = false;
 
             $.each(self.getValidationRules(), function (carrier, fields) {
-                if (fields.hasOwnProperty(field)) {
-                    var missingValue = false;
+                var missingValue = false;
 
+                if (fields.hasOwnProperty(field)) {
                     $.each(fields, function (key, rule) {
                         if (self.isFieldExisted(key) && address.hasOwnProperty(key) &&
                             rule.required && utils.isEmpty(address[key])
                         ) {
-                            var regionFields = ['region', 'region_id', 'region_id_input'];
-
                             if ($.inArray(key, regionFields) === -1 ||
                                 utils.isEmpty(address['region']) && utils.isEmpty(address['region_id'])
                             ) {
@@ -142,14 +141,17 @@ define([
                 });
             } else if (element.hasOwnProperty('value')) {
                 element.on('value', function () {
+                    var addressFlat,
+                        address;
+
                     self.PostcodeValidation();
 
                     if (self.isFormInline()) {
-                        var addressFlat = addressConverter.formDataProviderToFlatData(
-                                self.CollectObservedData(),
-                                'shippingAddress'
-                            ),
-                            address = addressConverter.formAddressDataToQuoteAddress(addressFlat);
+                        addressFlat = addressConverter.formDataProviderToFlatData(
+                            self.CollectObservedData(),
+                            'shippingAddress'
+                        );
+                        address = addressConverter.formAddressDataToQuoteAddress(addressFlat);
 
                         selectShippingAddress(address);
 
@@ -181,7 +183,7 @@ define([
             $.each(observedElements, function (index, field) {
                 var value = field.value();
 
-                if ($.type(value) === 'undefined') {
+                if (typeof value === 'undefined') {
                     value = '';
                 }
                 observedValues[field.dataScope] = value;

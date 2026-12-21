@@ -22,12 +22,7 @@
     <type name="Magento\Paypal\Model\Express">
         <plugin name="onestepcheckout_PaypalExpress" type="Magepow\OnestepCheckout\Plugin\Paypal\Model\Express"/>
     </type>
-    <preference for="Magento\Checkout\Api\AgreementsValidatorInterface" type="Magepow\OnestepCheckout\Model\AgreementsValidator"/>
-    <type name="Magepow\OnestepCheckout\Model\AgreementsValidator">
-        <arguments>
-            <argument name="list" xsi:type="array">
-                <item name="checkoutagreements" xsi:type="object">Magento\CheckoutAgreements\Model\AgreementsProvider</item>
-            </argument>
-        </arguments>
+    <type name="Magento\CheckoutAgreements\Model\AgreementsValidator">
+        <plugin name="onestepcheckout_agreements_validator" type="Magepow\OnestepCheckout\Plugin\CheckoutAgreements\AgreementsValidator"/>
     </type>
 </config>

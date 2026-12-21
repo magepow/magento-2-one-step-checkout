@@ -21,17 +21,17 @@ define(
         'Magento_Checkout/js/action/select-billing-address'
     ],
     function (ko,
-              $,
-              _,
-              quote,
-              resourceUrlManager,
-              storage,
-              OneStepCheckoutData,
-              paymentService,
-              methodConverter,
-              errorProcessor,
-              fullScreenLoader,
-              selectBillingAddressAction) {
+        $,
+        _,
+        quote,
+        resourceUrlManager,
+        storage,
+        OneStepCheckoutData,
+        paymentService,
+        methodConverter,
+        errorProcessor,
+        fullScreenLoader,
+        selectBillingAddressAction) {
         'use strict';
 
         return {

@@ -23,13 +23,13 @@ define([
 
             if (addressType.hasOwnProperty(type)) {
                 switch (autocomplete.type) {
-                    case 'google':
-                        new googleAutoComplete(addressType[type]);
-                        break;
-                    case 'pca':
-                        break;
-                    default:
-                        break;
+                case 'google':
+                    new googleAutoComplete(addressType[type]);
+                    break;
+                case 'pca':
+                    break;
+                default:
+                    break;
                 }
             }
         }

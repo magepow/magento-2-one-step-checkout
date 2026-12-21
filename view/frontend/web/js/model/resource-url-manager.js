@@ -40,8 +40,8 @@ define([
          * Get url for update item qty and remove item.
          */
         getUrlForUpdateItemInformation: function (quote, isRemove) {
-            var params = (this.getCheckoutMethod() === 'guest') ? {cartId: quote.getQuoteId()} : {},
-                urlPath = (isRemove === true) ? 'remove-item' : 'update-item',
+            var params = this.getCheckoutMethod() === 'guest' ? {cartId: quote.getQuoteId()} : {},
+                urlPath = isRemove === true ? 'remove-item' : 'update-item',
                 urls = {
                     'guest': '/guest-carts/:cartId/' + urlPath,
                     'customer': '/carts/mine/' + urlPath
@@ -54,7 +54,7 @@ define([
          * Get url for saving checkout information.
          */
         getUrlForSetCheckoutInformation: function (quote) {
-            var params = (this.getCheckoutMethod() === 'guest') ? {cartId: quote.getQuoteId()} : {},
+            var params = this.getCheckoutMethod() === 'guest' ? {cartId: quote.getQuoteId()} : {},
                 urls = {
                     'guest': '/guest-carts/:cartId/checkout-information',
                     'customer': '/carts/mine/checkout-information'
@@ -67,7 +67,7 @@ define([
          * Get url for update payment total information.
          */
         getUrlForUpdatePaymentTotalInformation: function (quote) {
-            var params = (this.getCheckoutMethod() === 'guest') ? {cartId: quote.getQuoteId()} : {},
+            var params = this.getCheckoutMethod() === 'guest' ? {cartId: quote.getQuoteId()} : {},
                 urls = {
                     'guest': '/guest-carts/:cartId/payment-total-information',
                     'customer': '/carts/mine/payment-total-information'
@@ -80,7 +80,7 @@ define([
          * Get url for gift message item information.
          */
         getUrlForGiftMessageItemInformation: function (quote, itemId) {
-            var params = (this.getCheckoutMethod() === 'guest') ? {cartId: quote.getQuoteId()} : {},
+            var params = this.getCheckoutMethod() === 'guest' ? {cartId: quote.getQuoteId()} : {},
                 urls = {
                     'guest': '/guest-carts/:cartId/gift-message/' + itemId,
                     'customer': '/carts/mine/gift-message/' + itemId

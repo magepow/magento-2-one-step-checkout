@@ -27,21 +27,23 @@ define([
             resourceUrlManager.getUrlForGiftMessageItemInformation(quote, itemId),
             JSON.stringify(data)
         ).done(function (response) {
-            if (response === true || response === 'true') {
-                if (remove) {
-                    if (giftMessageItems[itemId]) {
-                        delete giftMessageItems[itemId].message;
-                    }
-                    giftMessageModel.showMessage('success', 'Delete gift message item success.');
-                    return;
-                }
-
-                if (!giftMessageItems[itemId]) {
-                    giftMessageItems[itemId] = {};
-                }
-                giftMessageItems[itemId].message = data.gift_message;
-                giftMessageModel.showMessage('success', 'Update gift message item success.');
+            if (response !== true && response !== 'true') {
+                return;
             }
+
+            if (remove) {
+                if (giftMessageItems[itemId]) {
+                    delete giftMessageItems[itemId].message;
+                }
+                giftMessageModel.showMessage('success', 'Delete gift message item success.');
+                return;
+            }
+
+            if (!giftMessageItems[itemId]) {
+                giftMessageItems[itemId] = {};
+            }
+            giftMessageItems[itemId].message = data.gift_message;
+            giftMessageModel.showMessage('success', 'Update gift message item success.');
         }).fail(function () {
             if (remove) {
                 giftMessageModel.showMessage('error', 'Can not delete gift message item. Please try again!');

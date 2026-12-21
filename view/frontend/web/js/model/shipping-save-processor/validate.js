@@ -42,11 +42,7 @@ define([
             billingAddress = quote.billingAddress();
 
             if (!customer.isLoggedIn() && billingAddress) {
-                if (!_.isUndefined(billingAddress.street)) {
-                    if (billingAddress.street.length === 0) {
-                        delete billingAddress.street;
-                    }
-                } else {
+                if (_.isUndefined(billingAddress.street) || billingAddress.street.length === 0) {
                     delete billingAddress.street;
                 }
             }
