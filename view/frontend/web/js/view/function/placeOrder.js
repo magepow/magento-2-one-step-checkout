@@ -28,12 +28,12 @@ define(
               customerData,
               setCheckoutInformationAction,
               braintreePaypalModel) {
-        "use strict";
+        'use strict';
 
         return Component.extend({
             defaults: {
                 template: 'Magepow_OnestepCheckout/review/place-order',
-                visibleBraintreeButton: false,
+                visibleBraintreeButton: false
             },
             braintreePaypalModel: braintreePaypalModel,
             selectors: {
@@ -66,8 +66,8 @@ define(
             isBraintreeNewVersion: function () {
                 var component = this.getBraintreePaypalComponent();
                 return component
-                    && typeof component.isReviewRequired == "function"
-                    && typeof component.getButtonTitle == "function";
+                    && typeof component.isReviewRequired === 'function'
+                    && typeof component.getButtonTitle === 'function';
             },
             processVisiblePlaceOrderButton: function () {
                 this.visibleBraintreeButton(this.checkVisiblePlaceOrderButton());
@@ -78,6 +78,12 @@ define(
             },
             placeOrder: function () {
                 var self = this;
+
+                if (this.checkPalpal()) {
+                    this.clickPaypal();
+                    return this;
+                }
+
                 if (additionalValidators.validate()) {
                     this.preparePlaceOrder().done(function () {
                         self._placeOrder();
@@ -125,12 +131,12 @@ define(
 
                 return this;
             },
-            preparePlaceOrder: function (scrollTop) {
-                var scrollTop = scrollTop !== undefined ? scrollTop : true;
+            preparePlaceOrder: function (shouldScrollTop) {
+                var scrollTop = shouldScrollTop !== undefined ? shouldScrollTop : true;
                 var deferer = $.when(setCheckoutInformationAction());
 
                 return scrollTop ? deferer.done(function () {
-                    $("body").animate({scrollTop: 0}, "slow");
+                    $('body').animate({scrollTop: 0}, 'slow');
                 }) : deferer;
             },
 
@@ -151,24 +157,21 @@ define(
             },
 
             _placeOrder: function () {
-                    $(this.selectors.default).trigger('click');
-                    customerData.invalidate(['customer']);
-            },
-            checkPalpal: function(){
-                var customer = customerData.get('customer');
-                var checkPalpal = customerData.get('checkout-data');
-                if(typeof customer().firstname == 'undefined' && quote.paymentMethod().method === 'paypal_express'){
-                    return true;                   
-                }
-                return false;  
-            },
-
-            clickPaypal: function(){
                 $(this.selectors.default).trigger('click');
                 customerData.invalidate(['customer']);
             },
+            checkPalpal: function () {
+                var customer = customerData.get('customer'),
+                    paymentMethod = quote.paymentMethod();
 
-            
+                return customer && typeof customer().firstname === 'undefined' &&
+                    paymentMethod && paymentMethod.method === 'paypal_express';
+            },
+
+            clickPaypal: function () {
+                $(this.selectors.default).trigger('click');
+                customerData.invalidate(['customer']);
+            },
 
             isPlaceOrderActionAllowed: function () {
                 return true;

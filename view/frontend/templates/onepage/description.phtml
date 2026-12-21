@@ -3,15 +3,13 @@
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
  * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @var \Magepow\OnestepCheckout\Block\LayoutOnestep\Container $block
+ * @var \Magento\Framework\Escaper $escaper
  */
 ?>
-<?php
-/**
- * @var $block \Magepow\OnestepCheckout\Block\LayoutOnestep\Container
- */
-?>
+<?php $description = $block->getCheckoutDescription(); ?>
+<?php if ($description !== ''): ?>
 <p class="checkout-description">
-    <?php echo $block->getCheckoutDescription(); ?>
+    <?= /* @noEscape */ $description ?>
 </p>
+<?php endif; ?>

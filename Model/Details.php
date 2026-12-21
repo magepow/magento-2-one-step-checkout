@@ -8,50 +8,64 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model;
 
-use Magento\Framework\Model\AbstractExtensibleModel;
 use Magepow\OnestepCheckout\Api\Data\DetailsInterface;
+use Magento\Framework\Model\AbstractExtensibleModel;
 
 class Details extends AbstractExtensibleModel implements DetailsInterface
 {
-
+    /**
+     * @inheritdoc
+     */
     public function getShippingMethods()
     {
         return $this->getData(self::SHIPPING_METHODS);
     }
 
-
+    /**
+     * @inheritdoc
+     */
     public function setShippingMethods($shippingMethods)
     {
         return $this->setData(self::SHIPPING_METHODS, $shippingMethods);
     }
 
-
+    /**
+     * @inheritdoc
+     */
     public function getPaymentMethods()
     {
         return $this->getData(self::PAYMENT_METHODS);
     }
 
-
+    /**
+     * @inheritdoc
+     */
     public function setPaymentMethods($paymentMethods)
     {
         return $this->setData(self::PAYMENT_METHODS, $paymentMethods);
     }
 
+    /**
+     * @inheritdoc
+     */
     public function getTotals()
     {
         return $this->getData(self::TOTALS);
     }
 
-
+    /**
+     * @inheritdoc
+     */
     public function setTotals($totals)
     {
         return $this->setData(self::TOTALS, $totals);
     }
 
     /**
-     * @return string
+     * @inheritdoc
      */
     public function getRedirectUrl()
     {
@@ -59,8 +73,7 @@ class Details extends AbstractExtensibleModel implements DetailsInterface
     }
 
     /**
-     * @param $url
-     * @return $this
+     * @inheritdoc
      */
     public function setRedirectUrl($url)
     {

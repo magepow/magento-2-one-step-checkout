@@ -8,7 +8,7 @@
 
 define([
     'Magento_Ui/js/form/element/abstract',
-    'Magepow_OnestepCheckout/js/model/address/google-auto-complete'
+    'Magepow_OnestepCheckout/js/model/address/type/google'
 ], function (Component, googleAutoComplete) {
     'use strict';
 
@@ -28,11 +28,13 @@ define([
         },
 
         initAutocomplete: function () {
-            var fieldsetName = this.parentName.split('.').slice(0, -1).join('.');
+            var fieldsetName = this.parentName.split('.').slice(0, -1).join('.'),
+                autocompleteConfig = window.checkoutConfig && window.checkoutConfig.mageConfig &&
+                    window.checkoutConfig.mageConfig.autocomplete;
 
-            switch (window.checkoutConfig.mageConfig.autocomplete.type) {
+            switch (autocompleteConfig ? autocompleteConfig.type : null) {
                 case 'google':
-                    this.googleAutocomplete = new googleAutoComplete(this.uid, fieldsetName);
+                    this.googleAutocomplete = new googleAutoComplete(fieldsetName);
                     break;
                 case 'pca':
                     break;

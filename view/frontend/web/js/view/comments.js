@@ -1,64 +1,39 @@
-    
-define([ "jquery", 
-        "ko", 
-        "uiComponent", 
-        "uiRegistry", 
-        'Magepow_OnestepCheckout/js/model/one-step-checkout-data',
+/**
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
+ */
+define([
+    'ko',
+    'uiComponent',
+    'Magepow_OnestepCheckout/js/model/one-step-checkout-data'
+], function (ko, Component, OneStepCheckoutData) {
+    'use strict';
 
- ], function ($, ko, Component, uiRegistry, OneStepCheckoutData) {
-    "use strict";
-     var cacheKey = 'order_comment',
-        isVisible = OneStepCheckoutData.getData(cacheKey) ? true : false;
+    var cacheKey = 'order_comment';
+
     return Component.extend({
-         defaults: {
+        defaults: {
             template: 'Magepow_OnestepCheckout/order-comment'
         },
         orderCommentValue: ko.observable(),
-        isVisible: ko.observable(isVisible),
+        isVisible: ko.observable(false),
 
-        initialize : function () {
-            var self = this;
-            this.customerNote = null;
+        initialize: function () {
+            var self = this,
+                storedValue = OneStepCheckoutData.getData(cacheKey);
+
             this._super();
-
-            uiRegistry.async("checkout.sidebar.summary.comment.")(
-                    function (customerNote) {
-                        this.customerNote = customerNote;
-                        uiRegistry.async('checkout.osc.ajax')(
-                                function (ajax) {
-                                    ajax.addMethod(
-                                        'params',
-                                        'customerNote',
-                                        this.paramsHandler.bind(this)
-                                    );
-                                }.bind(this));
-
-                    }.bind(this));
-
-            this.orderCommentValue(OneStepCheckoutData.getData(cacheKey));
+            this.orderCommentValue(storedValue === undefined ? '' : storedValue);
+            this.isVisible(!!storedValue);
             this.orderCommentValue.subscribe(function (newValue) {
                 OneStepCheckoutData.setData(cacheKey, newValue);
-                self.isVisible(true);
+                self.isVisible(!!newValue);
             });
-           
+
             return this;
-
-
-        },
-
-        paramsHandler : function () {
-            var response = false;
-
-            if (this.customerNote.value().length > 0) {
-                response = {
-                    "customerNote" : this.customerNote.value()
-                };
-            }
-
-            return response;
         }
-
     });
-
 });
-

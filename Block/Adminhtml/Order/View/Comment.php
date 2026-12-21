@@ -8,39 +8,64 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Block\Adminhtml\Order\View;
 
+use Magento\Backend\Block\Template;
+use Magento\Backend\Block\Template\Context;
 use Magento\Framework\Registry;
-use Magento\Sales\Model\Order;
 
-class Comment extends \Magento\Backend\Block\Template
+class Comment extends Template
 {
-   protected $order;
+    /**
+     * @var Registry
+     */
+    protected $coreRegistry;
 
-   public function __construct(
-      \Magento\Sales\Model\Order $order,
-       \Magento\Backend\Block\Template\Context $context,
-       array $data = []
-   )
-   {
-      
-      $this->order = $order;
-       parent::__construct($context, $data);
-   }
-
-   public function getOrderComment()
-    {      
-      $order_id= $this->getRequest()->getParam('order_id');  
-      $order =  $this->order->load($order_id)->getOnestepcheckoutOrderComment();
-      return $order;
-
+    /**
+     * @param Context $context
+     * @param Registry $registry
+     * @param array $data
+     */
+    public function __construct(
+        Context $context,
+        Registry $registry,
+        array $data = []
+    ) {
+        $this->coreRegistry = $registry;
+        parent::__construct($context, $data);
     }
 
-    public function getOrderDateTime()
-    {      
-      $order_id= $this->getRequest()->getParam('order_id');  
-      $order =  $this->order->load($order_id)->getOnestepcheckoutDeliveryTime();
-      return $order;
+    /**
+     * @return string
+     */
+    public function getOrderComment()
+    {
+        $order = $this->getOrder();
 
+        return $order ? (string)$order->getOnestepcheckoutOrderComment() : '';
+    }
+
+    /**
+     * @return string
+     */
+    public function getOrderDateTime()
+    {
+        $order = $this->getOrder();
+
+        return $order ? (string)$order->getOnestepcheckoutDeliveryTime() : '';
+    }
+
+    /**
+     * @return \Magento\Sales\Model\Order|null
+     */
+    protected function getOrder()
+    {
+        $order = $this->coreRegistry->registry('current_order');
+        if (!$order) {
+            $order = $this->coreRegistry->registry('sales_order');
+        }
+
+        return $order;
     }
 }

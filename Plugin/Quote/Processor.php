@@ -8,56 +8,62 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin\Quote;
 
+use Closure;
 use Magento\Catalog\Model\Product;
+use Magento\CatalogInventory\Api\StockStateInterface;
 use Magento\Framework\DataObject;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Quote\Api\Data\CartItemInterface;
 use Magento\Quote\Model\Quote\Item;
+use Magento\Quote\Model\Quote\Item\Processor as QuoteItemProcessor;
 
-
+/**
+ * Apply catalog stock quantity and custom price to quote items.
+ */
 class Processor
 {
     /**
-     * @var \Magento\CatalogInventory\Api\StockStateInterface
+     * @var StockStateInterface
      */
-    protected $_stockState;
+    protected $stockState;
 
     /**
-     * @param \Magento\CatalogInventory\Api\StockStateInterface $stockState
+     * @param StockStateInterface $stockState
      */
     public function __construct(
-        \Magento\CatalogInventory\Api\StockStateInterface $stockState
-    )
-    {
-        $this->_stockState = $stockState;
+        StockStateInterface $stockState
+    ) {
+        $this->stockState = $stockState;
     }
 
     /**
-     * Set qty and custom price for quote item
+     * Set qty and custom price for quote item.
      *
-     * @param \Magento\Quote\Model\Quote\Item\Processor $subject
-     * @param \Closure $proceed
+     * @param QuoteItemProcessor $subject
+     * @param Closure $proceed
      * @param Item $item
-     * @param \Magento\Framework\DataObject $request
+     * @param DataObject $request
      * @param Product $candidate
      * @return void
-     * @throws \Magento\Framework\Exception\LocalizedException
+     * @throws LocalizedException
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function aroundPrepare(
-        \Magento\Quote\Model\Quote\Item\Processor $subject,
-        \Closure $proceed,
+        QuoteItemProcessor $subject,
+        Closure $proceed,
         Item $item,
         DataObject $request,
         Product $candidate
-    )
-    {
-        if ($this->_stockState->getStockQty($candidate->getId()) == 0 ||
-            $this->_stockState->getStockQty($candidate->getId()) == $candidate->getCartQty()) {
-            /**
-             * We specify qty after we know about parent (for stock)
-             */
-            if ($request->getResetCount() && !$candidate->getStickWithinParent() && $item->getId() == $request->getId()) {
+    ) {
+        $stockQty = $this->stockState->getStockQty($candidate->getId());
+        if ($stockQty == 0 || $stockQty == $candidate->getCartQty()) {
+            if ($request->getResetCount()
+                && !$candidate->getStickWithinParent()
+                && $item->getId() == $request->getId()
+            ) {
                 $item->setData(CartItemInterface::KEY_QTY, 0);
             }
             $item->setQty($candidate->getCartQty());

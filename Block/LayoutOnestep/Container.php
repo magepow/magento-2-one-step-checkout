@@ -8,6 +8,7 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Block\LayoutOnestep;
 
@@ -31,18 +32,19 @@ class Container extends Template
         Template\Context $context,
         Data $dataHelper,
         array $data = []
-    )
-    {
+    ) {
         $this->dataHelper = $dataHelper;
 
         parent::__construct($context, $data);
     }
 
     /**
-     * @return mixed
+     * Return administrator-configured checkout description HTML.
+     *
+     * @return string
      */
     public function getCheckoutDescription()
     {
-        return $this->dataHelper->getConfigGeneral('description');
+        return (string)$this->dataHelper->getConfigGeneral('description');
     }
 }

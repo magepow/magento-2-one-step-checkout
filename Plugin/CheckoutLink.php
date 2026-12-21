@@ -8,17 +8,22 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin;
 
+use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\RequestInterface;
 use Magepow\OnestepCheckout\Helper\Data;
 
+/**
+ * Redirect checkout URLs to the one step checkout page.
+ */
 class CheckoutLink
 {
     /**
      * @var RequestInterface
      */
-    protected $_request;
+    protected $request;
 
     /**
      * @var Data
@@ -27,27 +32,33 @@ class CheckoutLink
 
     /**
      * Link constructor.
+     *
      * @param RequestInterface $httpRequest
      * @param Data $dataHelper
      */
     public function __construct(
         RequestInterface $httpRequest,
         Data $dataHelper
-    )
-    {
-        $this->_request  = $httpRequest;
+    ) {
+        $this->request = $httpRequest;
         $this->dataHelper = $dataHelper;
     }
 
     /**
      * @param \Magento\Framework\Url $subject
-     * @param $routePath
-     * @param $routeParams
+     * @param string|null $routePath
+     * @param array|null $routeParams
      * @return array|null
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function beforeGetUrl(\Magento\Framework\Url $subject, $routePath = null, $routeParams = null)
     {
-        if ($this->dataHelper->isEnabled() && $routePath == 'checkout' && $this->_request->getFullActionName() != 'checkout_index_index') {
+        $request = $this->request;
+        if ($this->dataHelper->isEnabled()
+            && $routePath === 'checkout'
+            && $request instanceof HttpRequest
+            && $request->getFullActionName() !== 'checkout_index_index'
+        ) {
             return ['onestepcheckout', $routeParams];
         }
 

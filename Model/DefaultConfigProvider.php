@@ -8,23 +8,26 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model;
 
+use Magento\Catalog\Api\Data\ProductInterface;
 use Magento\CatalogInventory\Api\StockRegistryInterface;
 use Magento\Checkout\Model\ConfigProviderInterface;
 use Magento\Checkout\Model\Session as CheckoutSession;
-use Magento\Cms\Block\Block;
 use Magento\Customer\Model\AccountManagement;
 use Magento\Framework\Module\Manager as ModuleManager;
-use Magento\Framework\UrlInterface;
 use Magento\GiftMessage\Model\CompositeConfigProvider;
-use Magento\Quote\Api\CartItemRepositoryInterface as QuoteItemRepository;
 use Magento\Quote\Api\PaymentMethodManagementInterface;
 use Magento\Quote\Api\ShippingMethodManagementInterface;
-use Magento\Quote\Model\Quote\Item;
 use Magento\Store\Model\StoreManagerInterface;
 use Magepow\OnestepCheckout\Helper\Data;
 
+/**
+ * Checkout configuration provider for one step checkout.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class DefaultConfigProvider implements ConfigProviderInterface
 {
     /**
@@ -33,17 +36,17 @@ class DefaultConfigProvider implements ConfigProviderInterface
     private $checkoutSession;
 
     /**
-     * @var \Magento\Quote\Api\PaymentMethodManagementInterface
+     * @var PaymentMethodManagementInterface
      */
     protected $paymentMethodManagement;
 
     /**
-     * @type \Magento\Quote\Api\ShippingMethodManagementInterface
+     * @var ShippingMethodManagementInterface
      */
     protected $shippingMethodManagement;
 
     /**
-     * @var \Magento\Checkout\Model\CompositeConfigProvider
+     * @var CompositeConfigProvider
      */
     protected $giftMessageConfigProvider;
 
@@ -58,19 +61,9 @@ class DefaultConfigProvider implements ConfigProviderInterface
     protected $dataHelper;
 
     /**
-     * @var QuoteItemRepository
-     */
-    protected $quoteItemRepository;
-
-    /**
      * @var StockRegistryInterface
      */
     protected $stockRegistry;
-
-    /**
-     * @var Block
-     */
-    protected $cmsBlock;
 
     /**
      * @var StoreManagerInterface
@@ -78,42 +71,34 @@ class DefaultConfigProvider implements ConfigProviderInterface
     protected $storeManager;
 
     /**
-     * DefaultConfigProvider constructor.
      * @param CheckoutSession $checkoutSession
      * @param PaymentMethodManagementInterface $paymentMethodManagement
      * @param ShippingMethodManagementInterface $shippingMethodManagement
      * @param CompositeConfigProvider $configProvider
-     * @param QuoteItemRepository $quoteItemRepository
      * @param StockRegistryInterface $stockRegistry
      * @param ModuleManager $moduleManager
      * @param Data $dataHelper
-     * @param Block $cmsBlock
-     * @param UrlInterface $urlBuilder
      * @param StoreManagerInterface $storeManager
+     * @SuppressWarnings("PHPMD.ExcessiveParameterList")
      */
     public function __construct(
         CheckoutSession $checkoutSession,
         PaymentMethodManagementInterface $paymentMethodManagement,
         ShippingMethodManagementInterface $shippingMethodManagement,
         CompositeConfigProvider $configProvider,
-        QuoteItemRepository $quoteItemRepository,
         StockRegistryInterface $stockRegistry,
         ModuleManager $moduleManager,
         Data $dataHelper,
-        Block $cmsBlock,
         StoreManagerInterface $storeManager
-    )
-    {
-        $this->checkoutSession           = $checkoutSession;
-        $this->paymentMethodManagement   = $paymentMethodManagement;
-        $this->shippingMethodManagement  = $shippingMethodManagement;
+    ) {
+        $this->checkoutSession = $checkoutSession;
+        $this->paymentMethodManagement = $paymentMethodManagement;
+        $this->shippingMethodManagement = $shippingMethodManagement;
         $this->giftMessageConfigProvider = $configProvider;
-        $this->quoteItemRepository       = $quoteItemRepository;
-        $this->stockRegistry             = $stockRegistry;
-        $this->moduleManager             = $moduleManager;
-        $this->dataHelper                = $dataHelper;
-        $this->cmsBlock                  = $cmsBlock;
-        $this->storeManager              = $storeManager;
+        $this->stockRegistry = $stockRegistry;
+        $this->moduleManager = $moduleManager;
+        $this->dataHelper = $dataHelper;
+        $this->storeManager = $storeManager;
     }
 
     /**
@@ -125,17 +110,20 @@ class DefaultConfigProvider implements ConfigProviderInterface
             return [];
         }
 
-        $output = [
-            'shippingMethods'       => $this->getShippingMethods(),
-            'selectedShippingRate'  => !empty($existShippingMethod = $this->checkoutSession->getQuote()->getShippingAddress()->getShippingMethod())
-                ? $existShippingMethod : $this->dataHelper->getDefaultShippingMethod(),
-            'paymentMethods'        => $this->getPaymentMethods(),
-            'selectedPaymentMethod' => $this->dataHelper->getDefaultPaymentMethod(),
-            'mageConfig'             => $this->getMageConfig()
-        ];
+        $quote = $this->checkoutSession->getQuote();
+        $shippingMethod = (string)$quote->getShippingAddress()->getShippingMethod();
 
-        return $output;
+        return [
+            'shippingMethods' => $this->getShippingMethods(),
+            'selectedShippingRate' => $shippingMethod !== ''
+                ? $shippingMethod
+                : $this->dataHelper->getDefaultShippingMethod(),
+            'paymentMethods' => $this->getPaymentMethods(),
+            'selectedPaymentMethod' => $this->dataHelper->getDefaultPaymentMethod(),
+            'mageConfig' => $this->getMageConfig()
+        ];
     }
+
     /**
      * @return array
      * @throws \Magento\Framework\Exception\LocalizedException
@@ -143,82 +131,108 @@ class DefaultConfigProvider implements ConfigProviderInterface
     private function getMageConfig()
     {
         return [
-            'addressFields'           => $this->dataHelper->getAddressHelper()->getAddressFields(),
-            'autocomplete'            => [
-                'type'                   => $this->dataHelper->getAutoDetectedAddress(),
+            'addressFields' => $this->dataHelper->getAddressHelper()->getAddressFields(),
+            'autocomplete' => [
+                'type' => $this->dataHelper->getAutoDetectedAddress(),
                 'google_default_country' => $this->dataHelper->getGoogleSpecificCountry(),
             ],
-            'register'                => [
-                'dataPasswordMinLength'        => $this->dataHelper->getConfigValue(AccountManagement::XML_PATH_MINIMUM_PASSWORD_LENGTH),
-                'dataPasswordMinCharacterSets' => $this->dataHelper->getConfigValue(AccountManagement::XML_PATH_REQUIRED_CHARACTER_CLASSES_NUMBER)
+            'register' => [
+                'dataPasswordMinLength' => $this->dataHelper
+                    ->getConfigValue(AccountManagement::XML_PATH_MINIMUM_PASSWORD_LENGTH),
+                'dataPasswordMinCharacterSets' => $this->dataHelper
+                    ->getConfigValue(AccountManagement::XML_PATH_REQUIRED_CHARACTER_CLASSES_NUMBER)
             ],
-            'allowGuestCheckout'      => $this->dataHelper->getAllowGuestCheckout($this->checkoutSession->getQuote()),
-            'showBillingAddress'      => $this->dataHelper->getShowBillingAddress(),
-            'giftMessageOptions'      => array_merge_recursive($this->giftMessageConfigProvider->getConfig(), [
+            'allowGuestCheckout' => $this->dataHelper->getAllowGuestCheckout($this->checkoutSession->getQuote()),
+            'showBillingAddress' => $this->dataHelper->getShowBillingAddress(),
+            'giftMessageOptions' => array_merge_recursive($this->giftMessageConfigProvider->getConfig(), [
                 'isEnableGiftMessageItems' => $this->dataHelper->isEnableGiftMessageItems()
             ]),
-            'deliveryTimeOptions'     => [
+            'deliveryTimeOptions' => [
                 'deliveryTimeFormat' => $this->dataHelper->getDeliveryTimeFormat(),
-                'deliveryTimeOff'    => $this->dataHelper->getDeliveryTimeOff(),
+                'deliveryTimeOff' => $this->dataHelper->getDeliveryTimeOff(),
+                'houseSecurityCode' => false,
             ],
-            'isUsedMaterialDesign'    => $this->dataHelper->isUsedMaterialDesign(),
-            'show_toc'                => $this->dataHelper->getShowTOC(),
-            'qtyIncrements'           => $this->getItemQtyIncrement(),
-            'isShowItemListToggle'    => $this->dataHelper->isShowItemListToggle(),
-            'newsletterDefault'       => $this->dataHelper->getNewletter(),
- 
+            'isUsedMaterialDesign' => $this->dataHelper->isUsedMaterialDesign(),
+            'show_toc' => $this->dataHelper->getShowTOC(),
+            'qtyIncrements' => $this->getItemQtyIncrement(),
+            'isShowItemListToggle' => $this->dataHelper->isShowItemListToggle(),
+            'newsletterDefault' => $this->dataHelper->getNewletter(),
         ];
     }
 
-
-
-
+    /**
+     * @return array
+     */
     private function getPaymentMethods()
     {
         $paymentMethods = [];
-        $quote          = $this->checkoutSession->getQuote();
-        if (!$quote->getIsVirtual()) {
-            foreach ($this->paymentMethodManagement->getList($quote->getId()) as $paymentMethod) {
-                $paymentMethods[] = [
-                    'code'  => $paymentMethod->getCode(),
-                    'title' => $paymentMethod->getTitle()
-                ];
-            }
+        $quote = $this->checkoutSession->getQuote();
+        if (!$quote->getId()) {
+            return $paymentMethods;
+        }
+        foreach ($this->paymentMethodManagement->getList($quote->getId()) as $paymentMethod) {
+            $paymentMethods[] = [
+                'code' => $paymentMethod->getCode(),
+                'title' => $paymentMethod->getTitle()
+            ];
         }
 
         return $paymentMethods;
     }
 
+    /**
+     * @return array
+     */
     private function getShippingMethods()
     {
-        $methodLists = $this->shippingMethodManagement->getList($this->checkoutSession->getQuote()->getId());
-        foreach ($methodLists as $key => $method) {
-            $methodLists[$key] = $method->__toArray();
+        $result = [];
+        $quote = $this->checkoutSession->getQuote();
+        if (!$quote->getId() || $quote->isVirtual()) {
+            return $result;
+        }
+        $methodLists = $this->shippingMethodManagement->getList($quote->getId());
+        foreach ($methodLists as $method) {
+            $result[] = [
+                'carrier_code' => $method->getCarrierCode(),
+                'method_code' => $method->getMethodCode(),
+                'carrier_title' => $method->getCarrierTitle(),
+                'method_title' => $method->getMethodTitle(),
+                'amount' => $method->getAmount(),
+                'base_amount' => $method->getBaseAmount(),
+                'available' => $method->getAvailable(),
+                'error_message' => $method->getErrorMessage(),
+                'price_excl_tax' => $method->getPriceExclTax(),
+                'price_incl_tax' => $method->getPriceInclTax(),
+            ];
         }
 
-        return $methodLists;
+        return $result;
     }
 
     /**
-     * Retrieve quote item data
+     * Retrieve quote item qty increments.
      *
      * @return array
      */
     private function getItemQtyIncrement()
     {
         $itemQty = [];
-
         try {
-            $quoteId = $this->checkoutSession->getQuote()->getId();
-            if ($quoteId) {
-                /** @var array $quoteItems */
-                $quoteItems = $this->quoteItemRepository->getList($quoteId);
-
-                /** @var Item $item */
-                foreach ($quoteItems as $item) {
-                    $stockItem = $this->stockRegistry->getStockItem($item->getProduct()->getId(), $item->getStore()->getWebsiteId());
-                    if ($stockItem->getEnableQtyIncrements() && $stockItem->getQtyIncrements()) {
-                        $itemQty[$item->getId()] = $stockItem->getQtyIncrements() ?: 1;
+            $quote = $this->checkoutSession->getQuote();
+            if ($quote->getId()) {
+                foreach ($quote->getAllVisibleItems() as $item) {
+                    try {
+                        $product = $this->getItemProduct($item);
+                        if (!$product instanceof ProductInterface) {
+                            continue;
+                        }
+                        $websiteId = (int)$this->storeManager->getStore($item->getStoreId())->getWebsiteId();
+                        $stockItem = $this->stockRegistry->getStockItem($product->getId(), $websiteId);
+                        if ($stockItem->getEnableQtyIncrements() && $stockItem->getQtyIncrements()) {
+                            $itemQty[$item->getId()] = $stockItem->getQtyIncrements() ?: 1;
+                        }
+                    } catch (\Exception $e) {
+                        continue;
                     }
                 }
             }
@@ -229,4 +243,14 @@ class DefaultConfigProvider implements ConfigProviderInterface
         return $itemQty;
     }
 
+    /**
+     * Resolve the product of a quote item when it can still be loaded.
+     *
+     * @param \Magento\Quote\Model\Quote\Item $item
+     * @return mixed
+     */
+    private function getItemProduct($item)
+    {
+        return $item->getProduct();
+    }
 }

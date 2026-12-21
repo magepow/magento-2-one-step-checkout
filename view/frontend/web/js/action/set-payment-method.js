@@ -1,13 +1,13 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
 define([
-    'underscore',
     'jquery',
+    'underscore',
     'Magento_Checkout/js/model/quote',
     'Magento_Checkout/js/model/url-builder',
     'mage/storage',
@@ -21,8 +21,14 @@ define([
     return function (messageContainer) {
         var serviceUrl,
             payload,
-            paymentData = _.extend({}, quote.paymentMethod());
+            paymentMethod = quote.paymentMethod(),
+            paymentData;
 
+        if (!paymentMethod) {
+            return $.Deferred().reject();
+        }
+
+        paymentData = _.extend({}, paymentMethod);
         agreementsAssigner(paymentData);
         /**
          * Checkout for guest and registered customer.

@@ -1,11 +1,11 @@
 /**
- * @copyright Copyright Â© 2020 Magepow. All rights reserved.
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
- define(
+define(
     [
         'jquery',
         'underscore',
@@ -67,13 +67,10 @@
 
         dataResolver.resolveDefaultShippingMethod();
 
-        /** Set shipping methods to collection */
-        /*shippingService.setShippingRates(window.checkoutConfig.shippingMethods); */
-
         return Component.extend({
             defaults: {
                 template: 'Magepow_OnestepCheckout/shipping-method',
-                shippingFormTemplate: 'Magento_Checkout/shipping-address/form',
+                shippingFormTemplate: 'Magento_Checkout/shipping-address/form'
             },
             currentMethod: null,
             saveInAddressBook: 1,
@@ -85,7 +82,6 @@
 
                 stepNavigator.steps.removeAll();
 
-                //shippingRateService.estimateShippingMethod();
                 additionalValidators.registerValidator(this);
 
                 resolver(this.afterResolveDocument.bind(this));
@@ -102,7 +98,9 @@
 
                 quote.shippingMethod.subscribe(function (newValue) {
                     var isMethodChange = ($.type(this.currentMethod) !== 'object') ? true : this.currentMethod.method_code;
-                    if ($.type(newValue) === 'object' && (isMethodChange !== newValue.method_code)) {
+                    if ($.type(newValue) === 'object' && newValue &&
+                        (isMethodChange !== newValue.method_code)
+                    ) {
                         setShippingInformationAction();
                     } else if (shippingRateService.isAddressChange) {
                         shippingRateService.isAddressChange = false;
@@ -115,7 +113,7 @@
 
             afterResolveDocument: function () {
                 addressAutoComplete.register('shipping');
-                if(!quote.isVirtual() && quote.shippingAddress() && quote.shippingAddress().countryId){
+                if (!quote.isVirtual() && quote.shippingAddress() && quote.shippingAddress().countryId) {
                     shippingRateService.estimateShippingMethod();
                 }
             },
@@ -159,24 +157,28 @@
                 return shippingMethodValidationResult && shippingAddressValidationResult && emailValidationResult;
             },
             saveShippingAddress: function () {
-
                 var shippingAddress = quote.shippingAddress(),
                     addressData = addressConverter.formAddressDataToQuoteAddress(
                         this.source.get('shippingAddress')
                     );
-                var self = this;
 
-                //Copy form data to quote shipping address object
-                for (var field in addressData) {
-                    if (addressData.hasOwnProperty(field) &&
-                        shippingAddress.hasOwnProperty(field) &&
-                        typeof addressData[field] != 'function' &&
-                        _.isEqual(shippingAddress[field], addressData[field])
-                    ) {
-                        shippingAddress[field] = addressData[field];
-                    } else if (typeof addressData[field] != 'function' && !_.isEqual(shippingAddress[field], addressData[field])) {
-                        shippingAddress = addressData;
-                        break;
+                // Copy form data to quote shipping address object
+                if (!shippingAddress) {
+                    shippingAddress = addressData;
+                } else {
+                    for (var field in addressData) {
+                        if (addressData.hasOwnProperty(field) &&
+                            shippingAddress.hasOwnProperty(field) &&
+                            typeof addressData[field] !== 'function' &&
+                            _.isEqual(shippingAddress[field], addressData[field])
+                        ) {
+                            shippingAddress[field] = addressData[field];
+                        } else if (typeof addressData[field] !== 'function' &&
+                            !_.isEqual(shippingAddress[field], addressData[field])
+                        ) {
+                            shippingAddress = addressData;
+                            break;
+                        }
                     }
                 }
 
@@ -185,25 +187,34 @@
                 }
                 selectShippingAddress(shippingAddress);
 
-                if (!quote.billingAddress() && quote.shippingAddress().canUseForBilling()) {
-                    selectBillingAddressAction(quote.shippingAddress());
+                if (!quote.billingAddress() && quote.shippingAddress() &&
+                    typeof quote.shippingAddress().canUseForBilling === 'function' &&
+                    quote.shippingAddress().canUseForBilling()
+                ) {
+                    selectBillingAddress(quote.shippingAddress());
                 }
-                self.savaDataAdded(shippingAddress);
+                this.savaDataAdded(shippingAddress);
             },
 
-            savaDataAdded: function(shippingAddress){
+            savaDataAdded: function (shippingAddress) {
                 var payload,
-                    additionInformation = oneStepCheckoutData.getData();
-                if (window.checkoutConfig.mageConfig.giftMessageOptions.isOrderLevelGiftOptionsEnabled) {
+                    additionInformation = oneStepCheckoutData.getData() || {},
+                    giftMessageOptions = window.checkoutConfig && window.checkoutConfig.mageConfig
+                        ? window.checkoutConfig.mageConfig.giftMessageOptions
+                        : null,
+                    shippingMethod = quote.shippingMethod(),
+                    billingAddress = quote.billingAddress(),
+                    customAttributes = {};
+
+                if (giftMessageOptions && giftMessageOptions.isOrderLevelGiftOptionsEnabled) {
                     additionInformation.giftMessage = this.saveGiftMessage();
                 }
-                var customAttributes = {};
-                if (_.isObject(quote.billingAddress().customAttributes)) {
-                    _.each(quote.billingAddress().customAttributes, function (attribute, key) {
+                if (billingAddress && _.isObject(billingAddress.customAttributes)) {
+                    _.each(billingAddress.customAttributes, function (attribute, key) {
                         if (_.isObject(attribute)) {
-                            customAttributes[attribute.attribute_code] = attribute.value
+                            customAttributes[attribute.attribute_code] = attribute.value;
                         } else if (_.isString(attribute)) {
-                            customAttributes[key] = attribute
+                            customAttributes[key] = attribute;
                         }
                     });
                 }
@@ -211,9 +222,9 @@
                 payload = {
                     addressInformation: {
                         'shipping_address': shippingAddress,
-                        'billing_address': quote.billingAddress(),
-                        'shipping_method_code': quote.shippingMethod()['method_code'],
-                        'shipping_carrier_code': quote.shippingMethod()['carrier_code']
+                        'billing_address': billingAddress,
+                        'shipping_method_code': shippingMethod ? shippingMethod['method_code'] : null,
+                        'shipping_carrier_code': shippingMethod ? shippingMethod['carrier_code'] : null
                     },
                     customerAttributes: customAttributes,
                     additionInformation: additionInformation
@@ -237,10 +248,14 @@
 
             saveGiftMessage: function () {
                 var giftMessage = {};
-                if (!$("#onestepcheckout-gift-message").is(":checked")) $('.gift-options-content').find('input:text,textarea').val('');
-                giftMessage.sender = $("#gift-message-whole-from").val();
-                giftMessage.recipient = $("#gift-message-whole-to").val();
-                giftMessage.message = $("#gift-message-whole-message").val();
+
+                if (!$('#onestepcheckout-gift-message').is(':checked')) {
+                    $('.gift-options-content').find('input:text,textarea').val('');
+                }
+                giftMessage.sender = $('#gift-message-whole-from').val();
+                giftMessage.recipient = $('#gift-message-whole-to').val();
+                giftMessage.message = $('#gift-message-whole-message').val();
+
                 return JSON.stringify(giftMessage);
             },
 
@@ -248,8 +263,8 @@
                 var self = this;
                 this.source.set('params.invalid', false);
                 var addressData,
-                newShippingAddress;
-                
+                    newShippingAddress;
+
                 this.source.trigger('shippingAddress.data.validate');
 
                 if (this.source.get('shippingAddress.custom_attributes')) {
@@ -259,7 +274,7 @@
                     this._super();
                     shippingRateService.isAddressChange = true;
                     shippingRateService.estimateShippingMethod();
-                
+
                     addressData = this.source.get('shippingAddress');
                     // if user clicked the checkbox, its value is true or false. Need to convert.
                     addressData['save_in_address_book'] = this.saveInAddressBook ? 1 : 0;

@@ -8,6 +8,7 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Observer\Redirect;
 
 use Magento\Framework\Event\Observer;
@@ -44,12 +45,16 @@ class RedirectToOneStepCheckout implements ObserverInterface
     /**
      * @param Observer $observer
      * @return void
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings("PHPMD.CyclomaticComplexity")
      */
     public function execute(Observer $observer)
     {
-        if ($this->dataHelper->isEnabled() && boolval(!$this->dataHelper->isEnabled())) {
-            $observer->getRequest()->setParam('return_url', $this->_url->getUrl('onestepcheckout'));
+        $request = $observer->getEvent()->getRequest();
+        if (!$request) {
+            return;
+        }
+        if ($this->dataHelper->isEnabled() && !$request->getParam('return_url')) {
+            $request->setParam('return_url', $this->_url->getUrl('onestepcheckout'));
         }
     }
 }

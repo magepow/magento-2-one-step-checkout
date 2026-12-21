@@ -8,23 +8,55 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Controller\Add;
+
+use Magento\Catalog\Model\Product;
+use Magento\Framework\App\ResponseInterface;
+use Magento\Framework\Controller\ResultInterface;
+use Magento\Framework\Exception\NoSuchEntityException;
 
 class Index extends \Magento\Checkout\Controller\Cart\Add
 {
     /**
-     * @return $this|\Magento\Framework\Controller\Result\Redirect
-     * @throws \Magento\Framework\Exception\LocalizedException
-     * @throws \Magento\Framework\Exception\NoSuchEntityException
+     * @return ResponseInterface|ResultInterface
+     * @SuppressWarnings("PHPMD.CyclomaticComplexity")
      */
     public function execute()
     {
-        $productId = $this->getRequest()->getParam('id') ? $this->getRequest()->getParam('id') : 11;
-        $storeId   = $this->_objectManager->get('Magento\Store\Model\StoreManagerInterface')->getStore()->getId();
-        $product   = $this->productRepository->getById($productId, false, $storeId);
+        if (!$this->_formKeyValidator->validate($this->getRequest())) {
+            $this->messageManager->addErrorMessage(__('Your session has expired'));
 
-        $this->cart->addProduct($product, []);
-        $this->cart->save();
+            return $this->resultRedirectFactory->create()->setPath('*/*/');
+        }
+
+        $productId = (int)$this->getRequest()->getParam('id');
+        if ($productId <= 0) {
+            $this->messageManager->addErrorMessage(__('We can\'t add this item to your shopping cart right now.'));
+
+            return $this->goBack($this->_url->getUrl('onestepcheckout'));
+        }
+
+        try {
+            $storeId = (int)$this->_storeManager->getStore()->getId();
+            $product = $this->productRepository->getById($productId, false, $storeId);
+            $options = $this->getRequest()->getParam('options', []);
+            if (!is_array($options)) {
+                $options = [];
+            }
+
+            $this->cart->addProduct($product instanceof Product ? $product : $productId, $options);
+            $this->cart->save();
+        } catch (NoSuchEntityException $e) {
+            $this->messageManager->addErrorMessage(__('We can\'t add this item to your shopping cart right now.'));
+        } catch (\Magento\Framework\Exception\LocalizedException $e) {
+            $this->messageManager->addErrorMessage($e->getMessage());
+        } catch (\Exception $e) {
+            $this->messageManager->addExceptionMessage(
+                $e,
+                __('We can\'t add this item to your shopping cart right now.')
+            );
+        }
 
         return $this->goBack($this->_url->getUrl('onestepcheckout'));
     }

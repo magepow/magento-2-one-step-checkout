@@ -8,36 +8,36 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model\System\Config\Source;
 
 use Magento\Framework\App\Config\ScopeConfigInterface as StoreConfig;
+use Magento\Framework\Option\ArrayInterface;
+use Magento\Shipping\Model\Carrier\CarrierInterface;
 use Magento\Shipping\Model\Config as CarrierConfig;
 
-class ShippingMethods
+class ShippingMethods implements ArrayInterface
 {
     /**
-     * @var \Magento\Framework\App\Config\ScopeConfigInterface
+     * @var StoreConfig
      */
-    protected $_scopeConfig;
+    protected $scopeConfig;
 
     /**
-     * @var \Magento\Shipping\Model\CarrierFactory
+     * @var CarrierConfig
      */
-    protected $_carrierConfig;
+    protected $carrierConfig;
 
     /**
-     * @param \Magento\Framework\App\Config\ScopeConfigInterface $scopeConfig
-     * @param \Magento\Shipping\Model\Config $carrierConfig
-     * @param array $data
+     * @param StoreConfig $scopeConfig
+     * @param CarrierConfig $carrierConfig
      */
     public function __construct(
         StoreConfig $scopeConfig,
-        CarrierConfig $carrierConfig,
-        array $data = []
-    )
-    {
-        $this->_scopeConfig   = $scopeConfig;
-        $this->_carrierConfig = $carrierConfig;
+        CarrierConfig $carrierConfig
+    ) {
+        $this->scopeConfig = $scopeConfig;
+        $this->carrierConfig = $carrierConfig;
     }
 
     /**
@@ -51,12 +51,15 @@ class ShippingMethods
                 'value' => '',
             ],
         ];
-        $carrierMethodsList         = $this->_carrierConfig->getActiveCarriers();
+        $carrierMethodsList = $this->carrierConfig->getActiveCarriers();
         ksort($carrierMethodsList);
         foreach ($carrierMethodsList as $carrierMethodCode => $carrierModel) {
+            if (!$carrierModel instanceof CarrierInterface) {
+                continue;
+            }
             foreach ($carrierModel->getAllowedMethods() as $shippingMethodCode => $shippingMethodTitle) {
                 $shippingMethodsOptionArray[] = [
-                    'label' => $this->_getShippingMethodTitle($carrierMethodCode) . ' - ' . $shippingMethodTitle,
+                    'label' => $this->getShippingMethodTitle($carrierMethodCode) . ' - ' . $shippingMethodTitle,
                     'value' => $carrierMethodCode . '_' . $shippingMethodCode,
                 ];
             }
@@ -66,12 +69,13 @@ class ShippingMethods
     }
 
     /**
-     * @param $shippingMethodCode
+     * @param string $shippingMethodCode
      * @return mixed
      */
-    protected function _getShippingMethodTitle($shippingMethodCode)
+    protected function getShippingMethodTitle($shippingMethodCode)
     {
-        if (!$shippingMethodTitle = $this->_scopeConfig->getValue("carriers/$shippingMethodCode/title")) {
+        $shippingMethodTitle = $this->scopeConfig->getValue("carriers/$shippingMethodCode/title");
+        if (!$shippingMethodTitle) {
             $shippingMethodTitle = $shippingMethodCode;
         }
 

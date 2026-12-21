@@ -8,12 +8,16 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin\Eav\Model\Validator\Attribute;
 
-use Magento\Eav\Model\AttributeDataFactory;
+use Closure;
 use Magepow\OnestepCheckout\Helper\Data as HelperData;
 
-class Data extends \Magento\Eav\Model\Validator\Attribute\Data
+/**
+ * Skip EAV attribute validation while registering a customer from checkout.
+ */
+class Data
 {
     /**
      * @var HelperData
@@ -21,32 +25,31 @@ class Data extends \Magento\Eav\Model\Validator\Attribute\Data
     protected $dataHelper;
 
     /**
-     * Data constructor.
-     * @param AttributeDataFactory $attrDataFactory
      * @param HelperData $dataHelper
      */
-    public function __construct(
-        AttributeDataFactory $attrDataFactory,
-        HelperData $dataHelper
-    )
+    public function __construct(HelperData $dataHelper)
     {
-        parent::__construct($attrDataFactory);
         $this->dataHelper = $dataHelper;
     }
 
     /**
+     * Skip EAV attribute validation while registering a customer from checkout.
+     *
      * @param \Magento\Eav\Model\Validator\Attribute\Data $subject
-     * @param bool $result
+     * @param Closure $proceed
+     * @param mixed $entity
      * @return bool
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
-    public function afterIsValid(\Magento\Eav\Model\Validator\Attribute\Data $subject, $result)
-    {
+    public function aroundIsValid(
+        \Magento\Eav\Model\Validator\Attribute\Data $subject,
+        Closure $proceed,
+        $entity
+    ) {
         if ($this->dataHelper->isFlagMethodRegister()) {
-            $subject->_messages = [];
-
-            return count($subject->_messages) == 0;
+            return true;
         }
 
-        return $result;
+        return $proceed($entity);
     }
 }

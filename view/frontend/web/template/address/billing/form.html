@@ -1,7 +1,7 @@
-<!--ko if: window.checkoutConfig.mageConfig.showBillingAddress == 1 -->
+<!--ko if: window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.showBillingAddress == 1 -->
     <div class="billing-address-same-as-shipping-block field choice" data-bind="visible: canUseShippingAddress()">
         <input type="checkbox" name="billing-address-same-as-shipping" value="billingAddress"
-               data-bind="checked: isAddressSameAsShipping, click: useShippingAddress, attr: {id: 'billing-address-same-as-shipping-' + getCode($parent)}"/>
+               data-bind="checked: isAddressSameAsShipping, click: useShippingAddress, attr: {id: 'billing-address-same-as-shipping-' + getCode($parent)}">
         <label data-bind="attr: {for: 'billing-address-same-as-shipping-' + getCode($parent)}"><span
                 data-bind="i18n: 'My billing and shipping address are the same'"></span></label>
     </div>

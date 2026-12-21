@@ -1,23 +1,14 @@
 <?php
 /**
- * Mageplaza
+ * Data
  *
- * NOTICE OF LICENSE
- *
- * This source file is subject to the Mageplaza.com license that is
- * available through the world-wide-web at this URL:
- * https://www.mageplaza.com/LICENSE.txt
- *
- * DISCLAIMER
- *
- * Do not edit or add to this file if you wish to upgrade this extension to newer
- * version in the future.
- *
- * @category    Mageplaza
- * @package     Mageplaza_Osc
- * @copyright   Copyright (c) Mageplaza (https://www.mageplaza.com/)
- * @license     https://www.mageplaza.com/LICENSE.txt
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Plugin\Checkout;
 
@@ -29,6 +20,7 @@ use Magepow\OnestepCheckout\Helper\Data as OscData;
 /**
  * Class Data
  * @package Magepow\OnestepCheckout\Plugin\Checkout
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
  */
 class Data
 {
@@ -56,15 +48,16 @@ class Data
 
     /**
      * @param \Magento\Checkout\Helper\Data $subject
-     * @param $result
-     *
+     * @param mixed $result
      * @return bool
      * @throws LocalizedException
      * @throws NoSuchEntityException
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function afterIsAllowedGuestCheckout(\Magento\Checkout\Helper\Data $subject, $result)
     {
-        if (!($quote = $this->checkoutSession->getQuote()) || !$this->helper->isEnabled()) {
+        $quote = $this->checkoutSession->getQuote();
+        if (!$this->helper->isEnabled()) {
             return $result;
         }
 

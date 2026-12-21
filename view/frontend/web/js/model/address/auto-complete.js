@@ -1,9 +1,9 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
 define([
     'Magepow_OnestepCheckout/js/model/address/type/google'
@@ -17,19 +17,21 @@ define([
 
     return {
         register: function (type) {
+            var checkoutConfig = window.checkoutConfig || {},
+                mageConfig = checkoutConfig.mageConfig || {},
+                autocomplete = mageConfig.autocomplete || {};
+
             if (addressType.hasOwnProperty(type)) {
-                switch (window.checkoutConfig.mageConfig.autocomplete.type) {
+                switch (autocomplete.type) {
                     case 'google':
                         new googleAutoComplete(addressType[type]);
                         break;
                     case 'pca':
                         break;
-                    default :
+                    default:
                         break;
                 }
             }
         }
     };
 });
-
-

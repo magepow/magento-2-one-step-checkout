@@ -1,9 +1,9 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
 define([
     'jquery',
@@ -11,18 +11,34 @@ define([
 ], function ($, storage) {
     'use strict';
 
-    var cacheKey = 'one-step-checkout-data';
+    var cacheKey = 'one-step-checkout-data',
+        sensitiveKeys = ['password'],
+        volatileData = {};
+
+    var getStoredData = function () {
+        var data = storage.get(cacheKey)();
+
+        return data && typeof data === 'object' ? data : {};
+    };
 
     var getData = function () {
-        return storage.get(cacheKey)();
+        return $.extend({}, getStoredData(), volatileData);
     };
 
     var saveData = function (checkoutData) {
         storage.set(cacheKey, checkoutData);
     };
+
     return {
         setData: function (key, data) {
-            var obj = getData();
+            var obj;
+
+            if (sensitiveKeys.indexOf(key) !== -1) {
+                volatileData[key] = data;
+                return;
+            }
+
+            obj = getStoredData();
             obj[key] = data;
             saveData(obj);
         },
@@ -30,7 +46,8 @@ define([
             if (typeof key === 'undefined') {
                 return getData();
             }
+
             return getData()[key];
         }
-    }
+    };
 });

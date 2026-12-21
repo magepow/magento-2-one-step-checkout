@@ -8,12 +8,18 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin\Customer;
 
 use Magento\Checkout\Model\Session;
 use Magento\Customer\Api\Data\CustomerInterface;
 use Magento\Customer\Model\AccountManagement as AM;
 
+/**
+ * Pass the checkout registration password to account creation.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class AccountManagement
 {
     /**
@@ -35,13 +41,22 @@ class AccountManagement
      * @param mixed $password
      * @param mixed $redirectUrl
      * @return mixed
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function beforeCreateAccount(AM $subject, CustomerInterface $customer, $password = null, $redirectUrl = '')
     {
         $data = $this->checkoutSession->getData();
-        if (isset($data['register']) && $data['register'] && isset($data['password']) && $data['password']) {
-            $password = $data['password'];
-            return [$customer, $password, $redirectUrl];
+        if (!is_array($data)) {
+            $data = [];
         }
+        $oscData = $this->checkoutSession->getOnestepCheckoutData();
+        if (is_array($oscData)) {
+            $data = array_merge($data, $oscData);
+        }
+        if (!empty($data['register']) && !empty($data['password'])) {
+            return [$customer, $data['password'], $redirectUrl];
+        }
+
+        return null;
     }
 }

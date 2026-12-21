@@ -21,7 +21,7 @@
                         <div class="btn-minus">
                         <button class="button-action minus reduced items" data-bind="click: minusQty" title="Minus" style=""></button>
                         </div>
-                        <input class="item_qty input-text update value" name="item_qty"  data-bind="value: getProductQty($parent.item_id), attr: {id: $parent.item_id}, event: {change: changeQty}" />
+                        <input class="item_qty input-text update value" name="item_qty"  data-bind="value: getProductQty($parent.item_id), attr: {id: $parent.item_id}, event: {change: changeQty}">
                         
                         <div class="btn-plus">
                             <button class="button-action plus increase items" data-bind="click: plusQty" title="Plus"></button>
@@ -37,20 +37,15 @@
                 <!-- /ko -->
             </div>
         </div>
-        <!-- ko if: (JSON.parse($parent.options).length > 0)-->
+        <!-- ko if: (getOptions($parent).length > 0)-->
         <div class="product options" data-bind="mageInit: {'collapsible':{'openedState': 'active'}}">
             <span data-role="title" class="toggle"><!-- ko i18n: 'View Details' --><!-- /ko --></span>
             <div data-role="content" class="content">
                 <strong class="subtitle"><!-- ko i18n: 'Options Details' --><!-- /ko --></strong>
                 <dl class="item-options">
-                    <!--ko foreach: JSON.parse($parent.options)-->
+                    <!--ko foreach: getOptions($parent)-->
                     <dt class="label" data-bind="text: label"></dt>
-                    <!-- ko if: ($data.full_view)-->
-                    <dd class="values" data-bind="html: full_view"></dd>
-                    <!-- /ko -->
-                    <!-- ko ifnot: ($data.full_view)-->
-                    <dd class="values" data-bind="html: value"></dd>
-                    <!-- /ko -->
+                    <dd class="values" data-bind="html: sanitizedHtml"></dd>
                     <!-- /ko -->
                 </dl>
             </div>

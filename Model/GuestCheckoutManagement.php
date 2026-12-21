@@ -8,17 +8,18 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Model;
 
+use Magento\Checkout\Api\Data\ShippingInformationInterface;
 use Magento\Customer\Api\AccountManagementInterface;
+use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Model\QuoteIdMaskFactory;
-use Magepow\OnestepCheckout\Api\CheckoutManagementInterface;
-use Magepow\OnestepCheckout\Api\GuestCheckoutManagementInterface;
+use Psr\Log\LoggerInterface;
 
-
-class GuestCheckoutManagement implements GuestCheckoutManagementInterface
+class GuestCheckoutManagement implements \Magepow\OnestepCheckout\Api\GuestCheckoutManagementInterface
 {
     /**
      * @var QuoteIdMaskFactory
@@ -26,7 +27,7 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
     protected $quoteIdMaskFactory;
 
     /**
-     * @type CheckoutManagementInterface
+     * @var \Magepow\OnestepCheckout\Api\CheckoutManagementInterface
      */
     protected $checkoutManagement;
 
@@ -41,23 +42,29 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
     protected $accountManagement;
 
     /**
-     * GuestCheckoutManagement constructor.
+     * @var LoggerInterface
+     */
+    protected $logger;
+
+    /**
      * @param QuoteIdMaskFactory $quoteIdMaskFactory
-     * @param CheckoutManagementInterface $checkoutManagement
+     * @param \Magepow\OnestepCheckout\Api\CheckoutManagementInterface $checkoutManagement
      * @param CartRepositoryInterface $cartRepository
      * @param AccountManagementInterface $accountManagement
+     * @param LoggerInterface $logger
      */
     public function __construct(
         QuoteIdMaskFactory $quoteIdMaskFactory,
-        CheckoutManagementInterface $checkoutManagement,
+        \Magepow\OnestepCheckout\Api\CheckoutManagementInterface $checkoutManagement,
         CartRepositoryInterface $cartRepository,
-        AccountManagementInterface $accountManagement
-    )
-    {
+        AccountManagementInterface $accountManagement,
+        LoggerInterface $logger
+    ) {
         $this->quoteIdMaskFactory = $quoteIdMaskFactory;
         $this->checkoutManagement = $checkoutManagement;
-        $this->cartRepository     = $cartRepository;
-        $this->accountManagement  = $accountManagement;
+        $this->cartRepository = $cartRepository;
+        $this->accountManagement = $accountManagement;
+        $this->logger = $logger;
     }
 
     /**
@@ -65,10 +72,11 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
      */
     public function updateItemQty($cartId, $itemId, $itemQty)
     {
-        /** @var $quoteIdMask \Magento\Quote\Model\QuoteIdMask */
-        $quoteIdMask = $this->quoteIdMaskFactory->create()->load($cartId, 'masked_id');
-
-        return $this->checkoutManagement->updateItemQty($quoteIdMask->getQuoteId(), $itemId, $itemQty);
+        return $this->checkoutManagement->updateItemQty(
+            $this->getQuoteIdByMask($cartId),
+            $itemId,
+            $itemQty
+        );
     }
 
     /**
@@ -76,10 +84,7 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
      */
     public function removeItemById($cartId, $itemId)
     {
-        /** @var $quoteIdMask \Magento\Quote\Model\QuoteIdMask */
-        $quoteIdMask = $this->quoteIdMaskFactory->create()->load($cartId, 'masked_id');
-
-        return $this->checkoutManagement->removeItemById($quoteIdMask->getQuoteId(), $itemId);
+        return $this->checkoutManagement->removeItemById($this->getQuoteIdByMask($cartId), $itemId);
     }
 
     /**
@@ -87,10 +92,7 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
      */
     public function getPaymentTotalInformation($cartId)
     {
-        /** @var $quoteIdMask \Magento\Quote\Model\QuoteIdMask */
-        $quoteIdMask = $this->quoteIdMaskFactory->create()->load($cartId, 'masked_id');
-
-        return $this->checkoutManagement->getPaymentTotalInformation($quoteIdMask->getQuoteId());
+        return $this->checkoutManagement->getPaymentTotalInformation($this->getQuoteIdByMask($cartId));
     }
 
     /**
@@ -98,10 +100,10 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
      */
     public function updateGiftWrap($cartId, $isUseGiftWrap)
     {
-        /** @var $quoteIdMask \Magento\Quote\Model\QuoteIdMask */
-        $quoteIdMask = $this->quoteIdMaskFactory->create()->load($cartId, 'masked_id');
-
-        return $this->checkoutManagement->updateGiftWrap($quoteIdMask->getQuoteId(), $isUseGiftWrap);
+        return $this->checkoutManagement->updateGiftWrap(
+            $this->getQuoteIdByMask($cartId),
+            $isUseGiftWrap
+        );
     }
 
     /**
@@ -109,16 +111,12 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
      */
     public function saveCheckoutInformation(
         $cartId,
-        \Magento\Checkout\Api\Data\ShippingInformationInterface $addressInformation,
+        ShippingInformationInterface $addressInformation,
         $customerAttributes = [],
         $additionInformation = []
-    )
-    {
-        /** @var $quoteIdMask \Magento\Quote\Model\QuoteIdMask */
-        $quoteIdMask = $this->quoteIdMaskFactory->create()->load($cartId, 'masked_id');
-
+    ) {
         return $this->checkoutManagement->saveCheckoutInformation(
-            $quoteIdMask->getQuoteId(),
+            $this->getQuoteIdByMask($cartId),
             $addressInformation,
             $customerAttributes,
             $additionInformation
@@ -130,15 +128,15 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
      */
     public function saveEmailToQuote($cartId, $email)
     {
-        /** @var $quoteIdMask \Magento\Quote\Model\QuoteIdMask */
-        $quoteIdMask = $this->quoteIdMaskFactory->create()->load($cartId, 'masked_id');
         /** @var \Magento\Quote\Model\Quote $quote */
-        $quote = $this->cartRepository->getActive($quoteIdMask->getQuoteId());
+        $quote = $this->cartRepository->getActive($this->getQuoteIdByMask($cartId));
         $quote->setCustomerEmail($email);
 
         try {
             $this->cartRepository->save($quote);
         } catch (\Exception $e) {
+            $this->logger->error($e->getMessage(), ['exception' => $e]);
+
             return false;
         }
 
@@ -152,6 +150,26 @@ class GuestCheckoutManagement implements GuestCheckoutManagementInterface
     {
         $this->saveEmailToQuote($cartId, $customerEmail);
 
-        return $this->accountManagement->isEmailAvailable($customerEmail, $websiteId = null);
+        return $this->accountManagement->isEmailAvailable($customerEmail, $websiteId);
+    }
+
+    /**
+     * Resolve a masked guest cart ID to a quote ID.
+     *
+     * @param string $cartId
+     * @return int
+     * @throws NoSuchEntityException
+     */
+    private function getQuoteIdByMask($cartId)
+    {
+        /** @var \Magento\Quote\Model\QuoteIdMask $quoteIdMask */
+        $quoteIdMask = $this->quoteIdMaskFactory->create();
+        $quoteIdMask->getResource()->load($quoteIdMask, $cartId, 'masked_id');
+        $quoteId = (int)$quoteIdMask->getQuoteId();
+        if ($quoteId <= 0) {
+            throw new NoSuchEntityException(__('The cart does not exist.'));
+        }
+
+        return $quoteId;
     }
 }

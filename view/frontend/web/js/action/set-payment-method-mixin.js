@@ -1,16 +1,21 @@
+/**
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
+ */
 define([
-    'uiRegistry',
-    'Magento_Checkout/js/model/quote',
+    'jquery',
     'mage/utils/wrapper',
-    'Magento_CheckoutAgreements/js/model/agreements-assigner'
-], function (registry, quote, wrapper, agreementsAssigner) {
+    'Magepow_OnestepCheckout/js/action/set-payment-method'
+], function ($, wrapper, setPaymentMethodAction) {
     'use strict';
 
-    return function (setPaymentMethodAction) {
-        return wrapper.wrap(setPaymentMethodAction, function (originalAction, messageContainer) {
-            agreementsAssigner(quote.paymentMethod());
-
-            return originalAction(messageContainer);
+    return function (originalSetPaymentMethodAction) {
+        /** Override place-order-mixin for set-payment-information action as they differs only by method signature */
+        return wrapper.wrap(originalSetPaymentMethodAction, function (originalAction, messageContainer) {
+            return setPaymentMethodAction(messageContainer);
         });
     };
 });

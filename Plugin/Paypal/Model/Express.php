@@ -8,16 +8,21 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin\Paypal\Model;
 
 use Magento\Quote\Api\Data\PaymentInterface;
 
+/**
+ * Normalize PayPal Express additional payment data.
+ */
 class Express
 {
     /**
      * @param \Magento\Paypal\Model\Express $express
      * @param \Magento\Framework\DataObject $data
      * @return array
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function beforeAssignData(\Magento\Paypal\Model\Express $express, \Magento\Framework\DataObject $data)
     {

@@ -8,21 +8,27 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Observer;
 
 use Magento\Checkout\Model\Session;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 
+/**
+ * Copy one step checkout fields to the order before submission.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class QuoteSubmitBefore implements ObserverInterface
 {
     /**
-     * @var \Magento\Checkout\Model\Session
+     * @var Session
      */
     protected $checkoutSession;
-    protected $orderComment;
+
     /**
-     * @param \Magento\Checkout\Model\Session $checkoutSession
+     * @param Session $checkoutSession
      * @codeCoverageIgnore
      */
     public function __construct(Session $checkoutSession)
@@ -31,40 +37,30 @@ class QuoteSubmitBefore implements ObserverInterface
     }
 
     /**
-     * @param \Magento\Framework\Event\Observer $observer
+     * Copy one step checkout fields from the session to the order.
+     *
+     * @param Observer $observer
      * @return void
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     * @SuppressWarnings("PHPMD.CyclomaticComplexity")
      */
     public function execute(Observer $observer)
     {
         $order = $observer->getEvent()->getOrder();
         $quote = $observer->getEvent()->getQuote();
-        
+        if (!$order || !$quote) {
+            return;
+        }
+
         $oscData = $this->checkoutSession->getOnestepCheckoutData();
+        if (!is_array($oscData)) {
+            $oscData = [];
+        }
         if (isset($oscData['deliveryComment'])) {
-            $order->setData('onestepcheckout_order_comment', $oscData['deliveryComment']);
+            $order->setData('onestepcheckout_order_comment', (string)$oscData['deliveryComment']);
         }
 
         if (isset($oscData['deliveryTime'])) {
-            $order->setData('onestepcheckout_delivery_time', $oscData['deliveryTime']);
-        }
-        if (isset($oscData['houseSecurityCode'])) {
-            $order->setData('onestepcheckout_order_house_security_code', $oscData['houseSecurityCode']);
-        }
-
-        $address = $quote->getShippingAddress();
-        if ($address->getUsedGiftWrap() && $address->hasData('onestepcheckout_gift_wrap_amount') && $address->getUsedGiftWrap()) {
-            $order->setData('gift_wrap_type', $address->getGiftWrapType())
-                ->setData('onestepcheckout_gift_wrap_amount', $address->getOscGiftWrapAmount())
-                ->setData('base_onestepcheckout_gift_wrap_amount', $address->getBaseOscGiftWrapAmount());
-
-            foreach ($order->getItems() as $item) {
-                $quoteItem = $quote->getItemById($item->getQuoteItemId());
-                if ($quoteItem && $quoteItem->hasData('onestepcheckout_gift_wrap_amount')) {
-                    $item->setData('onestepcheckout_gift_wrap_amount', $quoteItem->getOscGiftWrapAmount())
-                        ->setData('base_onestepcheckout_gift_wrap_amount', $quoteItem->getBaseOscGiftWrapAmount());
-                }
-            }
+            $order->setData('onestepcheckout_delivery_time', (string)$oscData['deliveryTime']);
         }
     }
 }

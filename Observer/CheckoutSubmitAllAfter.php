@@ -1,75 +1,88 @@
 <?php
 /**
- * Copyright © 2020 Codazon, Inc. All rights reserved.
- * See COPYING.txt for license details.
+ * CheckoutSubmitAllAfter
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @Author: magepow<support@magepow.com>
+ * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Observer;
 
-use Magento\Framework\Event\ObserverInterface;
 use Magento\Checkout\Model\Session;
+use Magento\Framework\Event\Observer;
+use Magento\Framework\Event\ObserverInterface;
+use Magento\Sales\Api\Data\OrderStatusHistoryInterfaceFactory;
+use Magento\Sales\Api\OrderStatusHistoryRepositoryInterface;
 
+/**
+ * Add the checkout order comment after order placement.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class CheckoutSubmitAllAfter implements ObserverInterface
 {
     /**
-     * @var \Magento\Sales\Model\Order\Status\HistoryFactory
+     * @var Session
+     */
+    protected $checkoutSession;
+
+    /**
+     * @var OrderStatusHistoryInterfaceFactory
      */
     protected $historyFactory;
 
     /**
-     * @var \Magento\Sales\Model\OrderFactory
+     * @var OrderStatusHistoryRepositoryInterface
      */
-    protected $orderFactory;
+    protected $historyRepository;
 
     /**
-     * @var \Magento\Framework\Json\Helper\Data
+     * @param Session $checkoutSession
+     * @param OrderStatusHistoryInterfaceFactory $historyFactory
+     * @param OrderStatusHistoryRepositoryInterface $historyRepository
      */
-    protected $_jsonHelper;
-
-    /**
-     * @var \Magento\Framework\Filter\FilterManager
-     */
-    protected $_filterManager;
-    /**
-     * @var \Magento\Checkout\Model\Session
-     */
-    protected $checkoutSession;
-    
     public function __construct(
-        \Magento\Framework\Json\Helper\Data $jsonHelper,
-        \Magento\Framework\Filter\FilterManager $filterManager,
-        \Magento\Sales\Model\Order\Status\HistoryFactory $historyFactory,
-        \Magento\Sales\Model\OrderFactory $orderFactory,
-        Session $checkoutSession
+        Session $checkoutSession,
+        OrderStatusHistoryInterfaceFactory $historyFactory,
+        OrderStatusHistoryRepositoryInterface $historyRepository
     ) {
-        $this->_jsonHelper = $jsonHelper;
-        $this->_filterManager = $filterManager;
-        $this->historyFactory = $historyFactory;
-        $this->orderFactory = $orderFactory;
         $this->checkoutSession = $checkoutSession;
+        $this->historyFactory = $historyFactory;
+        $this->historyRepository = $historyRepository;
     }
-    
-    public function execute(\Magento\Framework\Event\Observer $observer)
-    {   
-        $comment = '';
+
+    /**
+     * @param Observer $observer
+     * @return void
+     * @throws \Exception
+     */
+    public function execute(Observer $observer)
+    {
+        $order = $observer->getEvent()->getOrder();
+        if (!$order || !$order->getEntityId()) {
+            return;
+        }
+
         $data = $this->checkoutSession->getOnestepCheckoutData();
-        if (!empty($data['order_comment'])) {
-            $comment = $data['order_comment'];
+        $comment = '';
+        if (is_array($data) && !empty($data['order_comment'])) {
+            $comment = trim((string)$data['order_comment']);
         }
-        $orderId = $observer->getOrder()->getId();
-        if ($orderId && (!empty($comment))) {
-            $order = $observer->getOrder();
-            if ($order->getEntityId()) {
-                $status = $order->getStatus();
-                $history = $this->historyFactory->create();
-                $history->setComment($comment);
-                $history->setParentId($orderId);
-                $history->setIsVisibleOnFront(1);
-                $history->setIsCustomerNotified(0);
-                $history->setEntityName('order');
-                $history->setStatus($status);
-                $history->save();
-            }
+
+        if ($comment !== '') {
+            $history = $this->historyFactory->create();
+            $history->setComment($comment);
+            $history->setParentId($order->getEntityId());
+            $history->setIsVisibleOnFront(1);
+            $history->setIsCustomerNotified(0);
+            $history->setEntityName('order');
+            $history->setStatus($order->getStatus());
+            $this->historyRepository->save($history);
         }
-        
+
+        $this->checkoutSession->unsOnestepCheckoutData();
     }
 }

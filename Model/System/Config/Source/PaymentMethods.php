@@ -8,6 +8,7 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model\System\Config\Source;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
@@ -16,18 +17,17 @@ use Magento\Payment\Model\Method\Factory;
 use Magento\Store\Model\ScopeInterface;
 use Magepow\OnestepCheckout\Helper\Data;
 
-
 class PaymentMethods implements ArrayInterface
 {
     /**
-     * @type \Magento\Framework\App\Config\ScopeConfigInterface
+     * @var ScopeConfigInterface
      */
-    protected $_scopeConfig;
+    protected $scopeConfig;
 
     /**
-     * @type \Magento\Payment\Model\Method\Factory
+     * @var Factory
      */
-    protected $_paymentMethodFactory;
+    protected $paymentMethodFactory;
 
     /**
      * @var Data
@@ -35,7 +35,6 @@ class PaymentMethods implements ArrayInterface
     protected $dataHelper;
 
     /**
-     * PaymentMethods constructor.
      * @param ScopeConfigInterface $scopeConfig
      * @param Factory $paymentMethodFactory
      * @param Data $dataHelper
@@ -44,11 +43,10 @@ class PaymentMethods implements ArrayInterface
         ScopeConfigInterface $scopeConfig,
         Factory $paymentMethodFactory,
         Data $dataHelper
-    )
-    {
-        $this->_scopeConfig          = $scopeConfig;
-        $this->_paymentMethodFactory = $paymentMethodFactory;
-        $this->dataHelper            = $dataHelper;
+    ) {
+        $this->scopeConfig = $scopeConfig;
+        $this->paymentMethodFactory = $paymentMethodFactory;
+        $this->dataHelper = $dataHelper;
     }
 
     /**
@@ -60,7 +58,7 @@ class PaymentMethods implements ArrayInterface
 
         $payments = $this->getActiveMethods();
         foreach ($payments as $paymentCode => $paymentModel) {
-            $options[$paymentCode] = [
+            $options[] = [
                 'label' => $paymentModel->getTitle(),
                 'value' => $paymentCode
             ];
@@ -70,30 +68,31 @@ class PaymentMethods implements ArrayInterface
     }
 
     /**
-     * Get all active payment method
+     * Get all active payment methods.
      *
      * @return array
      */
     public function getActiveMethods()
     {
-        $methods       = [];
-        $paymentConfig = $this->_scopeConfig->getValue('payment', ScopeInterface::SCOPE_STORE, null);
-        if ($this->dataHelper->isEnabledMultiSafepay()) {
+        $methods = [];
+        $paymentConfig = $this->scopeConfig->getValue('payment', ScopeInterface::SCOPE_STORE, null);
+        if (!$this->dataHelper->isEnabledMultiSafepay()) {
+            $paymentConfig = is_array($paymentConfig) ? $paymentConfig : [];
+        } else {
+            $gatewayConfig = $this->scopeConfig->getValue('gateways', ScopeInterface::SCOPE_STORE, null);
             $paymentConfig = array_merge(
-                $this->_scopeConfig->getValue('payment', ScopeInterface::SCOPE_STORE, null),
-                $this->_scopeConfig->getValue('gateways', ScopeInterface::SCOPE_STORE, null)
+                is_array($paymentConfig) ? $paymentConfig : [],
+                is_array($gatewayConfig) ? $gatewayConfig : []
             );
         }
 
         foreach ($paymentConfig as $code => $data) {
             if (isset($data['active'], $data['model']) && (bool)$data['active']) {
                 try {
-                    $methodModel = $this->_paymentMethodFactory->create($data['model']);
-                    if (is_object($methodModel)) {
-                        $methodModel->setStore(null);
-                        if ($methodModel->getConfigData('active', null)) {
-                            $methods[$code] = $methodModel;
-                        }
+                    $methodModel = $this->paymentMethodFactory->create($data['model']);
+                    $methodModel->setStore(0);
+                    if ($methodModel->getConfigData('active', null)) {
+                        $methods[$code] = $methodModel;
                     }
                 } catch (\Exception $e) {
                     continue;

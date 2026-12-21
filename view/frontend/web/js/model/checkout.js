@@ -1,11 +1,10 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
-
 define(
     [
         'ko',
@@ -39,32 +38,44 @@ define(
             saveShippingInformation: function () {
                 var payload,
                     addressInformation = {},
-                    additionInformation = OneStepCheckoutData.getData();
-                if (window.checkoutConfig.mageConfig.giftMessageOptions.isOrderLevelGiftOptionsEnabled) {
+                    additionInformation = OneStepCheckoutData.getData(),
+                    billingAddress = quote.billingAddress(),
+                    shippingMethod = quote.shippingMethod(),
+                    customAttributes = {};
+
+                if (!additionInformation) {
+                    additionInformation = {};
+                }
+
+                if (window.checkoutConfig && window.checkoutConfig.mageConfig &&
+                    window.checkoutConfig.mageConfig.giftMessageOptions &&
+                    window.checkoutConfig.mageConfig.giftMessageOptions.isOrderLevelGiftOptionsEnabled
+                ) {
                     additionInformation.giftMessage = this.saveGiftMessage();
                 }
-                if (!quote.billingAddress()) {
+
+                if (!billingAddress) {
                     selectBillingAddressAction(quote.shippingAddress());
+                    billingAddress = quote.billingAddress();
                 }
 
                 if (!quote.isVirtual()) {
                     addressInformation = {
                         shipping_address: quote.shippingAddress(),
-                        billing_address: quote.billingAddress(),
-                        shipping_method_code: quote.shippingMethod().method_code,
-                        shipping_carrier_code: quote.shippingMethod().carrier_code
+                        billing_address: billingAddress,
+                        shipping_method_code: shippingMethod ? shippingMethod.method_code : null,
+                        shipping_carrier_code: shippingMethod ? shippingMethod.carrier_code : null
                     };
                 } else if ($.isEmptyObject(additionInformation)) {
                     return $.Deferred().resolve();
                 }
 
-                var customAttributes = {};
-                if (_.isObject(quote.billingAddress().customAttributes)) {
-                    _.each(quote.billingAddress().customAttributes, function (attribute, key) {
+                if (billingAddress && _.isObject(billingAddress.customAttributes)) {
+                    _.each(billingAddress.customAttributes, function (attribute, key) {
                         if (_.isObject(attribute)) {
-                            customAttributes[attribute.attribute_code] = attribute.value
+                            customAttributes[attribute.attribute_code] = attribute.value;
                         } else if (_.isString(attribute)) {
-                            customAttributes[key] = attribute
+                            customAttributes[key] = attribute;
                         }
                     });
                 }
@@ -92,10 +103,14 @@ define(
             },
             saveGiftMessage: function () {
                 var giftMessage = {};
-                if (!$("#onestepcheckout-gift-message").is(":checked")) $('.gift-options-content').find('input:text,textarea').val('');
-                giftMessage.sender = $("#gift-message-whole-from").val();
-                giftMessage.recipient = $("#gift-message-whole-to").val();
-                giftMessage.message = $("#gift-message-whole-message").val();
+
+                if (!$('#onestepcheckout-gift-message').is(':checked')) {
+                    $('.gift-options-content').find('input:text,textarea').val('');
+                }
+                giftMessage.sender = $('#gift-message-whole-from').val();
+                giftMessage.recipient = $('#gift-message-whole-to').val();
+                giftMessage.message = $('#gift-message-whole-message').val();
+
                 return JSON.stringify(giftMessage);
             }
         };

@@ -1,14 +1,14 @@
 
 <!-- ko if: isActive() -->
 <div class="gift-message field choice">
-    <input type="checkbox" name="onestepcheckout-gift-message" data-bind="attr: {id: 'onestepcheckout-gift-message'}, click: $data.toggleFormBlockVisibility.bind($data),checked: isUseGiftMessage()" />
+    <input type="checkbox" name="onestepcheckout-gift-message" data-bind="attr: {id: 'onestepcheckout-gift-message'}, click: $data.toggleFormBlockVisibility.bind($data),checked: isUseGiftMessage()">
     <label data-bind="attr: {for: 'onestepcheckout-gift-message'}">
         <span data-bind="i18n: 'Gift Message'"></span>
     </label>
     <div class="gift-options-content" data-bind="visible: formBlockVisibility() || resultBlockVisibility()">
         <div class="fieldset">
             <div class="field field-from">
-                <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
+                <!-- ko ifnot: (window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isUsedMaterialDesign) -->
                 <label for="gift-message-whole-from" class="label">
                     <span data-bind="i18n: 'From:'"></span>
                 </label>
@@ -19,7 +19,7 @@
                            id="gift-message-whole-from"
                            class="input-text"
                            data-bind="value: getObservable('sender')" required>
-                    <!-- ko if: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
+                    <!-- ko if: (window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isUsedMaterialDesign) -->
                     <label for="gift-message-whole-from" class="label">
                         <span data-bind="i18n: 'From:'"></span>
                     </label>
@@ -28,7 +28,7 @@
                 </div>
             </div>
             <div class="field field-to">
-                <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
+                <!-- ko ifnot: (window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isUsedMaterialDesign) -->
                     <label for="gift-message-whole-to" class="label">
                         <span data-bind="i18n: 'To:'"></span>
                     </label>
@@ -38,7 +38,7 @@
                            id="gift-message-whole-to"
                            class="input-text"
                            data-bind="value: getObservable('recipient')" required>
-                    <!-- ko if: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
+                    <!-- ko if: (window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isUsedMaterialDesign) -->
                     <label for="gift-message-whole-to" class="label">
                         <span data-bind="i18n: 'To:'"></span>
                     </label>
@@ -46,7 +46,7 @@
                 </div>
             </div>
             <div class="field text">
-                <!-- ko ifnot: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
+                <!-- ko ifnot: (window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isUsedMaterialDesign) -->
                 <label for="gift-message-whole-message" class="label">
                     <span data-bind="i18n: 'Message:'"></span>
                 </label>
@@ -57,7 +57,7 @@
                               data-bind="value: getObservable('message')"></textarea>
                 </div>
                 <!-- /ko -->
-                <!-- ko if: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
+                <!-- ko if: (window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isUsedMaterialDesign) -->
                 <div class="control">
                     <textarea id="gift-message-whole-message"
                               class="input-text material"

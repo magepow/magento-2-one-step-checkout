@@ -1,16 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 /**
- * config
- *
- * @copyright Copyright © 2020 Magepow. All rights reserved.
- * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * Copyright © 2020 Magepow. All rights reserved.
+ * See LICENSE for license details.
  */
 -->
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
         <magepow_onestepcheckout>
             <general>
@@ -19,8 +15,11 @@
                 <description> </description>
                 <allow_guest_checkout>1</allow_guest_checkout>
                 <show_billing_address>1</show_billing_address>
-                <auto_detect_address> </auto_detect_address>
-                <google_api_key>AIzaSyDorkShHO1xhw2zbjz-OZdSKP-xQ65AS0</google_api_key>
+                <default_shipping_method/>
+                <default_payment_method/>
+                <auto_detect_address/>
+                <google_api_key/>
+                <google_specific_country/>
             </general>
             <display_configuration>
                 <display_foothead>0</display_foothead>
@@ -35,15 +34,17 @@
                 <enabled_date>1</enabled_date>
                 <enabled_comments>1</enabled_comments>
                 <enabled_order_comments>1</enabled_order_comments>
+                <delivery_time_format>dd/mm/yy</delivery_time_format>
+                <delivery_time_off/>
                 <show_toc>1</show_toc>
             </display_configuration>
-
             <design_configuration>
                 <page_design>default</page_design>
                 <heading_background>#ffffff</heading_background>
                 <heading_text>#333333</heading_text>
                 <place_order_button>#1979c3</place_order_button>
                 <place_order_color>#ffffff</place_order_color>
+                <custom_css/>
             </design_configuration>
             <geoip_configuration>
                 <enable_geoip>0</enable_geoip>

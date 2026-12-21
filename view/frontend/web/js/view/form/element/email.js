@@ -1,9 +1,9 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
 define([
     'jquery',
@@ -18,13 +18,28 @@ define([
     'mage/url',
     'rjsResolver',
     'mage/validation'
-], function ($, ko, Component, customer, OneStepCheckoutData, additionalValidators, checkEmailAvailability, checkoutData, quote, urlBuilder, resolver) {
+], function (
+    $,
+    ko,
+    Component,
+    customer,
+    OneStepCheckoutData,
+    additionalValidators,
+    checkEmailAvailability,
+    checkoutData,
+    quote,
+    urlBuilder,
+    resolver
+) {
     'use strict';
 
-    var cacheKey = 'form_register_chechbox',
-        allowGuestCheckout = window.checkoutConfig.mageConfig.allowGuestCheckout,
-        passwordMinLength = window.checkoutConfig.mageConfig.register.dataPasswordMinLength,
-        passwordMinCharacter = window.checkoutConfig.mageConfig.register.dataPasswordMinCharacterSets,
+    var checkoutConfig = window.checkoutConfig || {},
+        mageConfig = checkoutConfig.mageConfig || {},
+        registerConfig = mageConfig.register || {},
+        cacheKey = 'form_register_chechbox',
+        allowGuestCheckout = mageConfig.allowGuestCheckout,
+        passwordMinLength = registerConfig.dataPasswordMinLength || 8,
+        passwordMinCharacter = registerConfig.dataPasswordMinCharacterSets || 3,
         customerEmailElement = '.form-login #customer-email';
 
     if (!customer.isLoggedIn() && !allowGuestCheckout) {
@@ -74,6 +89,7 @@ define([
          */
         checkEmailAvailability: function () {
             var self = this;
+
             this.validateRequest();
             this.isLoading(true);
             this.checkRequest = checkEmailAvailability(this.email());
@@ -86,7 +102,6 @@ define([
             });
         },
 
-  
         validateEmail: function (focused) {
             var loginFormSelector = 'form[data-role=email-with-possible-login]',
                 usernameSelector = loginFormSelector + ' input[name=username]',
@@ -100,10 +115,16 @@ define([
             }
 
             validator = loginForm.validate();
+
             return validator;
         },
 
         validate: function (type) {
+            var selector,
+                passwordSelector,
+                password,
+                confirm,
+                result;
 
             if (customer.isLoggedIn() || !this.isRegisterVisible() || this.isPasswordVisible()) {
                 OneStepCheckoutData.setData('register', false);
@@ -111,18 +132,17 @@ define([
             }
 
             if (typeof type !== 'undefined') {
-                var selector = $('#onestepcheckout-' + type);
-
+                selector = $('#onestepcheckout-' + type);
                 selector.parents('form').validation();
             }
 
-            var passwordSelector = $('#onestepcheckout-password');
+            passwordSelector = $('#onestepcheckout-password');
             passwordSelector.parents('form').validation();
 
-            var password = !!passwordSelector.valid();
-            var confirm = !!$('#onestepcheckout-password-confirmation').valid();
+            password = !!passwordSelector.valid();
+            confirm = !!$('#onestepcheckout-password-confirmation').valid();
 
-            var result = password && confirm;
+            result = password && confirm;
             if (result) {
                 OneStepCheckoutData.setData('register', true);
                 OneStepCheckoutData.setData('password', passwordSelector.val());
@@ -133,13 +153,16 @@ define([
             }
 
             return result;
-
         },
 
-        /** Move label element when input has value */
+        /**
+         * Move label element when input has value.
+         */
         hasValue: function () {
-            if (window.checkoutConfig.mageConfig.isUsedMaterialDesign) {
-                $(customerEmailElement).val() ? $(customerEmailElement).addClass('active') : $(customerEmailElement).removeClass('active');
+            if (mageConfig.isUsedMaterialDesign) {
+                $(customerEmailElement).val() ?
+                    $(customerEmailElement).addClass('active') :
+                    $(customerEmailElement).removeClass('active');
             }
         }
     });

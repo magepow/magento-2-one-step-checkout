@@ -1,15 +1,19 @@
 <?php
 /**
- * @var $block Magento\Framework\View\Element\AbstractBlock
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @var \Magento\Framework\View\Element\AbstractBlock $block
+ * @var \Magento\Framework\Escaper $escaper
  */
 ?>
 <?php if ($block->getChildHtml()): ?>
     <div class="block block-order-additional-view">
         <div class="block-title">
-            <strong><?php echo __('Additional Information') ?></strong>
+            <strong><?= $escaper->escapeHtml((string)__('Additional Information')) ?></strong>
         </div>
         <div class="block-content">
-            <?php echo $block->getChildHtml() ?>
+            <?= /* @noEscape */ $block->getChildHtml() ?>
         </div>
     </div>
 <?php endif; ?>

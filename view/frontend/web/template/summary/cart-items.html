@@ -1,6 +1,6 @@
 
 <div class="block items-in-cart" data-bind="mageInit: {'collapsible':{'openedState': 'active', 'active': true}}">
-    <div class="title" data-role="title" data-bind="visible: window.checkoutConfig.mageConfig.isShowItemListToggle">
+    <div class="title" data-role="title" data-bind="visible: window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isShowItemListToggle">
         <strong role="heading">
             <span data-bind="text: getItems().length"></span>
             <!-- ko if: getItems().length == 1 -->

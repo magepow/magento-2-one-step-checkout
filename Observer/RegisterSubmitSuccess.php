@@ -8,6 +8,7 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Observer;
 
@@ -16,15 +17,17 @@ use Magento\Customer\Api\AccountManagementInterface;
 use Magento\Customer\Model\AccountManagement;
 use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Customer\Model\Url;
-use Magento\Framework\App\ObjectManager;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\Message\ManagerInterface;
-use Magento\Framework\Stdlib\Cookie\CookieMetadataFactory;
-use Magento\Framework\Stdlib\Cookie\PhpCookieManager;
 use Magento\Newsletter\Model\SubscriberFactory;
 use Magento\Sales\Model\Order\CustomerManagement;
 
+/**
+ * Create the customer account, login and newsletter subscription after order placement.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class RegisterSubmitSuccess implements ObserverInterface
 {
     /**
@@ -92,26 +95,31 @@ class RegisterSubmitSuccess implements ObserverInterface
 
     /**
      * @param Observer $observer
+     * @return void
      * @throws \Magento\Framework\Exception\LocalizedException
+     * @SuppressWarnings("PHPMD.CyclomaticComplexity")
      */
     public function execute(Observer $observer)
     {
-        /** @type \Magento\Quote\Model\Quote $quote $quote */
+        /** @var \Magento\Quote\Model\Quote $quote */
         $quote = $observer->getEvent()->getQuote();
         $order = $observer->getEvent()->getOrder();
 
         $data = $this->checkoutSession->getData();
-        if (isset($data['register']) && $data['register']
-            && isset($data['password']) && $data['password']
-        ) {
+        if (!is_array($data)) {
+            $data = [];
+        }
+        $oscData = $this->checkoutSession->getOnestepCheckoutData();
+        if (is_array($oscData)) {
+            $data = array_merge($data, $oscData);
+        }
+        if (!empty($data['register']) && !empty($data['password']) && $order && $order->getId()) {
             $customer = $this->customerManagement->create($order->getId());
 
             /* Set customer Id for address */
             if ($customer->getId()) {
                 $quote->getBillingAddress()->setCustomerId($customer->getId());
-                if ($shippingAddress = $quote->getShippingAddress()) {
-                    $shippingAddress->setCustomerId($customer->getId());
-                }
+                $quote->getShippingAddress()->setCustomerId($customer->getId());
             }
 
             if ($customer->getId() &&
@@ -126,12 +134,12 @@ class RegisterSubmitSuccess implements ObserverInterface
                     )
                 // @codingStandardsIgnoreEnd
                 );
-            } else {
+            } elseif ($customer->getId()) {
                 $this->_customerSession->loginById($customer->getId());
             }
         }
 
-        if (isset($data['is_subscribed']) && $data['is_subscribed']) {
+        if (!empty($data['is_subscribed'])) {
             if (!$this->_customerSession->isLoggedIn()) {
                 $subscribedEmail = $quote->getBillingAddress()->getEmail();
             } else {
@@ -139,34 +147,18 @@ class RegisterSubmitSuccess implements ObserverInterface
                 $subscribedEmail = $customer->getEmail();
             }
 
-            try {
-                $this->subscriberFactory->create()
-                    ->subscribe($subscribedEmail);
-            } catch (\Exception $e) {
-                $this->messageManager->addErrorMessage(__('There is an error while subscribing for newsletter.'));
+            if ($subscribedEmail) {
+                try {
+                    $this->subscriberFactory->create()
+                        ->subscribe($subscribedEmail);
+                } catch (\Exception $e) {
+                    $this->messageManager->addErrorMessage(__('There is an error while subscribing for newsletter.'));
+                }
             }
         }
 
-        $this->checkoutSession->unsData();
-    }
-
-    /**
-     * Retrieve cookie manager
-     *
-     * @return \Magento\Framework\Stdlib\Cookie\PhpCookieManager
-     */
-    private function getCookieManager()
-    {
-        return ObjectManager::getInstance()->get(PhpCookieManager::class);
-    }
-
-    /**
-     * Retrieve cookie metadata factory
-     *
-     * @return \Magento\Framework\Stdlib\Cookie\CookieMetadataFactory
-     */
-    private function getCookieMetadataFactory()
-    {
-        return ObjectManager::getInstance()->get(CookieMetadataFactory::class);
+        $this->checkoutSession->unsRegister();
+        $this->checkoutSession->unsPassword();
+        $this->checkoutSession->unsIsSubscribed();
     }
 }

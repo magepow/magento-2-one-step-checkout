@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © 2020 Magepow. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="sales_order" resource="sales" comment="Sales Flat Order">
+        <column xsi:type="text" name="onestepcheckout_order_comment" nullable="true"
+                comment="Onestepcheckout Order Comment"/>
+        <column xsi:type="text" name="onestepcheckout_delivery_time" nullable="true"
+                comment="Onestepcheckout Delivery Time"/>
+    </table>
+</schema>

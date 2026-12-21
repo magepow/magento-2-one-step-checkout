@@ -1,23 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 /**
- * section
- *
- * @copyright Copyright © 2020 Magepow. All rights reserved.
- * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * Copyright © 2020 Magepow. All rights reserved.
+ * See LICENSE for license details.
  */
 -->
-
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Customer:etc/sections.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Customer:etc/sections.xsd">
     <action name="customer/ajax/login">
         <section name="checkout-data"/>
         <section name="cart"/>
         <section name="customer"/>
     </action>
-    <action name="onestepchekout/customer_ajax/register">
+    <action name="onestepcheckout/customer_ajax/register">
         <section name="checkout-data"/>
         <section name="cart"/>
         <section name="customer"/>

@@ -1,9 +1,9 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
 define([
     'jquery',
@@ -12,19 +12,22 @@ define([
 ], function ($, Class, registry) {
     'use strict';
 
-    var specificCountry = window.checkoutConfig.mageConfig.autocomplete.google_default_country,
-        elementFields = ['street', 'country_id', 'city', 'region', 'region_id', 'region_id_input', 'postcode'];
-    var componentForm = {
-        street_number: 'short_name',
-        route: 'long_name',
-        neighborhood: 'long_name',
-        administrative_area_level_2: 'short_name',
-        locality: 'long_name',
-        administrative_area_level_1: 'long_name',
-        country: 'short_name',
-        postal_code: 'short_name'
-    };
-    var isUsedMaterialDesign = window.checkoutConfig.mageConfig.isUsedMaterialDesign;
+    var checkoutConfig = window.checkoutConfig || {},
+        mageConfig = checkoutConfig.mageConfig || {},
+        autocompleteConfig = mageConfig.autocomplete || {},
+        specificCountry = autocompleteConfig.google_default_country,
+        elementFields = ['street', 'country_id', 'city', 'region', 'region_id', 'region_id_input', 'postcode'],
+        componentForm = {
+            street_number: 'short_name',
+            route: 'long_name',
+            neighborhood: 'long_name',
+            administrative_area_level_2: 'short_name',
+            locality: 'long_name',
+            administrative_area_level_1: 'long_name',
+            country: 'short_name',
+            postal_code: 'short_name'
+        },
+        isUsedMaterialDesign = mageConfig.isUsedMaterialDesign;
 
     return Class.extend({
         initialize: function (fieldsetName) {
@@ -35,6 +38,7 @@ define([
 
             return this;
         },
+
         initAddressElements: function (fieldsetName) {
             var self = this;
 
@@ -42,9 +46,14 @@ define([
 
             $.each(elementFields, function (index, field) {
                 var fieldElement = registry.async(fieldsetName + '.' + field)();
-                if (field == 'street') {
+
+                if (!fieldElement) {
+                    return;
+                }
+
+                if (field === 'street' && typeof fieldElement.elems === 'function') {
                     $.each(fieldElement.elems(), function (key, elem) {
-                        if (key == 0) {
+                        if (key === 0) {
                             fieldElement = elem;
                             self.inputSelector = document.getElementById(elem.uid);
                             self.geolocateSelector = $('#' + elem.uid + '-geolocation');
@@ -59,11 +68,17 @@ define([
 
             return this;
         },
+
         initAutoComplete: function () {
-            if (this.inputSelector) {
+            if (this.inputSelector &&
+                typeof google !== 'undefined' &&
+                google.maps &&
+                google.maps.places
+            ) {
                 var options = {
                     types: ['geocode']
                 };
+
                 if (specificCountry) {
                     options.componentRestrictions = {country: specificCountry};
                 }
@@ -82,6 +97,7 @@ define([
 
             return this;
         },
+
         placeChangedListener: function () {
             var place = this.autoComplete.getPlace();
 
@@ -89,36 +105,38 @@ define([
         },
 
         unserializeAddress: function (place) {
-            var responseComponents = this.initResponseComponents();
+            var responseComponents = this.initResponseComponents(),
+                addressComponents = place && place.address_components ? place.address_components : [];
 
-            for (var i = 0; i < place.address_components.length; i++) {
-                var addressType = place.address_components[i].types[0];
+            for (var i = 0; i < addressComponents.length; i++) {
+                var addressType = addressComponents[i].types[0];
+
                 if (componentForm.hasOwnProperty(addressType)) {
-                    var addressValue = place.address_components[i][componentForm[addressType]];
+                    var addressValue = addressComponents[i][componentForm[addressType]];
 
                     if ($.inArray(addressType, ['street_number', 'route', 'administrative_area_level_2']) !== -1) {
-                        if (responseComponents.street != '') {
+                        if (responseComponents.street !== '') {
                             responseComponents.street += ', ';
                         }
                         responseComponents.street += addressValue;
                     }
-                    if (addressType == 'locality') {
+                    if (addressType === 'locality') {
                         responseComponents.city = addressValue;
                     }
-                    if (addressType == 'administrative_area_level_1') {
+                    if (addressType === 'administrative_area_level_1') {
                         responseComponents.region = addressValue;
                         responseComponents.region_id = addressValue;
                         responseComponents.region_id_input = addressValue;
                     }
-                    if (addressType == 'country') {
+                    if (addressType === 'country') {
                         responseComponents.country_id = addressValue;
                     }
-                    if (addressType == 'postal_code') {
+                    if (addressType === 'postal_code') {
                         responseComponents.postcode = addressValue;
                     }
                 }
             }
-            if (place.hasOwnProperty('name')) {
+            if (place && place.hasOwnProperty('name')) {
                 responseComponents.street = place.name;
             }
 
@@ -127,18 +145,19 @@ define([
 
         fillInAddress: function (components) {
             var self = this;
+
             $.each(this.addressElements, function (index, element) {
                 if (element.visible() && components.hasOwnProperty(index)) {
-                    if (index == 'region_id') {
+                    if (index === 'region_id') {
                         $.each(element.options(), function (key, option) {
-                            if (components[index] == option.label) {
+                            if (components[index] === option.label) {
                                 element.value(option.value);
                                 return false;
                             }
                         });
                     } else {
                         element.value(components[index]);
-                        if (index == 'street') {
+                        if (index === 'street' && self.inputSelector) {
                             self.inputSelector.value = components[index];
                         }
                     }
@@ -149,16 +168,17 @@ define([
         geolocate: function () {
             var self = this;
 
-            if (navigator.geolocation) {
+            if (navigator.geolocation && this.autoComplete) {
                 navigator.geolocation.getCurrentPosition(function (position) {
                     var geolocation = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
-                    var circle = new google.maps.Circle({
-                        center: geolocation,
-                        radius: position.coords.accuracy
-                    });
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        },
+                        circle = new google.maps.Circle({
+                            center: geolocation,
+                            radius: position.coords.accuracy
+                        });
+
                     self.autoComplete.setBounds(circle.getBounds());
                 });
             }
@@ -166,15 +186,15 @@ define([
 
         getCurrentLocation: function () {
             var self = this;
-            if (navigator.geolocation) {
+
+            if (navigator.geolocation && typeof google !== 'undefined' && google.maps) {
                 navigator.geolocation.getCurrentPosition(function (position) {
-                    var geocoder = new google.maps.Geocoder();
-                    var location = new google.maps.LatLng(position.coords.latitude, position.coords.longitude);
-                    geocoder.geocode({'latLng': location}, function (results, status) {
-                        if (status == google.maps.GeocoderStatus.OK) {
+                    var geocoder = new google.maps.Geocoder(),
+                        location = new google.maps.LatLng(position.coords.latitude, position.coords.longitude);
+
+                    geocoder.geocode({'location': location}, function (results, status) {
+                        if (status === google.maps.GeocoderStatus.OK && results.length) {
                             self.unserializeAddress(results[0]);
-                        } else {
-                            return false;
                         }
                     });
                 });

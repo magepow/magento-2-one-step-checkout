@@ -8,34 +8,45 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin\Quote;
 
+use Magepow\OnestepCheckout\Model\CheckoutRegister;
 use Magento\Quote\Model\Quote as QuoteEntity;
+use Magento\Quote\Model\QuoteManagement as CoreQuoteManagement;
 
+/**
+ * Prepare new customer registration during quote submission.
+ */
 class QuoteManagement
 {
     /**
-     * @var \Magepow\OnestepCheckout\Model\CheckoutRegister
+     * @var CheckoutRegister
      */
     protected $checkoutRegister;
 
     /**
      * QuoteManagement constructor.
-     * @param \Magepow\OnestepCheckout\Model\CheckoutRegister $checkoutRegister
+     *
+     * @param CheckoutRegister $checkoutRegister
      */
-    public function __construct(\Magepow\OnestepCheckout\Model\CheckoutRegister $checkoutRegister)
+    public function __construct(CheckoutRegister $checkoutRegister)
     {
         $this->checkoutRegister = $checkoutRegister;
     }
 
     /**
-     * @param \Magento\Quote\Model\QuoteManagement $subject
+     * @param CoreQuoteManagement $subject
      * @param QuoteEntity $quote
      * @param array $orderData
      * @return array
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
-    public function beforeSubmit(\Magento\Quote\Model\QuoteManagement $subject, QuoteEntity $quote, $orderData = [])
-    {
+    public function beforeSubmit(
+        CoreQuoteManagement $subject,
+        QuoteEntity $quote,
+        $orderData = []
+    ) {
         $this->checkoutRegister->checkRegisterNewCustomer();
 
         return [$quote, $orderData];

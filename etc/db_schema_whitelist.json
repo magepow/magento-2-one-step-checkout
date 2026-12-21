@@ -1,0 +1,8 @@
+{
+    "sales_order": {
+        "column": {
+            "onestepcheckout_order_comment": true,
+            "onestepcheckout_delivery_time": true
+        }
+    }
+}

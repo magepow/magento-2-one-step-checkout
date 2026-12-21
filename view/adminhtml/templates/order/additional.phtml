@@ -1,18 +1,19 @@
-
 <?php
 /**
- * @var $block \Magento\Backend\Block\Dashboard\Grids\Interceptor
-*/
-
-/** @var Magento\Backend\Block\Template $block */
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @var \Magento\Backend\Block\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
 ?>
 <?php if ($html = $block->getChildHtml()): ?>
     <section class="admin__page-section order-onestepcheckout-additional">
         <div class="admin__page-section-title">
-            <strong class="title"><?php echo __('Additional Content') ?></strong>
+            <strong class="title"><?= $escaper->escapeHtml((string)__('Additional Content')) ?></strong>
         </div>
         <div class="admin__page-section-content">
-            <?php echo $html ?>
+            <?= /* @noEscape */ $html ?>
         </div>
     </section>
 <?php endif ?>

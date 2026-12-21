@@ -9,7 +9,7 @@
         <div class="step-title" data-role="title">
             <span class="number">2</span>
 <!--            <i class="fa fa-truck"></i>-->
-            <!-- ko if: window.checkoutConfig.mageConfig.isUsedMaterialDesign -->
+            <!-- ko if: (window.checkoutConfig && window.checkoutConfig.mageConfig && window.checkoutConfig.mageConfig.isUsedMaterialDesign) -->
                 <span class="fa-stack fa-2x">
                     <i class="fa fa-circle fa-stack-2x"></i>
                     <strong class="fa-stack-1x fa-stack-text fa-inverse">2</strong>
@@ -53,7 +53,7 @@
                                                     'value' : method.carrier_code + '_' + method.method_code,
                                                     'id': 's_method_' + method.method_code,
                                                     'aria-labelledby': 'label_method_' + method.method_code + '_' + method.carrier_code + ' ' + 'label_carrier_' + method.method_code + '_' + method.carrier_code
-                                                 }" />
+                                                 }">
                                 <label></label>
                                 <!-- /ko -->
                                 <!--ko ifnot: ($parent.rates().length == 1)-->
@@ -65,7 +65,7 @@
                                                     'id': 's_method_' + method.carrier_code + '_' + method.method_code,
                                                     'aria-labelledby': 'label_method_' + method.method_code + '_' + method.carrier_code + ' ' + 'label_carrier_' + method.method_code + '_' + method.carrier_code
                                                 }"
-                                       class="radio"/>
+                                       class="radio">
                                 <label></label>
                                 <!--/ko-->
                                 <!-- /ko -->
@@ -96,7 +96,7 @@
                                     <div data-bind="text: method.error_message"></div>
                                 </div>
                                 <span class="no-display">
-                                    <input type="radio" data-bind="attr: {'value' : method.method_code, 'id': 's_method_' + method.method_code}"/>
+                                    <input type="radio" data-bind="attr: {'value' : method.method_code, 'id': 's_method_' + method.method_code}">
                                 </span>
                             </td>
                         </tr>

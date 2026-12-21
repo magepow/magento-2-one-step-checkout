@@ -1,9 +1,9 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
 define(
     [
@@ -49,27 +49,31 @@ define(
         'use strict';
 
         var observedElements = [],
-            canShowBillingAddress = window.checkoutConfig.mageConfig.showBillingAddress;
+            checkoutConfig = window.checkoutConfig || {},
+            mageConfig = checkoutConfig.mageConfig || {},
+            canShowBillingAddress = mageConfig.showBillingAddress;
+
         return Component.extend({
             defaults: {
                 template: 'Magepow_OnestepCheckout/address/billing/form',
                 actionsTemplate: 'Magepow_OnestepCheckout/address/billing/actions',
-                 formTemplate: 'Magepow_OnestepCheckout/address/billing/form',
-                 detailsTemplate: 'Magepow_OnestepCheckout/address/billing/details',
-                 links: {
-                     isAddressFormVisible: '${$.billingAddressListProvider}:isNewAddressSelected'
-                 }
+                formTemplate: 'Magepow_OnestepCheckout/address/billing/form',
+                detailsTemplate: 'Magepow_OnestepCheckout/address/billing/details',
+                links: {
+                    isAddressFormVisible: '${$.billingAddressListProvider}:isNewAddressSelected'
+                }
             },
             isCustomerLoggedIn: customer.isLoggedIn,
             quoteIsVirtual: quote.isVirtual(),
             isAddressSameAsShipping: ko.observable(true),
-            isAddressSameAsShipping: ko.observableArray(["billingAddress"]),
 
             canUseShippingAddress: ko.computed(function () {
-                return !quote.isVirtual() && quote.shippingAddress() &&
-                    quote.shippingAddress().canUseForBilling() && canShowBillingAddress;
+                var shippingAddress = quote.shippingAddress();
+
+                return !quote.isVirtual() && shippingAddress &&
+                    typeof shippingAddress.canUseForBilling === 'function' &&
+                    shippingAddress.canUseForBilling() && canShowBillingAddress;
             }),
-            
 
             /**
              * @return {exports}
@@ -79,7 +83,7 @@ define(
 
                 this._super();
                 this.observe({
-                    isAddressSameAsShipping: true,
+                    isAddressSameAsShipping: true
                 });
 
                 this.initFields();
@@ -95,13 +99,13 @@ define(
                             $.extend({}, checkoutProvider.get('billingAddress'), billingAddressData)
                         );
                     }
-                    checkoutProvider.on('billingAddress', function (billingAddressData) {
-                        checkoutData.setBillingAddressFromData(billingAddressData);
+                    checkoutProvider.on('billingAddress', function (billingAddressFormData) {
+                        checkoutData.setBillingAddressFromData(billingAddressFormData);
                     });
                 });
 
                 quote.shippingAddress.subscribe(function (newAddress) {
-                    if (self.isAddressSameAsShipping()) {
+                    if (self.isAddressSameAsShipping() && newAddress) {
                         selectBillingAddress(newAddress);
                     }
                 });
@@ -111,13 +115,13 @@ define(
                 return this;
             },
 
-
-
             useShippingAddress: function () {
                 if (this.isAddressSameAsShipping()) {
-                    selectBillingAddress(quote.shippingAddress());
+                    if (quote.shippingAddress()) {
+                        selectBillingAddress(quote.shippingAddress());
+                    }
                     checkoutData.setSelectedBillingAddress(null);
-                    if (window.checkoutConfig.reloadOnBillingAddress) {
+                    if (checkoutConfig.reloadOnBillingAddress) {
                         setBillingAddressAction(globalMessageList);
                     }
                 } else {
@@ -126,6 +130,7 @@ define(
 
                 return true;
             },
+
             afterResolveDocument: function () {
                 this.saveBillingAddress();
 
@@ -141,57 +146,83 @@ define(
             },
 
             updateAddress: function () {
-                var mgpDetailsBilling = $('.billing-address-details-mgp'),
-                    formBillingaddress = $('.form-mgp-billing-address');
+                var addressData = this.source.get('billingAddress'),
+                    newBillingAddress;
+
                 if (this.selectedAddress() && !this.isAddressFormVisible()) {
                     newBillingAddress = createBillingAddress(this.selectedAddress());
                     selectBillingAddress(newBillingAddress);
                     checkoutData.setSelectedBillingAddress(this.selectedAddress().getKey());
-                } else {
-                    var addressData = this.source.get('billingAddress'),
-                        newBillingAddress;
-                    
+                } else if (addressData) {
                     newBillingAddress = createBillingAddress(addressData);
                     selectBillingAddress(newBillingAddress);
                     checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());
                     checkoutData.setNewCustomerBillingAddress(addressData);
-                     if (addressData.firstname != '' && addressData.lastname != '' && addressData.street['0'] != '' && addressData.city != '' && addressData.telephone != '') {
-                        let addressDatastreet1 = (addressData.street['1'] != undefined) ? addressData.street['1'] : '';
-                        let addressDatastreet2 = (addressData.street['2'] != undefined) ? addressData.street['2'] : '';
-                        mgpDetailsBilling.find('.billing-address-detail-child').html(
-                            addressData.firstname+' '+addressData.lastname+'<br><br>'+
-                            addressData.street['0']+' '+addressDatastreet1+' '+addressDatastreet2+'<br><br>'+
-                            addressData.city+', '+addressData.postcode+'<br><br>'+
-                            '<a href="tel:'+addressData.telephone+'">'+addressData.telephone+'</a>');
-                        formBillingaddress.hide();
-                        mgpDetailsBilling.show();
-                    }  
-                        
+                    this.renderAddressDetails(addressData);
                 }
-                
-                if (window.checkoutConfig.reloadOnBillingAddress) {
+
+                if (checkoutConfig.reloadOnBillingAddress) {
                     setBillingAddressAction(globalMessageList);
                 }
             },
 
-            editAddressBilling: function(){
-                var mgpDetailsBilling = $('.billing-address-details-mgp'),
-                    formBillingaddress = $('.form-mgp-billing-address');
-                    formBillingaddress.show();
-                    mgpDetailsBilling.hide();
-                    $(this).parent().hide();
+            /**
+             * Render the billing address summary without injecting customer input as HTML.
+             *
+             * @param {Object} addressData
+             * @return {void}
+             */
+            renderAddressDetails: function (addressData) {
+                var street = addressData.street || {},
+                    streetParts = [street['0'], street['1'], street['2']].filter(function (part) {
+                        return typeof part !== 'undefined' && part !== null && part !== '';
+                    }),
+                    fullName = $.trim((addressData.firstname || '') + ' ' + (addressData.lastname || ''));
+
+                if (!fullName || !street['0'] || !addressData.city || !addressData.telephone) {
+                    return;
+                }
+
+                $('.billing-address-details-mgp .billing-address-detail-child')
+                    .empty()
+                    .append($('<div>').text(fullName))
+                    .append($('<br>'), $('<br>'))
+                    .append($('<div>').text(streetParts.join(' ')))
+                    .append($('<br>'), $('<br>'))
+                    .append($('<div>').text(
+                        addressData.city + ', ' + (addressData.postcode || '')
+                    ))
+                    .append($('<br>'), $('<br>'))
+                    .append(
+                        $('<a>')
+                            .attr('href', 'tel:' + addressData.telephone)
+                            .text(addressData.telephone)
+                    );
+
+                $('.form-mgp-billing-address').hide();
+                $('.billing-address-details-mgp').show();
             },
+
+            editAddressBilling: function () {
+                var detailsBilling = $('.billing-address-details-mgp'),
+                    formBillingAddress = $('.form-mgp-billing-address');
+
+                formBillingAddress.show();
+                detailsBilling.hide();
+            },
+
             cancelAddressEdit: function () {
                 var checkBox = $('#billing-address-same-as-shipping-shared');
-                $(document).find(checkBox).trigger('click');
+
+                if (checkBox.length) {
+                    checkBox.trigger('click');
+                }
                 this.restoreBillingAddress();
             },
 
-
-
             initFields: function () {
                 var self = this,
-                    addressFields = window.checkoutConfig.mageConfig.addressFields,
+                    addressFields = mageConfig.addressFields || [],
                     fieldsetName = 'checkout.steps.shipping-step.billingAddress.billing-address-fieldset';
 
                 $.each(addressFields, function (index, field) {
@@ -217,28 +248,31 @@ define(
             },
 
             saveBillingAddress: function (fieldName) {
+                var addressFlat,
+                    newBillingAddress;
+
                 if (!this.isAddressSameAsShipping()) {
                     if (!canShowBillingAddress && !this.quoteIsVirtual) {
-                        selectBillingAddress(quote.shippingAddress());
+                        if (quote.shippingAddress()) {
+                            selectBillingAddress(quote.shippingAddress());
+                        }
                     } else if (this.isAddressFormVisible()) {
-                        var addressFlat = addressConverter.formDataProviderToFlatData(
+                        addressFlat = addressConverter.formDataProviderToFlatData(
                             this.collectObservedData(),
                             'billingAddress'
-                        ), newBillingAddress;
+                        );
 
-                       
                         newBillingAddress = createBillingAddress(addressFlat);
                         selectBillingAddress(newBillingAddress);
                         checkoutData.setSelectedBillingAddress(newBillingAddress.getKey());
                         checkoutData.setNewCustomerBillingAddress(addressFlat);
 
-                        if (window.checkoutConfig.reloadOnBillingAddress && (fieldName == 'country_id')) {
+                        if (checkoutConfig.reloadOnBillingAddress && (fieldName == 'country_id')) { //eslint-disable-line eqeqeq
                             setBillingAddressAction(globalMessageList);
                         }
                     }
                 }
             },
-
 
             collectObservedData: function () {
                 var observedValues = {};
@@ -251,7 +285,6 @@ define(
             },
 
             validate: function () {
-
                 if (this.isAddressSameAsShipping()) {
                     OneStepCheckoutData.setData('same_as_shipping', true);
                     return true;
@@ -271,6 +304,7 @@ define(
                 OneStepCheckoutData.setData('same_as_shipping', false);
                 return !this.source.get('params.invalid');
             },
+
             getAddressTemplate: function () {
                 return 'Magepow_OnestepCheckout/address/billing/form';
             }

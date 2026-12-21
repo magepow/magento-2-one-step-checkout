@@ -8,16 +8,16 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model\System\Config\Source;
 
-use Magento\Framework\Model\AbstractModel;
+use Magento\Framework\Option\ArrayInterface;
 
-
-class ComponentPosition extends AbstractModel
+class ComponentPosition implements ArrayInterface
 {
-    const NOT_SHOW        = 0;
+    const NOT_SHOW = 0;
     const SHOW_IN_PAYMENT = 1;
-    const SHOW_IN_REVIEW  = 2;
+    const SHOW_IN_REVIEW = 2;
 
     /**
      * @return array
@@ -25,9 +25,9 @@ class ComponentPosition extends AbstractModel
     public function toOptionArray()
     {
         return [
-            self::NOT_SHOW        => __('No'),
-            self::SHOW_IN_PAYMENT => __('In Payment Area'),
-            self::SHOW_IN_REVIEW  => __('In Review Area')
+            ['value' => self::NOT_SHOW, 'label' => __('No')],
+            ['value' => self::SHOW_IN_PAYMENT, 'label' => __('In Payment Area')],
+            ['value' => self::SHOW_IN_REVIEW, 'label' => __('In Review Area')],
         ];
     }
 }

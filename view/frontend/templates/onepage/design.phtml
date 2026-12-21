@@ -1,55 +1,57 @@
 <?php
 /**
-* design
-*
-* @copyright Copyright © 2020 Magepow. All rights reserved.
-* @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
-* @license <https://www.magepow.com/license-agreement.html>
-* @Author: magepow<support@magepow.com>
-* @github: <https://github.com/magepow>
-*/
-?>
-<?php
-/**
- * @var $block \Magepow\OnestepCheckout\Block\LayoutOnestep\Design
+ * design
+ *
+ * @copyright Copyright © 2020 Magepow. All rights reserved.
+ * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
+ * @license <https://www.magepow.com/license-agreement.html>
+ * @var \Magepow\OnestepCheckout\Block\LayoutOnestep\Design $block
+ * @var \Magento\Framework\Escaper $escaper
  */
 ?>
+<?php
+$googleApiKey = $block->getGoogleApiKey();
+$googleMapUrl = 'https://maps.googleapis.com/maps/api/js?key=' . rawurlencode($googleApiKey) . '&libraries=places';
+$design = $block->getDesignConfiguration();
+$normalizeColor = static function ($value, $default) {
+    $value = trim((string)$value);
+    if ($value === '') {
+        return $default;
+    }
+    if ($value[0] !== '#') {
+        $value = '#' . $value;
+    }
 
-<?php if ($block->isEnableGoogleApi() && $block->getGoogleApiKey()): ?>
-    <script type="text/javascript" defer src="https://maps.googleapis.com/maps/api/js?key=<?= $block->getGoogleApiKey() ?>&libraries=places"></script>
+    return preg_match('/^#[0-9a-fA-F]{3,8}$/', $value) ? $value : $default;
+};
+$headingBackground = $normalizeColor(isset($design['heading_background']) ? $design['heading_background'] : '', '#ffffff');
+$headingText       = $normalizeColor(isset($design['heading_text']) ? $design['heading_text'] : '', '#333333');
+$placeOrder        = $normalizeColor(isset($design['place_order_button']) ? $design['place_order_button'] : '', '#1979c3');
+$placeTextColor    = $normalizeColor(isset($design['place_order_color']) ? $design['place_order_color'] : '', '#ffffff');
+$customCss         = isset($design['custom_css']) ? (string)$design['custom_css'] : '';
+$customCss         = preg_replace('#</\s*style#i', '<\/style', $customCss);
+?>
+<?php if ($block->isEnableGoogleApi() && $googleApiKey !== ''): ?>
+    <script type="text/javascript" defer src="<?= $escaper->escapeUrl($googleMapUrl) ?>"></script>
 <?php endif; ?>
 
-<?php
-$design            = $block->getDesignConfiguration();
-$headingBackground = '#' . trim($design['heading_background'], '#');
-$headingText       = '#' . trim($design['heading_text'], '#');
-$placeOrder        = '#' . trim($design['place_order_button'], '#');
-$placeTextColor    = '#' . trim($design['place_order_color'], '#');
-$customCss         =  empty($design['custom_css']) ? '' :  $design['custom_css'];
-
-?>
-
 <style type="text/css">
-<?= $customCss ?>
+<?= /* @noEscape */ $customCss ?>
 
     .onestepcheckout-index-index .step-title
     {
-        background-color: <?php echo $headingBackground ?>;
+        background-color: <?= $escaper->escapeHtmlAttr($headingBackground) ?>;
         font-weight: bold;
-        color: <?php echo $headingText ?>;
+        color: <?= $escaper->escapeHtmlAttr($headingText) ?>;
     }
     .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply,
     .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout
     {
-        background-color: <?php echo $placeOrder ?>;
-        border-color: <?php echo $placeOrder ?>;
-        color: <?php echo $placeTextColor ?>;
+        background-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
+        border-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
+        color: <?= $escaper->escapeHtmlAttr($placeTextColor) ?>;
     }
     .onestepcheckout-index-index .billing-address-same-as-shipping-block{
         display: block !important;
     }
 </style>
-
-
-
-

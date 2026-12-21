@@ -1,9 +1,9 @@
 /**
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
- * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
+ * @license   <https://www.magepow.com/license-agreement.html>
+ * @Author:   magepow<support@magepow.com>
+ * @github:   <https://github.com/magepow>
  */
 define([
     'ko',
@@ -12,7 +12,7 @@ define([
     'use strict';
 
     return function (address) {
-        addressList().some(function (currentAddress, index, addresses) {
+        addressList().some(function (currentAddress) {
             if (currentAddress.getKey() === address.getKey()) {
                 addressList.replace(currentAddress, address);
             }

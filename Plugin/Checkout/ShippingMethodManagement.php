@@ -8,20 +8,24 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin\Checkout;
 
 use Closure;
 use Exception;
-use Magento\Customer\Api\AddressRepositoryInterface;
+use Magento\Customer\Api\Data\AddressInterface as CustomerAddressInterface;
+use Magento\Customer\Api\Data\RegionInterface;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Api\Data\EstimateAddressInterface;
-use Magento\Quote\Model\ShippingMethodManagement as QuoteShippingMethodManagement;
-use Magento\Customer\Api\Data\AddressInterface as CustomerAddressInterface;
 use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\ShippingMethodManagement as QuoteShippingMethodManagement;
 
+/**
+ * Preserve checkout estimate address data while saving shipping estimates.
+ */
 class ShippingMethodManagement
 {
     /**
@@ -32,32 +36,22 @@ class ShippingMethodManagement
     protected $quoteRepository;
 
     /**
-     * Customer Address repository
-     *
-     * @var AddressRepositoryInterface
-     */
-    protected $addressRepository;
-
-    /**
-     * @param CartRepositoryInterface    $quoteRepository
-     * @param AddressRepositoryInterface $addressRepository
+     * @param CartRepositoryInterface $quoteRepository
      */
     public function __construct(
-        CartRepositoryInterface $quoteRepository,
-        AddressRepositoryInterface $addressRepository
+        CartRepositoryInterface $quoteRepository
     ) {
-        $this->quoteRepository   = $quoteRepository;
-        $this->addressRepository = $addressRepository;
+        $this->quoteRepository = $quoteRepository;
     }
 
     /**
      * @param QuoteShippingMethodManagement $subject
-     * @param Closure                       $proceed
-     * @param                               $cartId
-     * @param EstimateAddressInterface      $address
-     *
+     * @param Closure $proceed
+     * @param int $cartId
+     * @param EstimateAddressInterface $address
      * @return mixed
      * @throws NoSuchEntityException
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function aroundEstimateByAddress(
         QuoteShippingMethodManagement $subject,
@@ -72,12 +66,12 @@ class ShippingMethodManagement
 
     /**
      * @param QuoteShippingMethodManagement $subject
-     * @param Closure                       $proceed
-     * @param                               $cartId
-     * @param AddressInterface              $address
-     *
+     * @param Closure $proceed
+     * @param int $cartId
+     * @param AddressInterface $address
      * @return mixed
      * @throws NoSuchEntityException
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function aroundEstimateByExtendedAddress(
         QuoteShippingMethodManagement $subject,
@@ -85,9 +79,13 @@ class ShippingMethodManagement
         $cartId,
         AddressInterface $address
     ) {
-        foreach ($address->getCustomAttributes() as $attribute) {
-            if (isset($attribute->getValue()['value'])) {
-                $attribute->setValue($attribute->getValue()['value']);
+        $customAttributes = $address->getCustomAttributes();
+        if (is_array($customAttributes)) {
+            foreach ($customAttributes as $attribute) {
+                $value = $attribute->getValue();
+                if (is_array($value) && isset($value['value'])) {
+                    $attribute->setValue($value['value']);
+                }
             }
         }
 
@@ -98,12 +96,12 @@ class ShippingMethodManagement
 
     /**
      * @param QuoteShippingMethodManagement $subject
-     * @param Closure                       $proceed
-     * @param                               $cartId
-     * @param                               $addressId
-     *
+     * @param Closure $proceed
+     * @param int $cartId
+     * @param int $addressId
      * @return mixed
      * @throws LocalizedException
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function aroundEstimateByAddressId(
         QuoteShippingMethodManagement $subject,
@@ -111,16 +109,24 @@ class ShippingMethodManagement
         $cartId,
         $addressId
     ) {
-        $address = $this->addressRepository->getById($addressId);
-        $this->saveAddress($cartId, $address);
+        $quote = $this->quoteRepository->getActive($cartId);
+        if (!$quote->getIsVirtual()) {
+            foreach ($quote->getCustomer()->getAddresses() as $address) {
+                if ((int)$address->getId() === (int)$addressId) {
+                    $this->saveAddress($cartId, $address);
+                    break;
+                }
+            }
+        }
 
         return $proceed($cartId, $addressId);
     }
 
     /**
-     * @param                                                                    $cartId
-     * @param EstimateAddressInterface|AddressInterface|CustomerAddressInterface $address
+     * Persist the estimated address on the active quote shipping address.
      *
+     * @param int $cartId
+     * @param EstimateAddressInterface|AddressInterface|CustomerAddressInterface $address
      * @return $this
      * @throws NoSuchEntityException
      */
@@ -130,27 +136,26 @@ class ShippingMethodManagement
         $quote = $this->quoteRepository->getActive($cartId);
 
         if (!$quote->isVirtual()) {
-            $region = $this->checkRegion((array) $address->getRegion());
             $addressData = [
-                AddressInterface::KEY_COUNTRY_ID        => $address->getCountryId(),
-                AddressInterface::KEY_FIRSTNAME         => $address->getFirstname(),
-                AddressInterface::KEY_LASTNAME          => $address->getLastname(),
-                AddressInterface::KEY_TELEPHONE         => $address->getTelephone(),
-                AddressInterface::KEY_COMPANY           => $address->getCompany(),
-                AddressInterface::KEY_POSTCODE          => $address->getPostcode(),
-                AddressInterface::KEY_STREET            => $address->getStreet(),
-                AddressInterface::KEY_CITY              => $address->getCity(),
-                AddressInterface::CUSTOMER_ADDRESS_ID   => $address->getId(),
-                AddressInterface::KEY_REGION_ID         => $address->getRegionId(),
-                AddressInterface::KEY_REGION            => $region 
+                AddressInterface::KEY_COUNTRY_ID => $address->getCountryId(),
+                AddressInterface::KEY_FIRSTNAME => $address->getFirstname(),
+                AddressInterface::KEY_LASTNAME => $address->getLastname(),
+                AddressInterface::KEY_TELEPHONE => $address->getTelephone(),
+                AddressInterface::KEY_COMPANY => $address->getCompany(),
+                AddressInterface::KEY_POSTCODE => $address->getPostcode(),
+                AddressInterface::KEY_STREET => $address->getStreet(),
+                AddressInterface::KEY_CITY => $address->getCity(),
+                AddressInterface::CUSTOMER_ADDRESS_ID => $address->getId(),
+                AddressInterface::KEY_REGION_ID => $address->getRegionId(),
+                AddressInterface::KEY_REGION => $this->checkRegion($address->getRegion()),
             ];
 
             $shippingAddress = $quote->getShippingAddress();
             try {
-                $shippingAddress->addData($addressData)
-                    ->save();
+                $shippingAddress->addData($addressData)->save();
                 $this->quoteRepository->save($quote);
             } catch (Exception $e) {
+                // Estimation should still proceed if persisting the draft address fails.
                 return $this;
             }
         }
@@ -159,17 +164,27 @@ class ShippingMethodManagement
     }
 
     /**
-     * Check Region New Address
+     * Normalize region data received from quote, estimate or customer address models.
+     *
+     * @param string|array|RegionInterface|null $region
+     * @return string|array
      */
-
-    public function checkRegion($region){
-        if(count($region) == 1) {
-           return $region[0];
-        }elseif (count($region) > 1) {
-            return $region;
-        }else{
-            return '';
+    public function checkRegion($region)
+    {
+        if ($region instanceof RegionInterface) {
+            return (string)$region->getRegion();
         }
-    }
+        if (is_array($region)) {
+            if (count($region) === 1) {
+                return (string)reset($region);
+            }
 
+            return $region;
+        }
+        if (is_scalar($region)) {
+            return (string)$region;
+        }
+
+        return '';
+    }
 }

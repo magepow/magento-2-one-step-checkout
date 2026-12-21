@@ -3,32 +3,27 @@
  * @copyright Copyright © 2020 Magepow. All rights reserved.
  * @author    @copyright Copyright (c) 2014 Magepow (<https://www.magepow.com>)
  * @license <https://www.magepow.com/license-agreement.html>
- * @Author: magepow<support@magepow.com>
- * @github: <https://github.com/magepow>
- */
-?>
-<?php
-/**
- * @var $block \Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\Comment
+ * @var \Magepow\OnestepCheckout\Block\LayoutOnestep\Order\View\Comment $block
+ * @var \Magento\Framework\Escaper $escaper
  */
 ?>
 <?php if ($orderDate = $block->getOrderDateTime()): ?>
     <div class="box box-order-date">
         <strong class="box-title">
-            <span><?php echo __('Delivery Date') ?></span>
+            <span><?= $escaper->escapeHtml((string)__('Delivery Date')) ?></span>
         </strong>
         <div class="box-content">
-            <?php echo $orderDate; ?>
+            <?= $escaper->escapeHtml($orderDate) ?>
         </div>
     </div>
 <?php endif; ?>
 <?php if ($commentHtml = $block->getOrderComment()): ?>
     <div class="box box-order-comment">
         <strong class="box-title">
-            <span><?php echo __('Delivery Comment') ?></span>
+            <span><?= $escaper->escapeHtml((string)__('Delivery Comment')) ?></span>
         </strong>
         <div class="box-content">
-            <?php echo $commentHtml; ?>
+            <?= $escaper->escapeHtml($commentHtml) ?>
         </div>
     </div>
 <?php endif; ?>

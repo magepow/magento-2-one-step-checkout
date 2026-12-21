@@ -8,11 +8,12 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model\System\Config\Source;
 
-use Magento\Framework\Model\AbstractModel;
+use Magento\Framework\Option\ArrayInterface;
 
-class DeliveryTime extends AbstractModel
+class DeliveryTime implements ArrayInterface
 {
     const DAY_MONTH_YEAR = 'dd/mm/yy';
     const MONTH_DAY_YEAR = 'mm/dd/yy';
@@ -23,21 +24,10 @@ class DeliveryTime extends AbstractModel
      */
     public function toOptionArray()
     {
-        $options = [
-            [
-                'label' => __('Day/Month/Year'),
-                'value' => self::DAY_MONTH_YEAR
-            ],
-            [
-                'label' => __('Month/Day/Year'),
-                'value' => self::MONTH_DAY_YEAR
-            ],
-            [
-                'label' => __('Year/Month/Day'),
-                'value' => self::YEAR_MONTH_DAY
-            ]
+        return [
+            ['label' => __('Day/Month/Year'), 'value' => self::DAY_MONTH_YEAR],
+            ['label' => __('Month/Day/Year'), 'value' => self::MONTH_DAY_YEAR],
+            ['label' => __('Year/Month/Day'), 'value' => self::YEAR_MONTH_DAY],
         ];
-
-        return $options;
     }
 }

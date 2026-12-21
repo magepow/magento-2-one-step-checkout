@@ -8,9 +8,12 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model\System\Config\Source;
 
-class AddressSuggest
+use Magento\Framework\Option\ArrayInterface;
+
+class AddressSuggest implements ArrayInterface
 {
     /**
      * @return array
@@ -18,7 +21,7 @@ class AddressSuggest
     public function getTriggerOption()
     {
         return [
-            ''       => __('No'),
+            '' => __('No'),
             'google' => __('Google'),
         ];
     }

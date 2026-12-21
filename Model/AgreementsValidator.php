@@ -8,6 +8,7 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model;
 
 use Magepow\OnestepCheckout\Helper\Data;
@@ -21,20 +22,20 @@ class AgreementsValidator extends \Magento\CheckoutAgreements\Model\AgreementsVa
 
     /**
      * AgreementsValidator constructor.
+     *
      * @param Data $dataHelper
-     * @param null $list
+     * @param array|null $list
      */
     public function __construct(
         Data $dataHelper,
         $list = null
-    )
-    {
+    ) {
         parent::__construct($list);
         $this->dataHelper = $dataHelper;
     }
 
     /**
-     * @param array $agreementIds
+     * @param int[] $agreementIds
      * @return bool
      */
     public function isValid($agreementIds = [])

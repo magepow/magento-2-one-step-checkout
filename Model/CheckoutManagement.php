@@ -8,6 +8,7 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Model;
 
@@ -18,9 +19,10 @@ use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Framework\Exception\CouldNotSaveException;
 use Magento\Framework\Exception\InputException;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Serialize\SerializerInterface;
 use Magento\Framework\UrlInterface;
 use Magento\GiftMessage\Model\GiftMessageManager;
-use Magento\GiftMessage\Model\Message;
+use Magento\GiftMessage\Model\MessageFactory;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\CartTotalRepositoryInterface;
 use Magento\Quote\Api\Data\AddressInterface;
@@ -29,11 +31,16 @@ use Magento\Quote\Api\ShippingMethodManagementInterface;
 use Magento\Quote\Model\Cart\ShippingMethodConverter;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\Quote\TotalsCollector;
-use Magepow\OnestepCheckout\Api\CheckoutManagementInterface;
 use Magepow\OnestepCheckout\Helper\Data;
 
-
-class CheckoutManagement implements CheckoutManagementInterface
+/**
+ * One step checkout service implementation.
+ *
+ * @SuppressWarnings("PHPMD.TooManyFields")
+ * @SuppressWarnings("PHPMD.CouplingBetweenObjects")
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
+class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagementInterface
 {
     /**
      * @var CartRepositoryInterface
@@ -41,41 +48,32 @@ class CheckoutManagement implements CheckoutManagementInterface
     protected $cartRepository;
 
     /**
-     * @type \Magepow\OnestepCheckout\Model\DetailFactory
-     */
-    protected $detailsFactory;
-
-    /**
-     * @var \Magento\Quote\Api\ShippingMethodManagementInterface
+     * @var ShippingMethodManagementInterface
      */
     protected $shippingMethodManagement;
 
     /**
-     * @var \Magento\Quote\Api\PaymentMethodManagementInterface
+     * @var PaymentMethodManagementInterface
      */
     protected $paymentMethodManagement;
 
     /**
-     * @var \Magento\Quote\Api\CartTotalRepositoryInterface
+     * @var CartTotalRepositoryInterface
      */
     protected $cartTotalsRepository;
 
     /**
-     * Url Builder
-     *
-     * @var \Magento\Framework\UrlInterface
+     * @var UrlInterface
      */
-    protected $_urlBuilder;
+    protected $urlBuilder;
 
     /**
-     * Checkout session
-     *
-     * @type \Magento\Checkout\Model\Session
+     * @var Session
      */
     protected $checkoutSession;
 
     /**
-     * @var \Magento\Checkout\Api\ShippingInformationManagementInterface
+     * @var ShippingInformationManagementInterface
      */
     protected $shippingInformationManagement;
 
@@ -84,17 +82,15 @@ class CheckoutManagement implements CheckoutManagementInterface
      */
     protected $dataHelper;
 
-
     /**
      * @var DetailsFactory
      */
-    protected $_detailsFactory;
-
+    protected $detailsFactory;
 
     /**
-     * @var Message
+     * @var MessageFactory
      */
-    protected $giftMessage;
+    protected $giftMessageFactory;
 
     /**
      * @var GiftMessageManager
@@ -102,27 +98,31 @@ class CheckoutManagement implements CheckoutManagementInterface
     protected $giftMessageManagement;
 
     /**
-     * @var \Magento\Customer\Model\Session
+     * @var CustomerSession
      */
-    protected $_customerSession;
+    protected $customerSession;
 
     /**
-     * @var \Magento\Quote\Model\Quote\TotalsCollector
+     * @var TotalsCollector
      */
-    protected $_totalsCollector;
+    protected $totalsCollector;
 
     /**
-     * @var \Magento\Quote\Api\Data\AddressInterface
+     * @var AddressInterface
      */
-    protected $_addressInterface;
+    protected $addressInterface;
 
     /**
-     * @var \Magento\Quote\Model\Cart\ShippingMethodConverter
+     * @var ShippingMethodConverter
      */
-    protected $_shippingMethodConverter;
+    protected $shippingMethodConverter;
 
     /**
-     * CheckoutManagement constructor.
+     * @var SerializerInterface
+     */
+    protected $serializer;
+
+    /**
      * @param CartRepositoryInterface $cartRepository
      * @param DetailsFactory $detailsFactory
      * @param ShippingMethodManagementInterface $shippingMethodManagement
@@ -132,12 +132,14 @@ class CheckoutManagement implements CheckoutManagementInterface
      * @param Session $checkoutSession
      * @param ShippingInformationManagementInterface $shippingInformationManagement
      * @param Data $dataHelper
-     * @param Message $giftMessage
+     * @param MessageFactory $giftMessageFactory
      * @param GiftMessageManager $giftMessageManager
      * @param CustomerSession $customerSession
      * @param TotalsCollector $totalsCollector
      * @param AddressInterface $addressInterface
      * @param ShippingMethodConverter $shippingMethodConverter
+     * @param SerializerInterface $serializer
+     * @SuppressWarnings("PHPMD.ExcessiveParameterList")
      */
     public function __construct(
         CartRepositoryInterface $cartRepository,
@@ -149,29 +151,30 @@ class CheckoutManagement implements CheckoutManagementInterface
         Session $checkoutSession,
         ShippingInformationManagementInterface $shippingInformationManagement,
         Data $dataHelper,
-        Message $giftMessage,
+        MessageFactory $giftMessageFactory,
         GiftMessageManager $giftMessageManager,
-        customerSession $customerSession,
+        CustomerSession $customerSession,
         TotalsCollector $totalsCollector,
         AddressInterface $addressInterface,
-        ShippingMethodConverter $shippingMethodConverter
-    )
-    {
-        $this->cartRepository                = $cartRepository;
-        $this->_detailsFactory               = $detailsFactory;
-        $this->shippingMethodManagement      = $shippingMethodManagement;
-        $this->paymentMethodManagement       = $paymentMethodManagement;
-        $this->cartTotalsRepository          = $cartTotalsRepository;
-        $this->_urlBuilder                   = $urlBuilder;
-        $this->checkoutSession               = $checkoutSession;
+        ShippingMethodConverter $shippingMethodConverter,
+        SerializerInterface $serializer
+    ) {
+        $this->cartRepository = $cartRepository;
+        $this->detailsFactory = $detailsFactory;
+        $this->shippingMethodManagement = $shippingMethodManagement;
+        $this->paymentMethodManagement = $paymentMethodManagement;
+        $this->cartTotalsRepository = $cartTotalsRepository;
+        $this->urlBuilder = $urlBuilder;
+        $this->checkoutSession = $checkoutSession;
         $this->shippingInformationManagement = $shippingInformationManagement;
-        $this->dataHelper                     = $dataHelper;
-        $this->giftMessage                   = $giftMessage;
-        $this->giftMessageManagement         = $giftMessageManager;
-        $this->_customerSession              = $customerSession;
-        $this->_totalsCollector              = $totalsCollector;
-        $this->_addressInterface             = $addressInterface;
-        $this->_shippingMethodConverter      = $shippingMethodConverter;
+        $this->dataHelper = $dataHelper;
+        $this->giftMessageFactory = $giftMessageFactory;
+        $this->giftMessageManagement = $giftMessageManager;
+        $this->customerSession = $customerSession;
+        $this->totalsCollector = $totalsCollector;
+        $this->addressInterface = $addressInterface;
+        $this->shippingMethodConverter = $shippingMethodConverter;
+        $this->serializer = $serializer;
     }
 
     /**
@@ -179,12 +182,13 @@ class CheckoutManagement implements CheckoutManagementInterface
      */
     public function updateItemQty($cartId, $itemId, $itemQty)
     {
+        $itemQty = $this->validateItemQty($itemQty);
         if ($itemQty == 0) {
             return $this->removeItemById($cartId, $itemId);
         }
 
-        /** @var \Magento\Quote\Model\Quote $quote */
-        $quote     = $this->cartRepository->getActive($cartId);
+        /** @var Quote $quote */
+        $quote = $this->cartRepository->getActive($cartId);
         $quoteItem = $quote->getItemById($itemId);
         if (!$quoteItem) {
             throw new NoSuchEntityException(
@@ -193,13 +197,29 @@ class CheckoutManagement implements CheckoutManagementInterface
         }
 
         try {
-            $quoteItem->setQty($itemQty)->save();
+            $quoteItem->setQty($itemQty);
             $this->cartRepository->save($quote);
         } catch (\Exception $e) {
-            throw new CouldNotSaveException(__('Could not update item from quote'));
+            throw new CouldNotSaveException(__('Could not update item from quote'), $e);
         }
 
         return $this->getResponseData($quote);
+    }
+
+    /**
+     * Validate and normalize the requested quote item quantity.
+     *
+     * @param mixed $itemQty
+     * @return float
+     * @throws InputException
+     */
+    private function validateItemQty($itemQty)
+    {
+        if (!is_numeric($itemQty) || $itemQty < 0) {
+            throw new InputException(__('The quantity must be a non-negative number.'));
+        }
+
+        return (float)$itemQty;
     }
 
     /**
@@ -207,8 +227,8 @@ class CheckoutManagement implements CheckoutManagementInterface
      */
     public function removeItemById($cartId, $itemId)
     {
-        /** @var \Magento\Quote\Model\Quote $quote */
-        $quote     = $this->cartRepository->getActive($cartId);
+        /** @var Quote $quote */
+        $quote = $this->cartRepository->getActive($cartId);
         $quoteItem = $quote->getItemById($itemId);
         if (!$quoteItem) {
             throw new NoSuchEntityException(
@@ -219,7 +239,7 @@ class CheckoutManagement implements CheckoutManagementInterface
             $quote->removeItem($itemId);
             $this->cartRepository->save($quote);
         } catch (\Exception $e) {
-            throw new CouldNotSaveException(__('Could not remove item from quote'));
+            throw new CouldNotSaveException(__('Could not remove item from quote'), $e);
         }
 
         return $this->getResponseData($quote);
@@ -230,7 +250,7 @@ class CheckoutManagement implements CheckoutManagementInterface
      */
     public function getPaymentTotalInformation($cartId)
     {
-        /** @var \Magento\Quote\Model\Quote $quote */
+        /** @var Quote $quote */
         $quote = $this->cartRepository->getActive($cartId);
 
         return $this->getResponseData($quote);
@@ -241,14 +261,15 @@ class CheckoutManagement implements CheckoutManagementInterface
      */
     public function updateGiftWrap($cartId, $isUseGiftWrap)
     {
-        /** @var \Magento\Quote\Model\Quote $quote */
+        /** @var Quote $quote */
         $quote = $this->cartRepository->getActive($cartId);
-        $quote->getShippingAddress()->setUsedGiftWrap($isUseGiftWrap);
+        $shippingAddress = $quote->getShippingAddress();
+        $shippingAddress->setUsedGiftWrap((bool)$isUseGiftWrap);
 
         try {
             $this->cartRepository->save($quote);
         } catch (\Exception $e) {
-            throw new CouldNotSaveException(__('Could not add gift wrap for this quote'));
+            throw new CouldNotSaveException(__('Could not add gift wrap for this quote'), $e);
         }
 
         return $this->getResponseData($quote);
@@ -263,20 +284,20 @@ class CheckoutManagement implements CheckoutManagementInterface
      */
     public function getResponseData(Quote $quote)
     {
-        /** @var \Magepow\OnestepCheckout\Api\Data\DetailsInterface $Details */
-        $Details = $this->_detailsFactory->create();
+        /** @var \Magepow\OnestepCheckout\Api\Data\DetailsInterface $details */
+        $details = $this->detailsFactory->create();
 
         if (!$quote->hasItems() || $quote->getHasError() || !$quote->validateMinimumAmount()) {
-            $Details->setRedirectUrl($this->_urlBuilder->getUrl('checkout/cart'));
+            $details->setRedirectUrl($this->urlBuilder->getUrl('checkout/cart'));
         } else {
-            if ($quote->getShippingAddress()->getCountryId()) {
-                $Details->setShippingMethods($this->getShippingMethods($quote));
+            if (!$quote->isVirtual() && $quote->getShippingAddress()->getCountryId()) {
+                $details->setShippingMethods($this->getShippingMethods($quote));
             }
-            $Details->setPaymentMethods($this->paymentMethodManagement->getList($quote->getId()));
-            $Details->setTotals($this->cartTotalsRepository->get($quote->getId()));
+            $details->setPaymentMethods($this->paymentMethodManagement->getList($quote->getId()));
+            $details->setTotals($this->cartTotalsRepository->get($quote->getId()));
         }
 
-        return $Details;
+        return $details;
     }
 
     /**
@@ -287,41 +308,101 @@ class CheckoutManagement implements CheckoutManagementInterface
         ShippingInformationInterface $addressInformation,
         $customerAttributes = [],
         $additionInformation = []
-    )
-    {
+    ) {
         try {
-            $additionInformation['customerAttributes'] = $customerAttributes;
-            $this->checkoutSession->setData($additionInformation);
+            $additionInformation = $this->sanitizeInformation((array)$additionInformation);
+            $additionInformation['customerAttributes'] = $this->sanitizeNestedArray((array)$customerAttributes);
+
+            $this->persistCheckoutInformation($additionInformation);
             $this->addGiftMessage($cartId, $additionInformation);
 
-            if ($addressInformation->getShippingAddress()) {
-                if ($this->_customerSession->isLoggedIn() && isset($additionInformation['billing-same-shipping']) && !$additionInformation['billing-same-shipping']) {
-                    $addressInformation->getShippingAddress()->setSaveInAddressBook(0);
+            $shippingAddress = $this->getShippingAddress($addressInformation);
+            if ($shippingAddress instanceof AddressInterface) {
+                if ($this->customerSession->isLoggedIn()
+                    && isset($additionInformation['billing-same-shipping'])
+                    && !$additionInformation['billing-same-shipping']
+                ) {
+                    $shippingAddress->setSaveInAddressBook(0);
                 }
                 $this->shippingInformationManagement->saveAddressInformation($cartId, $addressInformation);
             }
+        } catch (InputException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            throw new InputException(__('Unable to save order information. Please check input data.'));
+            throw new InputException(
+                __('Unable to save order information. Please check input data.'),
+                $e
+            );
         }
 
         return true;
     }
 
     /**
-     * @param \Magento\Quote\Model\Quote $quote
+     * Resolve the shipping address from shipping information implementations.
+     *
+     * @param ShippingInformationInterface $addressInformation
+     * @return mixed
+     */
+    private function getShippingAddress(ShippingInformationInterface $addressInformation)
+    {
+        if ($addressInformation instanceof \Magento\Checkout\Model\ShippingInformation) {
+            return $addressInformation->getData(ShippingInformationInterface::SHIPPING_ADDRESS);
+        }
+
+        return $addressInformation->getShippingAddress();
+    }
+
+    /**
+     * Persist sanitized checkout information without replacing the whole session payload.
+     *
+     * @param array $additionInformation
+     * @return void
+     */
+    private function persistCheckoutInformation(array $additionInformation)
+    {
+        foreach ($additionInformation as $key => $value) {
+            $this->checkoutSession->setData($key, $value);
+        }
+        $existing = $this->checkoutSession->getOnestepCheckoutData();
+        if (!is_array($existing)) {
+            $existing = [];
+        }
+        $this->checkoutSession->setOnestepCheckoutData(array_merge($existing, $additionInformation));
+    }
+
+    /**
+     * @param array $information
      * @return array
      */
-    public function getShippingMethods(Quote $quote)
+    private function sanitizeInformation(array $information)
     {
-        $result          = [];
-        $shippingAddress = $quote->getShippingAddress();
-        $shippingAddress->addData($this->_addressInterface->getData());
-        $shippingAddress->setCollectShippingRates(true);
-        $this->_totalsCollector->collectAddressTotals($quote, $shippingAddress);
-        $shippingRates = $shippingAddress->getGroupedAllShippingRates();
-        foreach ($shippingRates as $carrierRates) {
-            foreach ($carrierRates as $rate) {
-                $result[] = $this->_shippingMethodConverter->modelToDataObject($rate, $quote->getQuoteCurrencyCode());
+        $allowed = [
+            'order_comment',
+            'deliveryComment',
+            'deliveryTime',
+            'houseSecurityCode',
+            'is_subscribed',
+            'register',
+            'password',
+            'same_as_shipping',
+            'billing-same-shipping',
+            'giftMessage',
+        ];
+        $result = [];
+        foreach ($allowed as $key) {
+            if (!array_key_exists($key, $information)) {
+                continue;
+            }
+            $value = $information[$key];
+            if (is_array($value)) {
+                $result[$key] = $this->sanitizeNestedArray($value);
+            } elseif (is_scalar($value)) {
+                $value = (string)$value;
+                if ($key !== 'password') {
+                    $value = trim(strip_tags($value));
+                }
+                $result[$key] = $value;
             }
         }
 
@@ -329,22 +410,84 @@ class CheckoutManagement implements CheckoutManagementInterface
     }
 
     /**
-     * @param $cartId
-     * @param $additionInformation
+     * @param array $values
+     * @return array
+     */
+    private function sanitizeNestedArray(array $values)
+    {
+        $result = [];
+        foreach ($values as $key => $value) {
+            $key = is_string($key) ? preg_replace('/[^a-zA-Z0-9_\-]/', '', $key) : $key;
+            if ($key === '' || $key === null) {
+                continue;
+            }
+            if (is_array($value)) {
+                $result[$key] = $this->sanitizeNestedArray($value);
+            } elseif (is_scalar($value)) {
+                $result[$key] = trim(strip_tags((string)$value));
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param Quote $quote
+     * @return array
+     */
+    public function getShippingMethods(Quote $quote)
+    {
+        $result = [];
+        $shippingAddress = $quote->getShippingAddress();
+        if ($this->addressInterface instanceof \Magento\Framework\DataObject) {
+            $shippingAddress->addData($this->addressInterface->getData());
+        }
+        $shippingAddress->setCollectShippingRates(true);
+        $this->totalsCollector->collectAddressTotals($quote, $shippingAddress);
+        $shippingRates = $shippingAddress->getGroupedAllShippingRates();
+        foreach ($shippingRates as $carrierRates) {
+            foreach ($carrierRates as $rate) {
+                $result[] = $this->shippingMethodConverter->modelToDataObject($rate, $quote->getQuoteCurrencyCode());
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param int $cartId
+     * @param array $additionInformation
+     * @return void
      * @throws CouldNotSaveException
+     * @throws InputException
      * @throws NoSuchEntityException
      */
     public function addGiftMessage($cartId, $additionInformation)
     {
-        /** @var \Magento\Quote\Model\Quote $quote */
-        $quote = $this->cartRepository->getActive($cartId);
-
-        if (!$this->dataHelper->isDisabledGiftMessage() && isset($additionInformation['giftMessage'])) {
-            $giftMessage = dataHelper::jsonDecode($additionInformation['giftMessage']);
-            $this->giftMessage->setSender(isset($giftMessage['sender']) ? $giftMessage['sender'] : '');
-            $this->giftMessage->setRecipient(isset($giftMessage['recipient']) ? $giftMessage['recipient'] : '');
-            $this->giftMessage->setMessage(isset($giftMessage['message']) ? $giftMessage['message'] : '');
-            $this->giftMessageManagement->setMessage($quote, 'quote', $this->giftMessage);
+        if ($this->dataHelper->isDisabledGiftMessage() || empty($additionInformation['giftMessage'])) {
+            return;
         }
+
+        /** @var Quote $quote */
+        $quote = $this->cartRepository->getActive($cartId);
+        $rawMessage = $additionInformation['giftMessage'];
+        if (is_string($rawMessage)) {
+            try {
+                $giftMessageData = $this->serializer->unserialize($rawMessage);
+            } catch (\InvalidArgumentException $e) {
+                throw new InputException(__('Invalid gift message data.'), $e);
+            }
+        } else {
+            $giftMessageData = $rawMessage;
+        }
+        if (!is_array($giftMessageData)) {
+            return;
+        }
+
+        $giftMessage = $this->giftMessageFactory->create();
+        $giftMessage->setSender(isset($giftMessageData['sender']) ? (string)$giftMessageData['sender'] : '');
+        $giftMessage->setRecipient(isset($giftMessageData['recipient']) ? (string)$giftMessageData['recipient'] : '');
+        $giftMessage->setMessage(isset($giftMessageData['message']) ? (string)$giftMessageData['message'] : '');
+        $this->giftMessageManagement->setMessage($quote, 'quote', $giftMessage);
     }
 }

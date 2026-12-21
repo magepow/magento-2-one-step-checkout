@@ -8,12 +8,18 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Plugin\Authorization;
 
 use Magento\Authorization\Model\UserContextInterface;
 use Magento\Checkout\Model\Session;
 use Magepow\OnestepCheckout\Helper\Data;
 
+/**
+ * Customer user context plugin for one step checkout registration.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class UserContext
 {
     /**
@@ -24,26 +30,27 @@ class UserContext
     /**
      * @var Session
      */
-    protected $_checkoutSession;
+    protected $checkoutSession;
 
     /**
      * UserContext constructor.
+     *
      * @param Data $dataHelper
      * @param Session $checkoutSession
      */
     public function __construct(
         Data $dataHelper,
         Session $checkoutSession
-    )
-    {
-        $this->dataHelper       = $dataHelper;
-        $this->_checkoutSession = $checkoutSession;
+    ) {
+        $this->dataHelper = $dataHelper;
+        $this->checkoutSession = $checkoutSession;
     }
 
     /**
      * @param UserContextInterface $userContext
-     * @param $result
+     * @param mixed $result
      * @return int
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function afterGetUserType(UserContextInterface $userContext, $result)
     {
@@ -56,13 +63,14 @@ class UserContext
 
     /**
      * @param UserContextInterface $userContext
-     * @param $result
+     * @param mixed $result
      * @return int
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function afterGetUserId(UserContextInterface $userContext, $result)
     {
         if ($this->dataHelper->isFlagMethodRegister()) {
-            return $this->_checkoutSession->getQuote()->getCustomerId();
+            return (int)$this->checkoutSession->getQuote()->getCustomerId();
         }
 
         return $result;

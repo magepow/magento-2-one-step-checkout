@@ -8,53 +8,89 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Model\Gift;
 
+use Magento\Checkout\Model\Session;
+use Magento\Framework\DataObjectFactory;
+use Magento\GiftMessage\Api\CartRepositoryInterface;
+use Magento\GiftMessage\Api\ItemRepositoryInterface;
+use Magento\GiftMessage\Helper\Message as MessageHelper;
+use Magento\GiftMessage\Model\MessageFactory;
+use Magento\GiftMessage\Model\ResourceModel\Message\CollectionFactory;
+use Magento\Store\Model\StoreManagerInterface;
 
+/**
+ * Gift message provider for one step checkout.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class Messages
 {
     const QUOTE_MESSAGE_INDEX = 0;
+
     /**
-     * @var \Magento\Checkout\Model\Session
+     * @var Session
      */
     protected $checkoutSession;
+
     /**
-     * @var \Magento\GiftMessage\Helper\Message
+     * @var MessageHelper
      */
     protected $messageHelper;
+
     /**
-     * @var \Magento\Store\Model\StoreManagerInterface
+     * @var StoreManagerInterface
      */
     protected $storeManager;
+
     /**
-     * @var \Magento\GiftMessage\Model\ResourceModel\Message\CollectionFactory
+     * @var CollectionFactory
      */
     protected $collectionFactory;
+
     /**
-     * @var \Magento\GiftMessage\Api\CartRepositoryInterface
+     * @var CartRepositoryInterface
      */
     protected $cartRepository;
+
     /**
-     * @var \Magento\GiftMessage\Api\ItemRepositoryInterface
+     * @var ItemRepositoryInterface
      */
     protected $itemRepository;
+
     /**
-     * @var \Magento\GiftMessage\Model\MessageFactory
+     * @var MessageFactory
      */
     protected $messageFactory;
 
+    /**
+     * @var DataObjectFactory
+     */
+    protected $dataObjectFactory;
+
+    /**
+     * @param Session $checkoutSession
+     * @param MessageHelper $messageHelper
+     * @param StoreManagerInterface $storeManager
+     * @param CollectionFactory $collectionFactory
+     * @param CartRepositoryInterface $cartRepository
+     * @param ItemRepositoryInterface $itemRepository
+     * @param MessageFactory $messageFactory
+     * @param DataObjectFactory $dataObjectFactory
+     * @SuppressWarnings("PHPMD.ExcessiveParameterList")
+     */
     public function __construct(
-        \Magento\Checkout\Model\Session $checkoutSession,
-        \Magento\GiftMessage\Helper\Message $messageHelper,
-        \Magento\Store\Model\StoreManagerInterface $storeManager,
-        \Magento\GiftMessage\Model\ResourceModel\Message\CollectionFactory $collectionFactory,
-
-        \Magento\GiftMessage\Api\CartRepositoryInterface $cartRepository,
-        \Magento\GiftMessage\Api\ItemRepositoryInterface $itemRepository,
-        \Magento\GiftMessage\Model\MessageFactory $messageFactory
+        Session $checkoutSession,
+        MessageHelper $messageHelper,
+        StoreManagerInterface $storeManager,
+        CollectionFactory $collectionFactory,
+        CartRepositoryInterface $cartRepository,
+        ItemRepositoryInterface $itemRepository,
+        MessageFactory $messageFactory,
+        DataObjectFactory $dataObjectFactory
     ) {
-
         $this->checkoutSession = $checkoutSession;
         $this->messageHelper = $messageHelper;
         $this->storeManager = $storeManager;
@@ -62,74 +98,87 @@ class Messages
         $this->cartRepository = $cartRepository;
         $this->itemRepository = $itemRepository;
         $this->messageFactory = $messageFactory;
+        $this->dataObjectFactory = $dataObjectFactory;
     }
 
+    /**
+     * Retrieve gift messages for quote items and the whole order.
+     *
+     * @return array|false
+     */
     public function getGiftMessages()
     {
         $quote = $this->checkoutSession->getQuote();
-
-        if ($quote->isVirtual())
+        if ($quote->isVirtual() || 0 == $quote->getItemsCount()) {
             return false;
-
-        if (0 == $quote->getItemsCount())
-            return false;
+        }
 
         $messages = [];
-
-        if ($this->messageHelper->isMessagesAllowed('quote', $quote, $this->storeManager->getStore())) {
+        $storeId = (int)$this->storeManager->getStore()->getId();
+        if ($this->messageHelper->isMessagesAllowed('quote', $quote, $storeId)) {
             $messages[self::QUOTE_MESSAGE_INDEX] = $quote->getGiftMessageId();
         }
 
         foreach ($quote->getAllVisibleItems() as $item) {
-            if ($item->getIsVirtual())
+            if ($item->getIsVirtual()) {
                 continue;
-
-            if (!$this->messageHelper->isMessagesAllowed('order_item', $quote, $this->storeManager->getStore()))
+            }
+            if (!$this->messageHelper->isMessagesAllowed('order_item', $quote, $storeId)) {
                 continue;
-
+            }
             $messages[$item->getId()] = $item->getGiftMessageId();
         }
 
+        $messageIds = array_values(array_filter($messages));
         /** @var \Magento\GiftMessage\Model\ResourceModel\Message\Collection $messageCollection */
         $messageCollection = $this->collectionFactory->create();
-        $messageCollection->addFieldToFilter('gift_message_id', ['in' => $messages]);
+        if (!empty($messageIds)) {
+            $messageCollection->addFieldToFilter('gift_message_id', ['in' => $messageIds]);
+        }
 
-        foreach ($messages as $i => $id) {
-            $message = $messageCollection->getItemById($id);
+        foreach ($messages as $index => $id) {
+            $message = null;
+            if ($id) {
+                $message = $messageCollection->getItemById($id);
+            }
             if (!$message) {
-                $message = new \Magento\Framework\DataObject(['item_id' => $id]);
+                $message = $this->dataObjectFactory->create(['data' => ['gift_message_id' => $id]]);
             }
 
-            if ($i != self::QUOTE_MESSAGE_INDEX) {
-                $for = $quote->getItemById($i)->getName();
-            }
-            else {
+            if ($index != self::QUOTE_MESSAGE_INDEX) {
+                $quoteItem = $quote->getItemById($index);
+                $for = $quoteItem ? $quoteItem->getName() : __('Item');
+            } else {
                 $for = __('Whole Order');
             }
 
-            $title = __('Gift Message for %1 (optional)', $for);
-
-            $message->setData('title', $title);
-
-            $messages[$i] = $message;
+            $message->setData('title', __('Gift Message for %1 (optional)', $for));
+            $messages[$index] = $message;
         }
 
         return $messages;
     }
 
+    /**
+     * Remove all gift messages from the current quote and its items.
+     *
+     * @return void
+     */
     public function clearGiftMessages()
     {
         $quote = $this->checkoutSession->getQuote();
 
-        $emptyMessage = $this->messageFactory->create();
-
         if ($quote->getGiftMessageId()) {
-            $this->cartRepository->save($quote->getId(), $emptyMessage);
+            $this->cartRepository->save($quote->getId(), $this->messageFactory->create());
         }
 
         foreach ($quote->getAllVisibleItems() as $item) {
             if ($item->getGiftMessageId()) {
-                $this->cartRepository->save($quote->getId(), $emptyMessage);
+                $this->itemRepository->save(
+                    $quote->getId(),
+                    $this->messageFactory->create(),
+                    $item->getId()
+                );
             }
         }
     }

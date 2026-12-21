@@ -8,10 +8,13 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 namespace Magepow\OnestepCheckout\Model;
 
 use Magento\Checkout\Model\Session;
 use Magento\Customer\Api\AccountManagementInterface;
+use Magento\Customer\Api\Data\CustomerInterface;
+use Magento\Framework\Api\AbstractSimpleObject;
 use Magento\Framework\Api\DataObjectHelper;
 use Magento\Framework\DataObject\Copy;
 use Magento\Quote\Model\CustomerManagement;
@@ -19,6 +22,11 @@ use Magento\Quote\Model\Quote;
 use Magepow\OnestepCheckout\Helper\Data;
 
 
+/**
+ * Prepare customer registration data during one step checkout.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
+ */
 class CheckoutRegister
 {
     /**
@@ -58,11 +66,12 @@ class CheckoutRegister
 
     /**
      * CheckoutRegister constructor.
+     *
      * @param Session $checkoutSession
      * @param Copy $objectCopyService
      * @param DataObjectHelper $dataObjectHelper
      * @param AccountManagementInterface $accountManagement
-     * @param \Magento\Quote\Model\CustomerManagement $customerManagement
+     * @param CustomerManagement $customerManagement
      * @param Data $dataHelper
      */
     public function __construct(
@@ -72,8 +81,7 @@ class CheckoutRegister
         AccountManagementInterface $accountManagement,
         CustomerManagement $customerManagement,
         Data $dataHelper
-    )
-    {
+    ) {
         $this->checkoutSession    = $checkoutSession;
         $this->_objectCopyService = $objectCopyService;
         $this->dataObjectHelper   = $dataObjectHelper;
@@ -101,11 +109,16 @@ class CheckoutRegister
 
         /** One step check out additional data */
         $data = $this->checkoutSession->getData();
+        if (!is_array($data)) {
+            $data = [];
+        }
+        $oscData = $this->checkoutSession->getOnestepCheckoutData();
+        if (is_array($oscData)) {
+            $data = array_merge($data, $oscData);
+        }
 
         /** Create account when checkout */
-        if (isset($data['register']) && $data['register']
-            && isset($data['password']) && $data['password']
-        ) {
+        if (!empty($data['register']) && !empty($data['password'])) {
             $quote->setCheckoutMethod(\Magento\Checkout\Model\Type\Onepage::METHOD_REGISTER)
                 ->setCustomerIsGuest(false)
                 ->setCustomerGroupId(null)
@@ -120,7 +133,8 @@ class CheckoutRegister
     /**
      * Prepare quote for customer registration and customer order submit
      *
-     * @param \Magento\Quote\Model\Quote $quote
+     * @param Quote $quote
+     * @param array $data
      * @return void
      */
     protected function _prepareNewCustomerQuote(Quote $quote, $data)
@@ -129,14 +143,17 @@ class CheckoutRegister
         $shipping = $quote->isVirtual() ? null : $quote->getShippingAddress();
 
         $customer  = $quote->getCustomer();
+        if (!$customer instanceof CustomerInterface) {
+            return;
+        }
         $dataArray = $billing->getData();
-        if (isset($data['customerAttributes']) && $data['customerAttributes']) {
+        if (!empty($data['customerAttributes']) && is_array($data['customerAttributes'])) {
             $dataArray = array_merge($dataArray, $data['customerAttributes']);
         }
         $this->dataObjectHelper->populateWithArray(
             $customer,
             $dataArray,
-            '\Magento\Customer\Api\Data\CustomerInterface'
+            CustomerInterface::class
         );
 
         $quote->setCustomer($customer);
@@ -148,17 +165,21 @@ class CheckoutRegister
 
         /** Init customer address */
         $customerBillingData = $billing->exportCustomerAddress();
-        $customerBillingData->setIsDefaultBilling(true)
-            ->setData('should_ignore_validation', true);
+        $customerBillingData->setIsDefaultBilling(true);
+        if ($customerBillingData instanceof AbstractSimpleObject) {
+            $customerBillingData->setData('should_ignore_validation', true);
+        }
 
         if ($shipping) {
-            if (isset($data['same_as_shipping']) && $data['same_as_shipping']) {
+            if (!empty($data['same_as_shipping'])) {
                 $shipping->setCustomerAddressData($customerBillingData);
                 $customerBillingData->setIsDefaultShipping(true);
             } else {
                 $customerShippingData = $shipping->exportCustomerAddress();
-                $customerShippingData->setIsDefaultShipping(true)
-                    ->setData('should_ignore_validation', true);
+                $customerShippingData->setIsDefaultShipping(true);
+                if ($customerShippingData instanceof AbstractSimpleObject) {
+                    $customerShippingData->setData('should_ignore_validation', true);
+                }
                 $shipping->setCustomerAddressData($customerShippingData);
                 // Add shipping address to quote since customer Data Object does not hold address information
                 $quote->addCustomerAddress($customerShippingData);

@@ -8,44 +8,52 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Helper;
 
 use Magepow\OnestepCheckout\Model\System\Config\Source\ComponentPosition;
 use Exception;
-use Magento\Backend\App\Config;
+use Magento\Backend\App\ConfigInterface;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\Helper\AbstractHelper;
 use Magento\Framework\App\Helper\Context;
-use Magento\Framework\App\ObjectManager;
 use Magento\Framework\App\ProductMetadataInterface;
+use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\State;
-use Magento\Framework\Json\Helper\Data as JsonHelper;
-use Magento\Framework\ObjectManagerInterface;
-use Magento\Framework\UrlInterface;
+use Magento\Framework\Serialize\SerializerInterface;
+use Magento\Directory\Helper\Data as DirectoryHelper;
 use Magento\Store\Model\ScopeInterface;
-use Magento\Store\Model\StoreManagerInterface;
 
+/**
+ * One step checkout configuration and formatting helper.
+ *
+ * @SuppressWarnings("PHPMD.ExcessivePublicCount")
+ * @SuppressWarnings("PHPMD.CouplingBetweenObjects")
+ */
 class Data extends AbstractHelper
 {
-
     const CONFIG_MODULE_PATH = 'magepow_onestepcheckout';
     const CONFIG_PATH_DISPLAY = 'display_configuration';
     const CONFIG_PATH_DESIGN = 'design_configuration';
     const CONFIG_PATH_BLOCK = 'block_configuration';
     const SORTED_FIELD_POSITION = 'magepow_onestepcheckout/field/position';
     const XML_PATH_DISABLE_GUEST_CHECKOUT = 'catalog/downloadable/disable_guest_checkout';
-    protected $configModule;
+
     /**
      * @var bool onestepcheckout Method Register
      */
     protected $_flagMethodRegister = false;
 
     /**
-     * @var Address
+     * @var Address|null
      */
     protected $_addressHelper;
 
+    /**
+     * @var AddressFactory
+     */
+    protected $addressFactory;
 
     /**
      * @type array
@@ -53,19 +61,29 @@ class Data extends AbstractHelper
     protected $_data = [];
 
     /**
-     * @type StoreManagerInterface
-     */
-    protected $storeManager;
-
-    /**
-     * @type ObjectManagerInterface
-     */
-    protected $objectManager;
-
-    /**
-     * @var Config
+     * @var ConfigInterface
      */
     protected $backendConfig;
+
+    /**
+     * @var SerializerInterface
+     */
+    protected $serializer;
+
+    /**
+     * @var ProductMetadataInterface
+     */
+    protected $productMetadata;
+
+    /**
+     * @var State
+     */
+    protected $state;
+
+    /**
+     * @var DirectoryHelper
+     */
+    protected $directoryData;
 
     /**
      * @var array
@@ -74,16 +92,28 @@ class Data extends AbstractHelper
 
     /**
      * @param Context $context
-     * @param ObjectManagerInterface $objectManager
-     * @param StoreManagerInterface $storeManager
+     * @param SerializerInterface $serializer
+     * @param ProductMetadataInterface $productMetadata
+     * @param State $state
+     * @param DirectoryHelper $directoryData
+     * @param ConfigInterface $backendConfig
+     * @param AddressFactory $addressFactory
      */
     public function __construct(
         Context $context,
-        ObjectManagerInterface $objectManager,
-        StoreManagerInterface $storeManager
+        SerializerInterface $serializer,
+        ProductMetadataInterface $productMetadata,
+        State $state,
+        DirectoryHelper $directoryData,
+        ConfigInterface $backendConfig,
+        AddressFactory $addressFactory
     ) {
-        $this->objectManager = $objectManager;
-        $this->storeManager = $storeManager;
+        $this->serializer      = $serializer;
+        $this->productMetadata = $productMetadata;
+        $this->state           = $state;
+        $this->directoryData   = $directoryData;
+        $this->backendConfig   = $backendConfig;
+        $this->addressFactory  = $addressFactory;
 
         parent::__construct($context);
     }
@@ -97,10 +127,13 @@ class Data extends AbstractHelper
         return $this->getConfigGeneral('enabled', $storeId);
     }
 
+    /**
+     * @return Address
+     */
     public function getAddressHelper()
     {
         if (!$this->_addressHelper) {
-            $this->_addressHelper = $this->objectManager->get(Address::class);
+            $this->_addressHelper = $this->addressFactory->create();
         }
 
         return $this->_addressHelper;
@@ -117,6 +150,7 @@ class Data extends AbstractHelper
 
         return $this->getConfigValue(static::CONFIG_MODULE_PATH . $field, $storeId);
     }
+
     /**
      * @param string $code
      * @param null $storeId
@@ -125,30 +159,28 @@ class Data extends AbstractHelper
     public function getConfigGeneral($code = '', $storeId = null)
     {
         $code = ($code !== '') ? '/' . $code : '';
+
         return $this->getConfigValue(static::CONFIG_MODULE_PATH . '/general' . $code, $storeId);
     }
 
     /**
-     * @param $field
-     * @param null $scopeValue
+     * @param string $field
+     * @param int|string|null $scopeValue
      * @param string $scopeType
      * @return array|mixed
      */
     public function getConfigValue($field, $scopeValue = null, $scopeType = ScopeInterface::SCOPE_STORE)
     {
         if ($scopeValue === null && !$this->isArea()) {
-            /** @var Config $backendConfig */
-            if (!$this->backendConfig) {
-                $this->backendConfig = $this->objectManager->get(\Magento\Backend\App\ConfigInterface::class);
-            }
             return $this->backendConfig->getValue($field);
         }
+
         return $this->scopeConfig->getValue($field, $scopeType, $scopeValue);
     }
 
     /**
-     * @param $name
-     * @return null
+     * @param string $name
+     * @return mixed|null
      */
     public function getData($name)
     {
@@ -160,8 +192,8 @@ class Data extends AbstractHelper
     }
 
     /**
-     * @param $name
-     * @param $value
+     * @param string $name
+     * @param mixed $value
      * @return $this
      */
     public function setData($name, $value)
@@ -170,53 +202,49 @@ class Data extends AbstractHelper
 
         return $this;
     }
+
     /**
-     * @return mixed
+     * @return string
      */
     public function getCurrentUrl()
     {
-        $model = $this->objectManager->get(UrlInterface::class);
-
-        return $model->getCurrentUrl();
+        return $this->_urlBuilder->getCurrentUrl();
     }
 
     /**
-     * @param $ver
+     * @param string $ver
      * @param string $operator
-     * @return mixed
+     * @return bool
      */
     public function versionCompare($ver, $operator = '>=')
     {
-        $productMetadata = $this->objectManager->get(ProductMetadataInterface::class);
-        $version = $productMetadata->getVersion(); //will return the magento version
-
-        return version_compare($version, $ver, $operator);
+        return version_compare($this->productMetadata->getVersion(), $ver, $operator);
     }
 
     /**
-     * @param $data
+     * @param mixed $data
      * @return string
      */
     public function serialize($data)
     {
-        if ($this->versionCompare('2.2.0')) {
+        try {
+            return $this->serializer->serialize($data);
+        } catch (Exception $e) {
             return self::jsonEncode($data);
         }
-
-        return $this->getSerializeClass()->serialize($data);
     }
 
     /**
-     * @param $string
+     * @param string $string
      * @return mixed
      */
     public function unserialize($string)
     {
-        if ($this->versionCompare('2.2.0')) {
+        try {
+            return $this->serializer->unserialize($string);
+        } catch (Exception $e) {
             return self::jsonDecode($string);
         }
-
-        return $this->getSerializeClass()->unserialize($string);
     }
 
     /**
@@ -225,25 +253,25 @@ class Data extends AbstractHelper
      */
     public static function jsonEncode($valueToEncode)
     {
-        try {
-            $encodeValue = self::getJsonHelper()->jsonEncode($valueToEncode);
-        } catch (Exception $e) {
-            $encodeValue = '{}';
-        }
+        $encodeValue = json_encode($valueToEncode);
 
-        return $encodeValue;
+        return $encodeValue === false ? '{}' : $encodeValue;
     }
 
     /**
-     * @param string $encodedValue
+     * @param mixed $encodedValue
      * @return mixed
      */
     public static function jsonDecode($encodedValue)
     {
-        try {
-            $decodeValue = self::getJsonHelper()->jsonDecode($encodedValue);
-        } catch (Exception $e) {
-            $decodeValue = [];
+        if (!is_string($encodedValue) || $encodedValue === '') {
+            return [];
+        }
+
+        $decodeValue = json_decode($encodedValue, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE || $decodeValue === null) {
+            return [];
         }
 
         return $decodeValue;
@@ -256,18 +284,16 @@ class Data extends AbstractHelper
     {
         return $this->isArea(Area::AREA_ADMINHTML);
     }
+
     /**
      * @param string $area
-     * @return mixed
+     * @return bool
      */
     public function isArea($area = Area::AREA_FRONTEND)
     {
         if (!isset($this->isArea[$area])) {
-            /** @var State $state */
-            $state = $this->objectManager->get(\Magento\Framework\App\State::class);
-
             try {
-                $this->isArea[$area] = ($state->getAreaCode() == $area);
+                $this->isArea[$area] = ($this->state->getAreaCode() == $area);
             } catch (Exception $e) {
                 $this->isArea[$area] = false;
             }
@@ -277,54 +303,21 @@ class Data extends AbstractHelper
     }
 
     /**
-     * @param $path
-     * @param array $arguments
-     *
-     * @return mixed
-     */
-    public function createObject($path, $arguments = [])
-    {
-        return $this->objectManager->create($path, $arguments);
-    }
-
-    /**
-     * @param $path
-     *
-     * @return mixed
-     */
-    public function getObject($path)
-    {
-        return $this->objectManager->get($path);
-    }
-
-    /**
-     * @return JsonHelper|mixed
-     */
-    public static function getJsonHelper()
-    {
-        return ObjectManager::getInstance()->get(JsonHelper::class);
-    }
-
-    /**
-     * @return mixed
-     */
-    protected function getSerializeClass()
-    {
-        return $this->objectManager->get('Zend_Serializer_Adapter_PhpSerialize');
-    }
-
-    /**
      * @param null $store
      * @return bool
      */
     public function isOnePage($store = null)
     {
         $moduleEnable = $this->isEnabled($store);
-        $isModule  = ($this->_request->getRouteName() == 'onestepcheckout');
+        $isModule     = $this->_request instanceof HttpRequest
+            && $this->_request->getRouteName() === 'onestepcheckout';
 
         return $moduleEnable && $isModule;
     }
 
+    /**
+     * @return bool
+     */
     public function isFlagMethodRegister()
     {
         return $this->_flagMethodRegister;
@@ -332,6 +325,7 @@ class Data extends AbstractHelper
 
     /**
      * @param bool $flag
+     * @return void
      */
     public function setFlagMethodRegister($flag)
     {
@@ -348,6 +342,7 @@ class Data extends AbstractHelper
     }
 
     /************************ General Configuration *************************/
+
     /**
      * @param null $store
      * @return mixed
@@ -363,7 +358,7 @@ class Data extends AbstractHelper
      */
     public function getDefaultCountryId($store = null)
     {
-        return $this->objectManager->get('Magento\Directory\Helper\Data')->getDefaultCountry($store);
+        return $this->directoryData->getDefaultCountry($store);
     }
 
     /**
@@ -385,17 +380,18 @@ class Data extends AbstractHelper
     }
 
     /**
-     * @param $quote
+     * @param \Magento\Quote\Model\Quote $quote
      * @param null $store
      * @return bool
+     * @SuppressWarnings("PHPMD.BooleanGetMethodName")
      */
     public function getAllowGuestCheckout($quote, $store = null)
     {
-        $allowGuestCheckout = boolval($this->getConfigGeneral('allow_guest_checkout', $store));
+        $allowGuestCheckout = (bool)$this->getConfigGeneral('allow_guest_checkout', $store);
 
         if ($this->scopeConfig->isSetFlag(
-           self::XML_PATH_DISABLE_GUEST_CHECKOUT,
-            \Magento\Store\Model\ScopeInterface::SCOPE_STORE,
+            self::XML_PATH_DISABLE_GUEST_CHECKOUT,
+            ScopeInterface::SCOPE_STORE,
             $store
         )
         ) {
@@ -428,11 +424,19 @@ class Data extends AbstractHelper
     {
         return $this->getConfigGeneral('google_api_key', $store);
     }
+
+    /**
+     * @param null $store
+     * @return mixed
+     */
     public function getGoogleSpecificCountry($store = null)
     {
         return $this->getConfigGeneral('google_specific_country', $store);
     }
 
+    /**
+     * @return bool
+     */
     public function isGoogleHttps()
     {
         $isEnable = ($this->getAutoDetectedAddress() == 'google');
@@ -440,6 +444,10 @@ class Data extends AbstractHelper
         return $isEnable && $this->_request->isSecure();
     }
 
+    /**
+     * @param null $store
+     * @return mixed
+     */
     public function getAutoDetectedAddress($store = null)
     {
         return $this->getConfigGeneral('auto_detect_address', $store);
@@ -456,7 +464,7 @@ class Data extends AbstractHelper
 
     /********************************** Display Configuration *********************
      *
-     * @param $code
+     * @param string $code
      * @param null $store
      * @return mixed
      */
@@ -482,7 +490,7 @@ class Data extends AbstractHelper
      */
     public function isShowItemListToggle($store = null)
     {
-        return !!$this->getDisplayConfig('show_item_list_toggle', $store);
+        return (bool)$this->getDisplayConfig('show_item_list_toggle', $store);
     }
 
     /**
@@ -496,7 +504,7 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function disabledPaymentCoupon($store = null)
     {
@@ -505,7 +513,7 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function disabledReviewCoupon($store = null)
     {
@@ -514,29 +522,35 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function isDisabledComment($store = null)
     {
         return !$this->getDisplayConfig('enabled_comments', $store);
     }
+
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function isDisabledOrderComment($store = null)
     {
         return !$this->getDisplayConfig('enabled_order_comments', $store);
     }
+
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function enabledDeliveryTime($store = null)
     {
         return !$this->getDisplayConfig('enabled_date', $store);
     }
 
+    /**
+     * @param null $store
+     * @return bool
+     */
     public function enabledChecknewletter($store = null)
     {
         return !$this->getDisplayConfig('checked_newsletter', $store);
@@ -552,6 +566,7 @@ class Data extends AbstractHelper
 
         return $deliveryTimeFormat ?: \Magepow\OnestepCheckout\Model\System\Config\Source\DeliveryTime::DAY_MONTH_YEAR;
     }
+
     /**
      * @param null $store
      * @return bool|mixed
@@ -561,10 +576,15 @@ class Data extends AbstractHelper
         return $this->getDisplayConfig('delivery_time_off', $store);
     }
 
+    /**
+     * @param null $store
+     * @return mixed
+     */
     public function getNewletter($store = null)
     {
         return $this->getDisplayConfig('checked_newsletter', $store);
     }
+
     /**
      * @param null $store
      * @return mixed
@@ -576,7 +596,7 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function isEnabledTOC($store = null)
     {
@@ -585,7 +605,7 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function disabledPaymentTOC($store = null)
     {
@@ -594,7 +614,7 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function disabledReviewTOC($store = null)
     {
@@ -603,7 +623,7 @@ class Data extends AbstractHelper
 
     /**
      * @param null $store
-     * @return mixed
+     * @return bool
      */
     public function isDisabledGiftMessage($store = null)
     {
@@ -632,11 +652,13 @@ class Data extends AbstractHelper
         return $this->getModuleConfig($code, $store);
     }
 
+    /**
+     * @return bool
+     */
     public function isUsedMaterialDesign()
     {
-        return $this->getDesignConfig('page_design') == 'material' ? true : false;
+        return $this->getDesignConfig('page_design') == 'material';
     }
-
 
     /***************************** Compatible Modules *****************************
      *
@@ -646,6 +668,7 @@ class Data extends AbstractHelper
     {
         return $this->_moduleManager->isOutputEnabled('MultiSafepay_Connect');
     }
+
     /**
      * @return mixed
      */
@@ -654,6 +677,10 @@ class Data extends AbstractHelper
         return $this->getConfigValue(\Magento\Framework\View\DesignInterface::XML_PATH_THEME_ID);
     }
 
+    /**
+     * @param null $store
+     * @return mixed
+     */
     public function isShowHeaderFooter($store = null)
     {
         return $this->getDisplayConfig('display_foothead', $store);

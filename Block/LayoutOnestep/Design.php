@@ -8,6 +8,7 @@
  * @Author: magepow<support@magepow.com>
  * @github: <https://github.com/magepow>
  */
+declare(strict_types=1);
 
 namespace Magepow\OnestepCheckout\Block\LayoutOnestep;
 
@@ -48,14 +49,17 @@ class Design extends Template
         ThemeProviderInterface $themeProviderInterface,
         CheckoutSession $checkoutSession,
         array $data = []
-    )
-    {
+    ) {
         parent::__construct($context, $data);
 
         $this->dataHelper              = $dataHelper;
         $this->_themeProviderInterface = $themeProviderInterface;
         $this->checkoutSession         = $checkoutSession;
     }
+
+    /**
+     * @return Data
+     */
     public function getHelperConfig()
     {
         return $this->dataHelper;
@@ -68,12 +72,13 @@ class Design extends Template
     {
         return $this->getHelperConfig()->getAutoDetectedAddress() == 'google';
     }
+
     /**
      * @return mixed
      */
     public function getGoogleApiKey()
     {
-        return $this->getHelperConfig()->getGoogleApiKey();
+        return trim((string)$this->getHelperConfig()->getGoogleApiKey());
     }
 
     /**
@@ -81,7 +86,9 @@ class Design extends Template
      */
     public function getDesignConfiguration()
     {
-        return $this->getHelperConfig()->getDesignConfig();
+        $config = $this->getHelperConfig()->getDesignConfig();
+
+        return is_array($config) ? $config : [];
     }
 
     /**
@@ -89,7 +96,9 @@ class Design extends Template
      */
     public function getCurrentTheme()
     {
-        return $this->_themeProviderInterface->getThemeById($this->getHelperConfig()->getCurrentThemeId())->getCode();
+        $theme = $this->_themeProviderInterface->getThemeById($this->getHelperConfig()->getCurrentThemeId());
+
+        return $theme->getCode();
     }
 
     /**
@@ -97,6 +106,8 @@ class Design extends Template
      */
     public function isVirtual()
     {
-        return $this->checkoutSession->getQuote()->isVirtual();
+        $quote = $this->checkoutSession->getQuote();
+
+        return $quote ? $quote->isVirtual() : false;
     }
 }
