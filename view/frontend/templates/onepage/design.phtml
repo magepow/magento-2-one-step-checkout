@@ -51,6 +51,18 @@ $customCss         = preg_replace('#</\s*style#i', '<\/style', $customCss);
         border-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
         color: <?= $escaper->escapeHtmlAttr($placeTextColor) ?>;
     }
+    .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply:hover,
+    .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply:focus,
+    .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply:active,
+    .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout:hover,
+    .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout:focus,
+    .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout:active
+    {
+        background-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
+        border-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
+        color: <?= $escaper->escapeHtmlAttr($placeTextColor) ?>;
+        filter: brightness(0.92);
+    }
     .onestepcheckout-index-index .billing-address-same-as-shipping-block{
         display: block !important;
     }

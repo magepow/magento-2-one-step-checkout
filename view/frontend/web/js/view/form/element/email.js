@@ -13,6 +13,7 @@ define([
     'Magento_Checkout/js/model/payment/additional-validators',
     'Magepow_OnestepCheckout/js/action/check-email-availability',
     'Magento_Checkout/js/checkout-data',
+    'Magento_Checkout/js/model/quote',
     'mage/validation'
 ], function (
     $,
@@ -21,7 +22,8 @@ define([
     OneStepCheckoutData,
     additionalValidators,
     checkEmailAvailability,
-    checkoutData
+    checkoutData,
+    quote
 ) {
     'use strict';
 
@@ -32,7 +34,8 @@ define([
         allowGuestCheckout = mageConfig.allowGuestCheckout,
         passwordMinLength = registerConfig.dataPasswordMinLength || 8,
         passwordMinCharacter = registerConfig.dataPasswordMinCharacterSets || 3,
-        customerEmailElement = '.form-login #customer-email';
+        customerEmailElement = '.form-login #customer-email',
+        emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!customer.isLoggedIn() && !allowGuestCheckout) {
         OneStepCheckoutData.setData(cacheKey, true);
@@ -51,8 +54,56 @@ define([
 
         initialize: function () {
             this._super();
+            this.syncGuestEmail(true);
 
             additionalValidators.registerValidator(this);
+        },
+
+        /**
+         * Synchronize quote.guestEmail with the current or persisted guest email.
+         *
+         * @param {Boolean} allowPersistedFallback
+         * @return {String}
+         */
+        syncGuestEmail: function (allowPersistedFallback) {
+            var email;
+
+            if (customer.isLoggedIn()) {
+                return '';
+            }
+
+            email = (this.email() || '').trim();
+            if (!email && allowPersistedFallback) {
+                email = (
+                    checkoutData.getValidatedEmailValue() ||
+                    checkoutData.getInputFieldEmailValue() ||
+                    ''
+                ).trim();
+            }
+
+            if (email && emailPattern.test(email)) {
+                quote.guestEmail = email;
+                checkoutData.setValidatedEmailValue(email);
+
+                return email;
+            }
+
+            quote.guestEmail = null;
+            if (!email) {
+                checkoutData.setValidatedEmailValue('');
+            }
+
+            return '';
+        },
+
+        /**
+         * Sync guest email when the email observable changes.
+         *
+         * @return {void}
+         */
+        emailHasChanged: function () {
+            this._super();
+            this.syncGuestEmail(false);
         },
 
         initObservable: function () {

@@ -51,6 +51,14 @@ authentication is enabled, also configure **Custom PKI Gateway URL**
 (`payment/tns_hosted/api_gateway_other_pki`). Clear the Magento cache and
 redeploy static content after updating configuration or module assets.
 
+This gateway URL setting is required store configuration and is separate from
+the module's code-level safeguards. On `/onestepcheckout` only, the module uses
+a page-scoped RequireJS mapping to prevent Mastercard's shipping-update
+component from reloading the page in a loop when Hosted Checkout is selected,
+and a renderer mixin that synchronizes and validates the guest email before
+Hosted Checkout submits payment/session requests. These safeguards do not
+configure the gateway endpoint and do not alter the default checkout page.
+
 ## License
 
 See [LICENSE.txt](LICENSE.txt).

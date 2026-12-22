@@ -16,6 +16,8 @@
 - Updated Composer constraints for Magento 2.4.x and PHP 8.x.
 - Added escaping and validation for configuration-driven templates.
 - Aligned the one-step checkout email component with Magento core validation and guest email synchronization so `quote.guestEmail` is set before guest payment and payment-session requests.
+- Neutralized the Mastercard Hosted Checkout full-page reload loop on `/onestepcheckout` with a page-scoped RequireJS mapping to a loop-safe shipping-update component; the default checkout page is unchanged.
+- Guarded Mastercard Hosted Checkout guest initialization until a valid guest email is synchronized, preventing `"email" is required` payment-session errors and retrying initialization once the email is entered.
 - Documented the Mastercard Hosted Checkout gateway URL requirement used for both the hosted component and payment-session REST API.
 
 ## 2.2.1

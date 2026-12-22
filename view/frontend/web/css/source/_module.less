@@ -470,18 +470,6 @@
                     flex: 1;
                     margin-right: 10px;
                 }
-                .actions-toolbar {
-                    .primary {
-                        .action-apply {
-                            color: #ffffff;
-                            margin-right: 0;
-                            -moz-border-radius: 0;
-                            -webkit-border-radius: 0;
-                            border-radius: 0;
-                            text-transform: uppercase;
-                        }
-                    }
-                }
             }    
         }
     }
@@ -564,14 +552,47 @@
                 flex: 1;
                 margin-right: 10px;
             }
-            .actions-toolbar {
-                .primary {
-                    .action-apply {
-                        margin-right: 0;
-                        -moz-border-radius: 0;
-                        -webkit-border-radius: 0;
-                        border-radius: 0;
-                        text-transform: uppercase;
+        }
+    }
+
+    .form-discount {
+        .actions-toolbar {
+            flex: 0 0 auto;
+            .primary {
+                display: flex;
+                float: none;
+                .action-apply,
+                .action-cancel {
+                    align-items: center;
+                    border-radius: 3px;
+                    display: inline-flex;
+                    font-size: 1.4rem;
+                    font-weight: 600;
+                    height: 44px;
+                    justify-content: center;
+                    line-height: 1.2;
+                    margin: 0;
+                    min-width: 130px;
+                    padding: 0 20px;
+                    text-transform: uppercase;
+                    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease;
+                    vertical-align: middle;
+                    white-space: nowrap;
+                }
+                .action-apply {
+                    margin-right: 0;
+                }
+                .action-cancel {
+                    background-color: #ffffff;
+                    border: 1px solid #d1d1d1;
+                    color: #333333;
+                    &:hover,
+                    &:focus,
+                    &:active {
+                        background-color: #f5f5f5;
+                        border-color: #999999;
+                        color: #111111;
+                        text-decoration: none;
                     }
                 }
             }

@@ -16,7 +16,9 @@ if (window.location.href.indexOf('onestepcheckout') !== -1) {
                 'Magento_Checkout/js/model/shipping-rates-validator':
                     'Magepow_OnestepCheckout/js/model/shipping/shipping-rates-validator',
                 'Magento_CheckoutAgreements/js/model/agreements-assigner':
-                    'Magepow_OnestepCheckout/js/model/agreement/agreements-assigner'
+                    'Magepow_OnestepCheckout/js/model/agreement/agreements-assigner',
+                'Mastercard_Mastercard/js/checkout/shipping-update':
+                    'Magepow_OnestepCheckout/js/view/checkout/shipping-update'
             },
             'Magepow_OnestepCheckout/js/model/shipping/shipping-rates-validator': {
                 'Magento_Checkout/js/model/shipping-rates-validator':
@@ -53,6 +55,9 @@ if (window.location.href.indexOf('onestepcheckout') !== -1) {
                 },
                 'Magento_Paypal/js/action/set-payment-method': {
                     'Magepow_OnestepCheckout/js/action/set-payment-method-mixin': true
+                },
+                'Mastercard_Mastercard/js/view/payment/method-renderer/tns-hosted': {
+                    'Magepow_OnestepCheckout/js/view/payment/method-renderer/tns-hosted-mixin': true
                 }
             }
         }
