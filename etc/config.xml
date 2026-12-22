@@ -30,7 +30,8 @@
                 <show_coupon>1</show_coupon>
                 <enabled_gift_message>0</enabled_gift_message>
                 <enabled_gift_message_items>0</enabled_gift_message_items>
-                <checked_newsletter>1</checked_newsletter>
+                <enabled_newsletter>1</enabled_newsletter>
+                <checked_newsletter>0</checked_newsletter>
                 <enabled_date>1</enabled_date>
                 <enabled_comments>1</enabled_comments>
                 <enabled_order_comments>1</enabled_order_comments>

@@ -22,6 +22,7 @@ use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\Message\ManagerInterface;
 use Magento\Newsletter\Model\SubscriberFactory;
 use Magento\Sales\Model\Order\CustomerManagement;
+use Magepow\OnestepCheckout\Model\SessionPassword;
 
 /**
  * Create the customer account, login and newsletter subscription after order placement.
@@ -66,6 +67,11 @@ class RegisterSubmitSuccess implements ObserverInterface
     protected $customerManagement;
 
     /**
+     * @var SessionPassword
+     */
+    protected $sessionPassword;
+
+    /**
      * @param \Magento\Checkout\Model\Session $checkoutSession
      * @param \Magento\Customer\Api\AccountManagementInterface $accountManagement
      * @param \Magento\Customer\Model\Url $customerUrl
@@ -73,6 +79,7 @@ class RegisterSubmitSuccess implements ObserverInterface
      * @param \Magento\Customer\Model\Session $customerSession
      * @param \Magento\Newsletter\Model\SubscriberFactory $subscriberFactory
      * @param CustomerManagement $customerManagement
+     * @param SessionPassword $sessionPassword
      */
     public function __construct(
         Session $checkoutSession,
@@ -81,7 +88,8 @@ class RegisterSubmitSuccess implements ObserverInterface
         ManagerInterface $messageManager,
         CustomerSession $customerSession,
         SubscriberFactory $subscriberFactory,
-        CustomerManagement $customerManagement
+        CustomerManagement $customerManagement,
+        SessionPassword $sessionPassword
     )
     {
         $this->checkoutSession    = $checkoutSession;
@@ -91,6 +99,7 @@ class RegisterSubmitSuccess implements ObserverInterface
         $this->_customerSession   = $customerSession;
         $this->subscriberFactory  = $subscriberFactory;
         $this->customerManagement = $customerManagement;
+        $this->sessionPassword    = $sessionPassword;
     }
 
     /**
@@ -98,6 +107,7 @@ class RegisterSubmitSuccess implements ObserverInterface
      * @return void
      * @throws \Magento\Framework\Exception\LocalizedException
      * @SuppressWarnings("PHPMD.CyclomaticComplexity")
+     * @SuppressWarnings("PHPMD.NPathComplexity")
      */
     public function execute(Observer $observer)
     {
@@ -113,52 +123,55 @@ class RegisterSubmitSuccess implements ObserverInterface
         if (is_array($oscData)) {
             $data = array_merge($data, $oscData);
         }
-        if (!empty($data['register']) && !empty($data['password']) && $order && $order->getId()) {
-            $customer = $this->customerManagement->create($order->getId());
+        $password = $this->sessionPassword->getPassword();
+        try {
+            if (!empty($data['register']) && $password !== '' && $order && $order->getId()) {
+                $customer = $this->customerManagement->create($order->getId());
 
-            /* Set customer Id for address */
-            if ($customer->getId()) {
-                $quote->getBillingAddress()->setCustomerId($customer->getId());
-                $quote->getShippingAddress()->setCustomerId($customer->getId());
-            }
+                /* Set customer Id for address */
+                if ($customer->getId()) {
+                    $quote->getBillingAddress()->setCustomerId($customer->getId());
+                    $quote->getShippingAddress()->setCustomerId($customer->getId());
+                }
 
-            if ($customer->getId() &&
-                $this->accountManagement->getConfirmationStatus($customer->getId())
-                === AccountManagement::ACCOUNT_CONFIRMATION_REQUIRED) {
-                $url = $this->_customerUrl->getEmailConfirmationUrl($customer->getEmail());
-                $this->messageManager->addSuccessMessage(
-                // @codingStandardsIgnoreStart
-                    __(
-                        'You must confirm your account. Please check your email for the confirmation link or <a href="%1">click here</a> for a new link.',
-                        $url
-                    )
-                // @codingStandardsIgnoreEnd
-                );
-            } elseif ($customer->getId()) {
-                $this->_customerSession->loginById($customer->getId());
-            }
-        }
-
-        if (!empty($data['is_subscribed'])) {
-            if (!$this->_customerSession->isLoggedIn()) {
-                $subscribedEmail = $quote->getBillingAddress()->getEmail();
-            } else {
-                $customer        = $this->_customerSession->getCustomer();
-                $subscribedEmail = $customer->getEmail();
-            }
-
-            if ($subscribedEmail) {
-                try {
-                    $this->subscriberFactory->create()
-                        ->subscribe($subscribedEmail);
-                } catch (\Exception $e) {
-                    $this->messageManager->addErrorMessage(__('There is an error while subscribing for newsletter.'));
+                if ($customer->getId() &&
+                    $this->accountManagement->getConfirmationStatus($customer->getId())
+                    === AccountManagement::ACCOUNT_CONFIRMATION_REQUIRED) {
+                    $url = $this->_customerUrl->getEmailConfirmationUrl($customer->getEmail());
+                    $this->messageManager->addSuccessMessage(
+                    // @codingStandardsIgnoreStart
+                        __(
+                            'You must confirm your account. Please check your email for the confirmation link or <a href="%1">click here</a> for a new link.',
+                            $url
+                        )
+                    // @codingStandardsIgnoreEnd
+                    );
+                } elseif ($customer->getId()) {
+                    $this->_customerSession->loginById($customer->getId());
                 }
             }
-        }
 
-        $this->checkoutSession->unsRegister();
-        $this->checkoutSession->unsPassword();
-        $this->checkoutSession->unsIsSubscribed();
+            if (!empty($data['is_subscribed'])) {
+                if (!$this->_customerSession->isLoggedIn()) {
+                    $subscribedEmail = $quote->getBillingAddress()->getEmail();
+                } else {
+                    $customer        = $this->_customerSession->getCustomer();
+                    $subscribedEmail = $customer->getEmail();
+                }
+
+                if ($subscribedEmail) {
+                    try {
+                        $this->subscriberFactory->create()
+                            ->subscribe($subscribedEmail);
+                    } catch (\Exception $e) {
+                        $this->messageManager->addErrorMessage(__('There is an error while subscribing for newsletter.'));
+                    }
+                }
+            }
+        } finally {
+            $this->checkoutSession->unsRegister();
+            $this->sessionPassword->clear();
+            $this->checkoutSession->unsIsSubscribed();
+        }
     }
 }

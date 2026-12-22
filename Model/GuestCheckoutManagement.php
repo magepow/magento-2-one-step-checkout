@@ -14,7 +14,9 @@ namespace Magepow\OnestepCheckout\Model;
 
 use Magento\Checkout\Api\Data\ShippingInformationInterface;
 use Magento\Customer\Api\AccountManagementInterface;
+use Magento\Framework\Exception\InputException;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Validator\EmailAddress;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Model\QuoteIdMaskFactory;
 use Psr\Log\LoggerInterface;
@@ -47,24 +49,32 @@ class GuestCheckoutManagement implements \Magepow\OnestepCheckout\Api\GuestCheck
     protected $logger;
 
     /**
+     * @var EmailAddress
+     */
+    protected $emailValidator;
+
+    /**
      * @param QuoteIdMaskFactory $quoteIdMaskFactory
      * @param \Magepow\OnestepCheckout\Api\CheckoutManagementInterface $checkoutManagement
      * @param CartRepositoryInterface $cartRepository
      * @param AccountManagementInterface $accountManagement
      * @param LoggerInterface $logger
+     * @param EmailAddress $emailValidator
      */
     public function __construct(
         QuoteIdMaskFactory $quoteIdMaskFactory,
         \Magepow\OnestepCheckout\Api\CheckoutManagementInterface $checkoutManagement,
         CartRepositoryInterface $cartRepository,
         AccountManagementInterface $accountManagement,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        EmailAddress $emailValidator
     ) {
         $this->quoteIdMaskFactory = $quoteIdMaskFactory;
         $this->checkoutManagement = $checkoutManagement;
         $this->cartRepository = $cartRepository;
         $this->accountManagement = $accountManagement;
         $this->logger = $logger;
+        $this->emailValidator = $emailValidator;
     }
 
     /**
@@ -128,6 +138,7 @@ class GuestCheckoutManagement implements \Magepow\OnestepCheckout\Api\GuestCheck
      */
     public function saveEmailToQuote($cartId, $email)
     {
+        $email = $this->validateEmail($email);
         /** @var \Magento\Quote\Model\Quote $quote */
         $quote = $this->cartRepository->getActive($this->getQuoteIdByMask($cartId));
         $quote->setCustomerEmail($email);
@@ -148,9 +159,30 @@ class GuestCheckoutManagement implements \Magepow\OnestepCheckout\Api\GuestCheck
      */
     public function isEmailAvailable($cartId, $customerEmail, $websiteId = null)
     {
+        $customerEmail = $this->validateEmail($customerEmail);
         $this->saveEmailToQuote($cartId, $customerEmail);
 
         return $this->accountManagement->isEmailAvailable($customerEmail, $websiteId);
+    }
+
+    /**
+     * Validate and normalize a guest email address.
+     *
+     * @param mixed $email
+     * @return string
+     * @throws InputException
+     */
+    private function validateEmail($email)
+    {
+        $email = is_scalar($email) ? trim((string)$email) : '';
+        if ($email === ''
+            || strlen($email) > 255
+            || !$this->emailValidator->isValid($email)
+        ) {
+            throw new InputException(__('Please enter a valid email address.'));
+        }
+
+        return $email;
     }
 
     /**

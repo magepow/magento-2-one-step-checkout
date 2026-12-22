@@ -156,7 +156,7 @@ class DefaultConfigProvider implements ConfigProviderInterface
             'show_toc' => $this->dataHelper->getShowTOC(),
             'qtyIncrements' => $this->getItemQtyIncrement(),
             'isShowItemListToggle' => $this->dataHelper->isShowItemListToggle(),
-            'newsletterDefault' => $this->dataHelper->getNewletter(),
+            'newsletterDefault' => (bool)$this->dataHelper->getNewletter(),
         ];
     }
 

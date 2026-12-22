@@ -31,6 +31,15 @@ redirect standard checkout links to it. All options are store-view scoped.
 Google Maps address autocomplete is optional and requires a site-specific API
 key configured in the admin; no API key is shipped with the module.
 
+### Newsletter
+
+- **Show Newsletter Signup** (`enabled_newsletter`, default **Yes**) controls
+  whether the **Sign Up for Our Newsletter** checkbox is displayed on the
+  checkout page.
+- **Checked Newsletter** (`checked_newsletter`, default **No**) controls
+  whether that checkbox is selected by default. This option is available only
+  when newsletter signup is enabled.
+
 ### Mastercard Hosted Checkout (`tns_hosted`)
 
 When using the Mastercard Hosted Checkout payment method, also configure its

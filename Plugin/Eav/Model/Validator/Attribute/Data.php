@@ -46,7 +46,10 @@ class Data
         Closure $proceed,
         $entity
     ) {
-        if ($this->dataHelper->isFlagMethodRegister()) {
+        if ($this->dataHelper->isFlagMethodRegister()
+            && ($entity instanceof \Magento\Customer\Model\Customer
+                || $entity instanceof \Magento\Customer\Model\Address)
+        ) {
             return true;
         }
 

@@ -277,7 +277,7 @@
                                                     <item name="sortOrder" xsi:type="string">300</item>
                                                     <item name="displayArea" xsi:type="string">summary</item>
                                                     <item name="config" xsi:type="array">
-                                                        <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::enabledChecknewletter"/>
+                                                        <item name="componentDisabled" xsi:type="helper" helper="Magepow\OnestepCheckout\Helper\Data::isDisabledNewsletter"/>
                                                     </item>
                                                 </item>
                                                 <item name="discount" xsi:type="array">

@@ -14,6 +14,7 @@ define([
     'Magepow_OnestepCheckout/js/action/check-email-availability',
     'Magento_Checkout/js/checkout-data',
     'Magento_Checkout/js/model/quote',
+    'Magepow_OnestepCheckout/js/model/guest-email-resolver',
     'mage/validation'
 ], function (
     $,
@@ -23,7 +24,8 @@ define([
     additionalValidators,
     checkEmailAvailability,
     checkoutData,
-    quote
+    quote,
+    guestEmailResolver
 ) {
     'use strict';
 
@@ -84,6 +86,7 @@ define([
             if (email && emailPattern.test(email)) {
                 quote.guestEmail = email;
                 checkoutData.setValidatedEmailValue(email);
+                guestEmailResolver.notifyGuestEmailChanged();
 
                 return email;
             }
@@ -147,6 +150,7 @@ define([
 
             if (customer.isLoggedIn() || !this.isRegisterVisible() || this.isPasswordVisible()) {
                 OneStepCheckoutData.setData('register', false);
+                OneStepCheckoutData.setData('password', '');
                 return true;
             }
 

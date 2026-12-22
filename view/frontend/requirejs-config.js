@@ -56,6 +56,12 @@ if (window.location.href.indexOf('onestepcheckout') !== -1) {
                 'Magento_Paypal/js/action/set-payment-method': {
                     'Magepow_OnestepCheckout/js/action/set-payment-method-mixin': true
                 },
+                'Magento_Checkout/js/action/set-payment-information-extended': {
+                    'Magepow_OnestepCheckout/js/action/set-payment-information-extended-mixin': true
+                },
+                'Mollie_Payment/js/view/checkout/save-payment-method': {
+                    'Magepow_OnestepCheckout/js/view/checkout/save-payment-method-mixin': true
+                },
                 'Mastercard_Mastercard/js/view/payment/method-renderer/tns-hosted': {
                     'Magepow_OnestepCheckout/js/view/payment/method-renderer/tns-hosted-mixin': true
                 }

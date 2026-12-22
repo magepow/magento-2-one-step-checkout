@@ -14,6 +14,7 @@ namespace Magepow\OnestepCheckout\Plugin\Customer;
 use Magento\Checkout\Model\Session;
 use Magento\Customer\Api\Data\CustomerInterface;
 use Magento\Customer\Model\AccountManagement as AM;
+use Magepow\OnestepCheckout\Model\SessionPassword;
 
 /**
  * Pass the checkout registration password to account creation.
@@ -28,12 +29,21 @@ class AccountManagement
     protected $checkoutSession;
 
     /**
+     * @var SessionPassword
+     */
+    protected $sessionPassword;
+
+    /**
      * AccountManagement constructor.
      * @param Session $checkoutSession
+     * @param SessionPassword $sessionPassword
      */
-    public function __construct(Session $checkoutSession)
-    {
+    public function __construct(
+        Session $checkoutSession,
+        SessionPassword $sessionPassword
+    ) {
         $this->checkoutSession = $checkoutSession;
+        $this->sessionPassword = $sessionPassword;
     }
 
     /**
@@ -53,8 +63,9 @@ class AccountManagement
         if (is_array($oscData)) {
             $data = array_merge($data, $oscData);
         }
-        if (!empty($data['register']) && !empty($data['password'])) {
-            return [$customer, $data['password'], $redirectUrl];
+        $password = $this->sessionPassword->getPassword();
+        if (!empty($data['register']) && $password !== '') {
+            return [$customer, $password, $redirectUrl];
         }
 
         return null;

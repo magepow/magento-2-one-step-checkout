@@ -551,6 +551,24 @@ class Data extends AbstractHelper
      * @param null $store
      * @return bool
      */
+    public function isEnabledNewsletter($store = null)
+    {
+        return (bool)$this->getDisplayConfig('enabled_newsletter', $store);
+    }
+
+    /**
+     * @param null $store
+     * @return bool
+     */
+    public function isDisabledNewsletter($store = null)
+    {
+        return !$this->isEnabledNewsletter($store);
+    }
+
+    /**
+     * @param null $store
+     * @return bool
+     */
     public function enabledChecknewletter($store = null)
     {
         return !$this->getDisplayConfig('checked_newsletter', $store);

@@ -123,6 +123,16 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
     protected $serializer;
 
     /**
+     * @var SessionPassword
+     */
+    protected $sessionPassword;
+
+    /**
+     * @var CustomerAttributeFilter
+     */
+    protected $customerAttributeFilter;
+
+    /**
      * @param CartRepositoryInterface $cartRepository
      * @param DetailsFactory $detailsFactory
      * @param ShippingMethodManagementInterface $shippingMethodManagement
@@ -139,6 +149,8 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
      * @param AddressInterface $addressInterface
      * @param ShippingMethodConverter $shippingMethodConverter
      * @param SerializerInterface $serializer
+     * @param SessionPassword $sessionPassword
+     * @param CustomerAttributeFilter $customerAttributeFilter
      * @SuppressWarnings("PHPMD.ExcessiveParameterList")
      */
     public function __construct(
@@ -157,7 +169,9 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
         TotalsCollector $totalsCollector,
         AddressInterface $addressInterface,
         ShippingMethodConverter $shippingMethodConverter,
-        SerializerInterface $serializer
+        SerializerInterface $serializer,
+        SessionPassword $sessionPassword,
+        CustomerAttributeFilter $customerAttributeFilter
     ) {
         $this->cartRepository = $cartRepository;
         $this->detailsFactory = $detailsFactory;
@@ -175,6 +189,8 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
         $this->addressInterface = $addressInterface;
         $this->shippingMethodConverter = $shippingMethodConverter;
         $this->serializer = $serializer;
+        $this->sessionPassword = $sessionPassword;
+        $this->customerAttributeFilter = $customerAttributeFilter;
     }
 
     /**
@@ -310,8 +326,12 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
         $additionInformation = []
     ) {
         try {
-            $additionInformation = $this->sanitizeInformation((array)$additionInformation);
-            $additionInformation['customerAttributes'] = $this->sanitizeNestedArray((array)$customerAttributes);
+            $rawInformation = (array)$additionInformation;
+            $additionInformation = $this->sanitizeInformation($rawInformation);
+            $additionInformation['customerAttributes'] = $this->customerAttributeFilter->filter(
+                $this->sanitizeNestedArray((array)$customerAttributes)
+            );
+            $this->updateSessionPassword($rawInformation, $additionInformation);
 
             $this->persistCheckoutInformation($additionInformation);
             $this->addGiftMessage($cartId, $additionInformation);
@@ -384,7 +404,6 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
             'houseSecurityCode',
             'is_subscribed',
             'register',
-            'password',
             'same_as_shipping',
             'billing-same-shipping',
             'giftMessage',
@@ -398,15 +417,33 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
             if (is_array($value)) {
                 $result[$key] = $this->sanitizeNestedArray($value);
             } elseif (is_scalar($value)) {
-                $value = (string)$value;
-                if ($key !== 'password') {
-                    $value = trim(strip_tags($value));
-                }
-                $result[$key] = $value;
+                $result[$key] = trim(strip_tags((string)$value));
             }
         }
 
         return $result;
+    }
+
+    /**
+     * Store or clear the registration password outside of the persisted checkout data.
+     *
+     * @param array $rawInformation
+     * @param array $sanitizedInformation
+     * @return void
+     */
+    private function updateSessionPassword(array $rawInformation, array $sanitizedInformation)
+    {
+        $register = !empty($sanitizedInformation['register']);
+        $passwordProvided = array_key_exists('password', $rawInformation);
+        $password = $passwordProvided && is_scalar($rawInformation['password'])
+            ? (string)$rawInformation['password']
+            : '';
+
+        if ($register && $password !== '') {
+            $this->sessionPassword->setPassword($password);
+        } elseif ($passwordProvided || (array_key_exists('register', $rawInformation) && !$register)) {
+            $this->sessionPassword->clear();
+        }
     }
 
     /**
@@ -485,9 +522,25 @@ class CheckoutManagement implements \Magepow\OnestepCheckout\Api\CheckoutManagem
         }
 
         $giftMessage = $this->giftMessageFactory->create();
-        $giftMessage->setSender(isset($giftMessageData['sender']) ? (string)$giftMessageData['sender'] : '');
-        $giftMessage->setRecipient(isset($giftMessageData['recipient']) ? (string)$giftMessageData['recipient'] : '');
-        $giftMessage->setMessage(isset($giftMessageData['message']) ? (string)$giftMessageData['message'] : '');
+        $giftMessage->setSender($this->sanitizeGiftMessageValue($giftMessageData, 'sender'));
+        $giftMessage->setRecipient($this->sanitizeGiftMessageValue($giftMessageData, 'recipient'));
+        $giftMessage->setMessage($this->sanitizeGiftMessageValue($giftMessageData, 'message'));
         $this->giftMessageManagement->setMessage($quote, 'quote', $giftMessage);
+    }
+
+    /**
+     * Extract and sanitize a scalar gift message field.
+     *
+     * @param array $giftMessageData
+     * @param string $key
+     * @return string
+     */
+    private function sanitizeGiftMessageValue(array $giftMessageData, $key)
+    {
+        if (!isset($giftMessageData[$key]) || !is_scalar($giftMessageData[$key])) {
+            return '';
+        }
+
+        return trim(strip_tags((string)$giftMessageData[$key]));
     }
 }

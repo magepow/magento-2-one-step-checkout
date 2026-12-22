@@ -54,7 +54,7 @@ class UserContext
      */
     public function afterGetUserType(UserContextInterface $userContext, $result)
     {
-        if ($this->dataHelper->isFlagMethodRegister()) {
+        if ($this->getRegisteredCustomerId() > 0) {
             return UserContextInterface::USER_TYPE_CUSTOMER;
         }
 
@@ -69,10 +69,25 @@ class UserContext
      */
     public function afterGetUserId(UserContextInterface $userContext, $result)
     {
-        if ($this->dataHelper->isFlagMethodRegister()) {
-            return (int)$this->checkoutSession->getQuote()->getCustomerId();
+        $customerId = $this->getRegisteredCustomerId();
+        if ($customerId > 0) {
+            return $customerId;
         }
 
         return $result;
+    }
+
+    /**
+     * Return the newly registered customer ID for the current checkout quote.
+     *
+     * @return int
+     */
+    private function getRegisteredCustomerId()
+    {
+        if (!$this->dataHelper->isFlagMethodRegister()) {
+            return 0;
+        }
+
+        return (int)$this->checkoutSession->getQuote()->getCustomerId();
     }
 }

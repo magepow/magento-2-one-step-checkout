@@ -65,6 +65,16 @@ class CheckoutRegister
     protected $dataHelper;
 
     /**
+     * @var SessionPassword
+     */
+    protected $sessionPassword;
+
+    /**
+     * @var CustomerAttributeFilter
+     */
+    protected $customerAttributeFilter;
+
+    /**
      * CheckoutRegister constructor.
      *
      * @param Session $checkoutSession
@@ -73,6 +83,8 @@ class CheckoutRegister
      * @param AccountManagementInterface $accountManagement
      * @param CustomerManagement $customerManagement
      * @param Data $dataHelper
+     * @param SessionPassword $sessionPassword
+     * @param CustomerAttributeFilter $customerAttributeFilter
      */
     public function __construct(
         Session $checkoutSession,
@@ -80,7 +92,9 @@ class CheckoutRegister
         DataObjectHelper $dataObjectHelper,
         AccountManagementInterface $accountManagement,
         CustomerManagement $customerManagement,
-        Data $dataHelper
+        Data $dataHelper,
+        SessionPassword $sessionPassword,
+        CustomerAttributeFilter $customerAttributeFilter
     ) {
         $this->checkoutSession    = $checkoutSession;
         $this->_objectCopyService = $objectCopyService;
@@ -88,6 +102,8 @@ class CheckoutRegister
         $this->accountManagement  = $accountManagement;
         $this->customerManagement = $customerManagement;
         $this->dataHelper         = $dataHelper;
+        $this->sessionPassword    = $sessionPassword;
+        $this->customerAttributeFilter = $customerAttributeFilter;
     }
 
     /**
@@ -118,11 +134,12 @@ class CheckoutRegister
         }
 
         /** Create account when checkout */
-        if (!empty($data['register']) && !empty($data['password'])) {
+        $password = $this->sessionPassword->getPassword();
+        if (!empty($data['register']) && $password !== '') {
             $quote->setCheckoutMethod(\Magento\Checkout\Model\Type\Onepage::METHOD_REGISTER)
                 ->setCustomerIsGuest(false)
                 ->setCustomerGroupId(null)
-                ->setPasswordHash($this->accountManagement->getPasswordHash($data['password']));
+                ->setPasswordHash($this->accountManagement->getPasswordHash($password));
 
             $this->_prepareNewCustomerQuote($quote, $data);
         }
@@ -136,6 +153,8 @@ class CheckoutRegister
      * @param Quote $quote
      * @param array $data
      * @return void
+     * @SuppressWarnings("PHPMD.CyclomaticComplexity")
+     * @SuppressWarnings("PHPMD.NPathComplexity")
      */
     protected function _prepareNewCustomerQuote(Quote $quote, $data)
     {
@@ -146,10 +165,14 @@ class CheckoutRegister
         if (!$customer instanceof CustomerInterface) {
             return;
         }
-        $dataArray = $billing->getData();
+        $customerAttributes = [];
         if (!empty($data['customerAttributes']) && is_array($data['customerAttributes'])) {
-            $dataArray = array_merge($dataArray, $data['customerAttributes']);
+            $customerAttributes = $this->customerAttributeFilter->filter($data['customerAttributes']);
+            // Keep the billing email supplied by the checkout quote.
+            unset($customerAttributes['email']);
         }
+        $dataArray = $this->customerAttributeFilter->filter($billing->getData());
+        $dataArray = array_merge($dataArray, $customerAttributes);
         $this->dataObjectHelper->populateWithArray(
             $customer,
             $dataArray,

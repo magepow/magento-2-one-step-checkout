@@ -478,20 +478,32 @@
         .page-title-wrapper {
             .lib-visually-hidden-reset();
         }
-    
-    table {
-        &.table-checkout-shipping-method {
-            >tbody,
-            >tfoot {
-                >tr {
-                    >th,
-                    >td {
-                        vertical-align: middle;
+        input[type="checkbox"],
+        input[type="radio"] {
+            top: 0;
+            vertical-align: middle;
+        }
+        table {
+            &.table-checkout-shipping-method {
+                >tbody,
+                >tfoot {
+                    >tr {
+                        >th,
+                        >td {
+                            vertical-align: middle;
+                        }
                     }
+                }
+                input[type="radio"] {
+                    margin: 0;
+                    top: 0;
+                    vertical-align: middle;
+                }
+                label {
+                    margin: 0;
                 }
             }
         }
-    }
     .opc-wrapper {
         .step-title {
             >.number {
@@ -608,8 +620,69 @@
 
         }
     }
+    .checkout-newsletter,
+    .create-account-checkbox,
+    .billing-address-same-as-shipping-block,
+    .checkout-agreement,
+    .payment-method-title,
+    .checkout-payment-method .field.choice:not(.payment-option-title),
+    .opc-wrapper .field.choice {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+
+        > input[type="checkbox"],
+        > input[type="radio"] {
+            flex: 0 0 auto;
+            margin: 0;
+            top: 0;
+            vertical-align: middle;
+        }
+
+        > label {
+            margin: 0;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+    }
     .checkout-newsletter {
         margin-bottom: 23px;
+    }
+    .gift-message {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 8px;
+
+        > input[type="checkbox"] {
+            flex: 0 0 auto;
+            margin: 0;
+        }
+
+        > label {
+            margin: 0;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+
+        > .gift-options-content {
+            flex: 1 0 100%;
+            width: 100%;
+        }
+    }
+    .payment-method-content .fieldset {
+        > input[type="checkbox"] {
+            margin: 0 8px 0 0;
+            vertical-align: middle;
+        }
+
+        > input[type="checkbox"] + label {
+            display: inline-block;
+            margin: 0;
+            line-height: 1.4;
+            vertical-align: middle;
+        }
     }
     .billing-address-same-as-shipping-block {
         margin-bottom: 30px;

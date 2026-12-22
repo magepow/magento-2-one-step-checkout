@@ -14,13 +14,26 @@ define([
     'Magento_Checkout/js/model/error-processor',
     'Magento_Customer/js/model/customer',
     'Magento_Checkout/js/model/full-screen-loader',
-    'Magento_CheckoutAgreements/js/model/agreements-assigner'
-], function ($, _, quote, urlBuilder, storage, errorProcessor, customer, fullScreenLoader, agreementsAssigner) {
+    'Magento_CheckoutAgreements/js/model/agreements-assigner',
+    'Magepow_OnestepCheckout/js/model/guest-email-resolver'
+], function (
+    $,
+    _,
+    quote,
+    urlBuilder,
+    storage,
+    errorProcessor,
+    customer,
+    fullScreenLoader,
+    agreementsAssigner,
+    guestEmailResolver
+) {
     'use strict';
 
     return function (messageContainer) {
         var serviceUrl,
             payload,
+            guestEmail,
             paymentMethod = quote.paymentMethod(),
             paymentData;
 
@@ -35,12 +48,19 @@ define([
          * Checkout for guest and registered customer.
          */
         if (!customer.isLoggedIn()) {
+            guestEmail = guestEmailResolver.resolveGuestEmail();
+            if (!guestEmail) {
+                guestEmailResolver.focusGuestEmail();
+
+                return $.Deferred().reject();
+            }
+
             serviceUrl = urlBuilder.createUrl('/guest-carts/:cartId/set-payment-information', {
                 cartId: quote.getQuoteId()
             });
             payload = {
                 cartId: quote.getQuoteId(),
-                email: quote.guestEmail,
+                email: guestEmail,
                 paymentMethod: paymentData
             };
         } else {

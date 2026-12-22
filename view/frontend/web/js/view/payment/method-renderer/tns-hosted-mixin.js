@@ -8,48 +8,10 @@
 define([
     'jquery',
     'Magento_Checkout/js/model/quote',
-    'Magento_Checkout/js/checkout-data',
     'Magento_Customer/js/model/customer',
-    'mage/validation'
-], function ($, quote, checkoutData, customer) {
+    'Magepow_OnestepCheckout/js/model/guest-email-resolver'
+], function ($, quote, customer, guestEmailResolver) {
     'use strict';
-
-    var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    /**
-     * Resolve and synchronize the guest email required by Hosted Checkout requests.
-     *
-     * @return {String}
-     */
-    function resolveGuestEmail() {
-        var $input = $('#customer-email:visible').first(),
-            email;
-
-        if (!$input.length) {
-            $input = $('#customer-email').first();
-        }
-
-        if ($input.length) {
-            email = ($input.val() || '').trim();
-        } else {
-            email = (
-                quote.guestEmail ||
-                checkoutData.getInputFieldEmailValue() ||
-                checkoutData.getValidatedEmailValue() ||
-                ''
-            ).trim();
-        }
-
-        if (!email || !emailPattern.test(email)) {
-            return '';
-        }
-
-        quote.guestEmail = email;
-        checkoutData.setInputFieldEmailValue(email);
-        checkoutData.setValidatedEmailValue(email);
-
-        return email;
-    }
 
     return function (TnsHostedComponent) {
         return TnsHostedComponent.extend({
@@ -60,7 +22,7 @@ define([
              * @return {Boolean}
              */
             isValidEmail: function (email) {
-                return !!email && emailPattern.test(email);
+                return guestEmailResolver.isValidEmail(email);
             },
 
             /**
@@ -69,7 +31,7 @@ define([
              * @return {String}
              */
             getGuestEmail: function () {
-                return resolveGuestEmail();
+                return guestEmailResolver.resolveGuestEmail();
             },
 
             /**
@@ -106,32 +68,29 @@ define([
             watchGuestEmail: function () {
                 var self = this;
 
-                if (this._guestEmailWatcher) {
+                if (this._guestEmailWatcherCancel) {
                     return;
                 }
 
-                this._guestEmailWatcher = function () {
-                    var email = ($(this).val() || '').trim(),
-                        paymentMethod = quote.paymentMethod();
+                this._guestEmailWatcherCancel = guestEmailResolver.waitForGuestEmail(function () {
+                    var paymentMethod = quote.paymentMethod();
 
-                    if (!self._waitingForGuestEmail || !self.isValidEmail(email)) {
+                    if (!self._waitingForGuestEmail) {
+                        self.stopWatchingGuestEmail();
+
                         return;
                     }
 
-                    quote.guestEmail = email;
-                    checkoutData.setInputFieldEmailValue(email);
-                    checkoutData.setValidatedEmailValue(email);
+                    self.stopWatchingGuestEmail();
+                    self._waitingForGuestEmail = false;
 
                     if (paymentMethod &&
                         paymentMethod.method === self.getCode() &&
                         self.isChecked() === self.getCode()
                     ) {
-                        self.stopWatchingGuestEmail();
-                        self._waitingForGuestEmail = false;
                         self.savePaymentAndCheckout();
                     }
-                };
-                $(document).on('input change focusout', '#customer-email', this._guestEmailWatcher);
+                });
             },
 
             /**
@@ -140,9 +99,9 @@ define([
              * @return {void}
              */
             stopWatchingGuestEmail: function () {
-                if (this._guestEmailWatcher) {
-                    $(document).off('input change focusout', '#customer-email', this._guestEmailWatcher);
-                    this._guestEmailWatcher = null;
+                if (this._guestEmailWatcherCancel) {
+                    this._guestEmailWatcherCancel();
+                    this._guestEmailWatcherCancel = null;
                 }
             },
 

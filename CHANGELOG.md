@@ -18,7 +18,9 @@
 - Aligned the one-step checkout email component with Magento core validation and guest email synchronization so `quote.guestEmail` is set before guest payment and payment-session requests.
 - Neutralized the Mastercard Hosted Checkout full-page reload loop on `/onestepcheckout` with a page-scoped RequireJS mapping to a loop-safe shipping-update component; the default checkout page is unchanged.
 - Guarded Mastercard Hosted Checkout guest initialization until a valid guest email is synchronized, preventing `"email" is required` payment-session errors and retrying initialization once the email is entered.
+- Centralized guest email resolution for one-step checkout payment actions and deferred Mollie and core `set-payment-information` guest requests until a valid email is available, preventing the transient `"email" is required` message on checkout load or refresh.
 - Documented the Mastercard Hosted Checkout gateway URL requirement used for both the hosted component and payment-session REST API.
+- Added separate newsletter settings: `enabled_newsletter` controls whether the signup checkbox is shown (default Yes), and `checked_newsletter` controls whether it is selected by default (default No). The checked option is visible only when newsletter signup is enabled.
 
 ## 2.2.1
 

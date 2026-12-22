@@ -19,6 +19,8 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Data\Form\FormKey\Validator;
+use Magepow\OnestepCheckout\Model\CustomerAttributeFilter;
+use Magepow\OnestepCheckout\Model\SessionPassword;
 
 /**
  * Persist one step checkout form state in the checkout session.
@@ -41,27 +43,45 @@ class Save extends Action implements HttpPostActionInterface
     protected $formKeyValidator;
 
     /**
+     * @var SessionPassword
+     */
+    protected $sessionPassword;
+
+    /**
+     * @var CustomerAttributeFilter
+     */
+    protected $customerAttributeFilter;
+
+    /**
      * @param Context $context
      * @param Session $checkoutSession
      * @param JsonFactory $resultJsonFactory
      * @param Validator $formKeyValidator
+     * @param SessionPassword $sessionPassword
+     * @param CustomerAttributeFilter $customerAttributeFilter
      */
     public function __construct(
         Context $context,
         Session $checkoutSession,
         JsonFactory $resultJsonFactory,
-        Validator $formKeyValidator
+        Validator $formKeyValidator,
+        SessionPassword $sessionPassword,
+        CustomerAttributeFilter $customerAttributeFilter
     ) {
         parent::__construct($context);
         $this->checkoutSession = $checkoutSession;
         $this->resultJsonFactory = $resultJsonFactory;
         $this->formKeyValidator = $formKeyValidator;
+        $this->sessionPassword = $sessionPassword;
+        $this->customerAttributeFilter = $customerAttributeFilter;
     }
 
     /**
      * Persist one step checkout client state in the checkout session.
      *
      * @return \Magento\Framework\Controller\Result\Json
+     * @SuppressWarnings("PHPMD.CyclomaticComplexity")
+     * @SuppressWarnings("PHPMD.NPathComplexity")
      */
     public function execute()
     {
@@ -86,7 +106,6 @@ class Save extends Action implements HttpPostActionInterface
             'houseSecurityCode',
             'is_subscribed',
             'register',
-            'password',
             'same_as_shipping',
             'customerAttributes',
         ];
@@ -97,11 +116,16 @@ class Save extends Action implements HttpPostActionInterface
             }
             $value = $post[$key];
             if (is_array($value)) {
-                $data[$key] = $this->sanitizeArray($value);
+                $sanitized = $this->sanitizeArray($value);
+                $data[$key] = $key === 'customerAttributes'
+                    ? $this->customerAttributeFilter->filter($sanitized)
+                    : $sanitized;
             } elseif (is_scalar($value)) {
-                $data[$key] = $this->sanitizeScalar((string)$value, $key === 'password');
+                $data[$key] = $this->sanitizeScalar((string)$value);
             }
         }
+
+        $this->updateSessionPassword($post, $data);
 
         $existing = $this->checkoutSession->getOnestepCheckoutData();
         if (!is_array($existing)) {
@@ -140,18 +164,35 @@ class Save extends Action implements HttpPostActionInterface
     }
 
     /**
+     * Store or clear the registration password outside of the persisted checkout data.
+     *
+     * @param array $post
+     * @param array $data
+     * @return void
+     */
+    private function updateSessionPassword(array $post, array $data)
+    {
+        $register = !empty($data['register']);
+        $passwordProvided = array_key_exists('password', $post);
+        $password = $passwordProvided && is_scalar($post['password'])
+            ? (string)$post['password']
+            : '';
+
+        if ($register && $password !== '') {
+            $this->sessionPassword->setPassword($password);
+        } elseif ($passwordProvided || (array_key_exists('register', $post) && !$register)) {
+            $this->sessionPassword->clear();
+        }
+    }
+
+    /**
      * Sanitize a scalar request value.
      *
      * @param string $value
-     * @param bool $preservePassword
      * @return string
      */
-    private function sanitizeScalar($value, $preservePassword = false)
+    private function sanitizeScalar($value)
     {
-        if (!$preservePassword) {
-            $value = strip_tags($value);
-        }
-
-        return trim($value);
+        return trim(strip_tags($value));
     }
 }

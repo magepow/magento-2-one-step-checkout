@@ -64,6 +64,12 @@ $customCss         = preg_replace('#</\s*style#i', '<\/style', $customCss);
         filter: brightness(0.92);
     }
     .onestepcheckout-index-index .billing-address-same-as-shipping-block{
-        display: block !important;
+        display: flex !important;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+    .onestepcheckout-index-index .billing-address-same-as-shipping-block > input[type="checkbox"]{
+        margin: 0;
     }
 </style>

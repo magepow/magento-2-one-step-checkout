@@ -12,7 +12,10 @@ define([
 ], function (ko, Component, OneStepCheckoutData) {
     'use strict';
 
-    var cacheKey = 'is_subscribed';
+    var cacheKey = 'is_subscribed',
+        toBoolean = function (value) {
+            return value === true || value === 1 || value === '1';
+        };
 
     return Component.extend({
         defaults: {
@@ -25,6 +28,8 @@ define([
                 storedValue = OneStepCheckoutData.getData(cacheKey),
                 defaultValue = typeof storedValue === 'undefined' ?
                     mageConfig.newsletterDefault : storedValue;
+
+            defaultValue = toBoolean(defaultValue);
 
             this._super()
                 .observe({
