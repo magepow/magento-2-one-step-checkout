@@ -7,29 +7,21 @@
  */
 define([
     'jquery',
-    'ko',
     'Magento_Checkout/js/view/form/element/email',
     'Magento_Customer/js/model/customer',
     'Magepow_OnestepCheckout/js/model/one-step-checkout-data',
     'Magento_Checkout/js/model/payment/additional-validators',
     'Magepow_OnestepCheckout/js/action/check-email-availability',
     'Magento_Checkout/js/checkout-data',
-    'Magento_Checkout/js/model/quote',
-    'mage/url',
-    'rjsResolver',
     'mage/validation'
 ], function (
     $,
-    ko,
     Component,
     customer,
     OneStepCheckoutData,
     additionalValidators,
     checkEmailAvailability,
-    checkoutData,
-    quote,
-    urlBuilder,
-    resolver
+    checkoutData
 ) {
     'use strict';
 
@@ -50,10 +42,7 @@ define([
         defaults: {
             email: checkoutData.getInputFieldEmailValue(),
             template: 'Magepow_OnestepCheckout/form/element/email',
-            isLoginVisible: false,
-            listens: {
-                email: ''
-            }
+            isLoginVisible: false
         },
         checkDelay: 0,
         savingEmailRequest: null,
@@ -62,10 +51,6 @@ define([
 
         initialize: function () {
             this._super();
-
-            if (this.email()) {
-                resolver(this.emailHasChanged.bind(this));
-            }
 
             additionalValidators.registerValidator(this);
         },
@@ -100,23 +85,6 @@ define([
             }).always(function () {
                 self.isLoading(false);
             });
-        },
-
-        validateEmail: function (focused) {
-            var loginFormSelector = 'form[data-role=email-with-possible-login]',
-                usernameSelector = loginFormSelector + ' input[name=username]',
-                loginForm = $(loginFormSelector),
-                validator;
-
-            loginForm.validation();
-
-            if (focused === false) {
-                return !!$(usernameSelector).valid();
-            }
-
-            validator = loginForm.validate();
-
-            return validator;
         },
 
         validate: function (type) {

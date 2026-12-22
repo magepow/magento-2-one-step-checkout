@@ -15,6 +15,8 @@
 - Removed unused global quote item processor and quote management plugins.
 - Updated Composer constraints for Magento 2.4.x and PHP 8.x.
 - Added escaping and validation for configuration-driven templates.
+- Aligned the one-step checkout email component with Magento core validation and guest email synchronization so `quote.guestEmail` is set before guest payment and payment-session requests.
+- Documented the Mastercard Hosted Checkout gateway URL requirement used for both the hosted component and payment-session REST API.
 
 ## 2.2.1
 

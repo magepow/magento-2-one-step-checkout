@@ -26,8 +26,9 @@
                        data-bind="
                             textInput: email,
                             hasFocus: emailFocused,
-                            css: hasValue() ,
-                            event: {change: emailHasChanged,blur: hasValue}"
+                            afterRender: emailHasChanged,
+                            css: hasValue(),
+                            event: {blur: hasValue}"
                        name="username"
                        data-validate="{required:true, 'validate-email':true}"
                        id="customer-email"  required>
