@@ -29,7 +29,7 @@ define([
             return;
         }
 
-        agreementFormContainer = showToc === SHOW_IN_PAYMENT ?
+        agreementFormContainer = String(showToc) === SHOW_IN_PAYMENT ?
             $('.payment-method._active') :
             $('#co-place-order-agreement');
         agreementForm = agreementFormContainer.find('div[data-role=checkout-agreements] input');

@@ -213,6 +213,16 @@
                                                                 </item>
                                                             </item>
                                                         </item>
+                                                        <!-- Magepow renders the coupon block in the sidebar; avoid duplicating the core SalesRule block from payment.afterMethods. -->
+                                                        <item name="afterMethods" xsi:type="array">
+                                                            <item name="children" xsi:type="array">
+                                                                <item name="discount" xsi:type="array">
+                                                                    <item name="config" xsi:type="array">
+                                                                        <item name="componentDisabled" xsi:type="boolean">true</item>
+                                                                    </item>
+                                                                </item>
+                                                            </item>
+                                                        </item>
                                                     </item>
                                                 </item>
                                             </item>

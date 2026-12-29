@@ -11,38 +11,48 @@ define([
 ], function ($) {
     'use strict';
 
-    var checkoutConfig = window.checkoutConfig || {},
-        agreementsConfig = checkoutConfig.checkoutAgreements || {},
-        agreementsInputPath = 'div.onestepcheckout-place-order-wrapper div.checkout-agreements input';
+    var activePaymentAgreements = '.payment-method._active div.checkout-agreements input',
+        reviewAgreements = '.onestepcheckout-place-order-wrapper div.checkout-agreements input';
 
     return {
         /**
          * Validate checkout agreements.
          *
+         * This validator is used when the terms and conditions block is displayed
+         * in the review/sidebar area, while the core validator is used for the
+         * payment area. Supporting both locations keeps third-party payment
+         * renderers (such as Stripe) working regardless of where Magepow shows
+         * the agreements.
+         *
+         * @param {Boolean} [hideError]
          * @returns {Boolean}
          */
-        validate: function () {
+        validate: function (hideError) {
+            var checkoutConfig = window.checkoutConfig || {},
+                agreementsConfig = checkoutConfig.checkoutAgreements || {},
+                inputs,
+                isValid = true;
+
             if (!agreementsConfig.isEnabled) {
                 return true;
             }
 
-            if ($(agreementsInputPath).length === 0) {
+            inputs = $(activePaymentAgreements).add($(reviewAgreements));
+
+            if (!inputs.length) {
                 return true;
             }
 
-            return $('#co-place-order-agreement').validate({
-                errorClass: 'mage-error',
-                errorElement: 'div',
-                meta: 'validate',
-                errorPlacement: function (error, element) {
-                    var errorPlacement = element;
-
-                    if (element.is(':checkbox') || element.is(':radio')) {
-                        errorPlacement = element.siblings('label').last();
-                    }
-                    errorPlacement.after(error);
+            inputs.each(function (index, element) {
+                if (!$.validator.validateSingleElement(element, {
+                    errorElement: 'div',
+                    hideError: hideError || false
+                })) {
+                    isValid = false;
                 }
-            }).form();
+            });
+
+            return isValid;
         }
     };
 });
