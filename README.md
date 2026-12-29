@@ -75,7 +75,7 @@ If you have any need for customization or support during the use of the product,
 Run the following command in Magento 2 root folder:
 
 ```
-composer require magepow/onepagecheckout
+composer require magepow/onestepcheckout
 php bin/magento setup:upgrade
 php bin/magento setup:static-content:deploy -f
 ```
