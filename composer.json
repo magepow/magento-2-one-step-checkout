@@ -1,14 +1,12 @@
 {
-    "name": "magepow/module-onestepcheckout",
+    "name": "magepow/onestepcheckout",
     "description": "Magepow One Step Checkout for Magento 2",
     "type": "magento2-module",
     "license": [
         "OSL-3.0",
         "AFL-3.0"
     ],
-    "version": "2.2.2",
     "require": {
-        "php": ">=8.0",
         "magento/framework": "^103.0",
         "magento/module-authorization": "^100.4",
         "magento/module-backend": "^102.0",
@@ -34,8 +32,8 @@
     },
     "support": {
         "email": "support@magepow.com",
-        "issues": "https://github.com/magepow/magento2-onestepcheckout/issues",
-        "source": "https://github.com/magepow/magento2-onestepcheckout"
+        "issues": "https://github.com/magepow/magento-2-one-step-checkout/issues",
+        "source": "https://github.com/magepow/magento-2-one-step-checkout"
     },
     "authors": [
         {
