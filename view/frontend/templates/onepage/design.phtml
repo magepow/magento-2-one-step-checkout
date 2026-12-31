@@ -40,16 +40,16 @@ $customCss         = preg_replace('#</\s*style#i', '<\/style', $customCss);
 
     .onestepcheckout-index-index .step-title
     {
-        background-color: <?= $escaper->escapeHtmlAttr($headingBackground) ?>;
+        background-color: <?= /* @noEscape */ $headingBackground ?>;
         font-weight: bold;
-        color: <?= $escaper->escapeHtmlAttr($headingText) ?>;
+        color: <?= /* @noEscape */ $headingText ?>;
     }
     .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply,
     .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout
     {
-        background-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
-        border-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
-        color: <?= $escaper->escapeHtmlAttr($placeTextColor) ?>;
+        background-color: <?= /* @noEscape */ $placeOrder ?>;
+        border-color: <?= /* @noEscape */ $placeOrder ?>;
+        color: <?= /* @noEscape */ $placeTextColor ?>;
     }
     .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply:hover,
     .onestepcheckout-index-index .form-discount .actions-toolbar .primary .action-apply:focus,
@@ -58,9 +58,9 @@ $customCss         = preg_replace('#</\s*style#i', '<\/style', $customCss);
     .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout:focus,
     .onestepcheckout-index-index .onestepcheckout-place-order-wrapper .place-order-primary button.primary.checkout:active
     {
-        background-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
-        border-color: <?= $escaper->escapeHtmlAttr($placeOrder) ?>;
-        color: <?= $escaper->escapeHtmlAttr($placeTextColor) ?>;
+        background-color: <?= /* @noEscape */ $placeOrder ?>;
+        border-color: <?= /* @noEscape */ $placeOrder ?>;
+        color: <?= /* @noEscape */ $placeTextColor ?>;
         filter: brightness(0.92);
     }
     .onestepcheckout-index-index .billing-address-same-as-shipping-block{
